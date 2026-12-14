@@ -8,7 +8,7 @@
 
 - **Bản tốt nhất hiện tại:** B0 + E002 (bắt đầu quét từ chỗ cũ) + E003 (24 độ cao y) + E004 (multi-start theo số độ cao y), `solver/solve.py` (commit E004)
 - **Điểm trên tập `fast` (`python bench.py`):** tổng n **556**, tổng WA 87 353 571 mm² (hiệu suất TB ≈ 70,6 %), test hợp lệ 33/33, thời gian TB / lớn nhất: 71,9 / 87,5 s (multi-start dùng gần hết ngân sách 90 s)
-- **Điểm trên `std` / `stress` / `holdout` / `full`:** stress (B0, E001): n 53, 8/8 hợp lệ, lớn nhất 46,9 s. extra (B0, E001): 45/45 hợp lệ. Chưa chạy lại sau E002–E004. std/holdout/full: chưa chạy.
+- **Điểm trên `std` / `stress` / `holdout` / `full`:** stress (bản E004): n 53 (bằng B0), 8/8 hợp lệ, lớn nhất 83,4 s. extra (bản E004): 45/45 hợp lệ, lớn nhất 83,1 s. std/holdout/full: chưa chạy.
 - **Thí nghiệm gần nhất:** E004 (GIỮ)
 
 ### Các hướng đã thử (sự thật đo được)
@@ -58,6 +58,10 @@ Phản biện: (1) dùng gần hết 90 s → thua tiêu chí phụ "chạy nhan
 
 **Quyết định:** `VERDICT: GIỮ` — lý do của bench: tổng n tăng 548 → 556, không có test xấu mới.
 Lưu ý cho người dùng (không ảnh hưởng verdict): nếu cần ưu tiên tốc độ khi hòa WA, có thể giảm số cấu hình; đó là quyết định của người dùng.
+
+**Kiểm tra thêm sau GIỮ (bản E004, 20:03 → 20:33):**
+- `--set stress --time-limit 120`: tổng n 53 (bằng B0/E001), 8/8 hợp lệ, thời gian TB 78,0 / lớn nhất 83,4 s (< 120 s). Dòng cuối: `VERDICT: HOÀN TÁC` (lý do của bench: "không tốt hơn best (53 vs 53)"), nên `best_stress.json` giữ bản E001. Verdict này là của tầng stress (dùng để kiểm tra giờ), không phải tầng quyết định của E004 (fast), nên không hoàn tác code. Ghi nhận đã đo: các tiến bộ E002–E004 **không** tăng n ở 8 test nặng nhất (mỗi bộ 30–40 mảnh, chỉ 4–9 bộ).
+- `--set extra`: 45/45 hợp lệ, tổng n 1364 (E001: 785, chủ yếu do `extra_026_single_piece_0` hết bị cắt giờ), thời gian lớn nhất 83,1 s, `VERDICT: GIỮ`, đã ghi `best_extra.json`. Tụt: `extra_035_needles_1` 14 → 13.
 
 **Ý tưởng ứng viên:** _(suy luận; KHÔNG phải hướng đã chốt)_
 
