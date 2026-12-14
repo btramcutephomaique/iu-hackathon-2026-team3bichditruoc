@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.vscode/
+.claude/
+# tai lieu goc / ghi chu rieng, khong dua len repo
+archived docs/
+CONTEXT.md
+# ban clone tam cua dataset BTC (da co ban sach o dataset/official)
+dataset/ITHackathon/
+# ket qua chay solver
+out/
+*.out.json
