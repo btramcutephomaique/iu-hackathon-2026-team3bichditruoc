@@ -29,7 +29,10 @@ import shapely
 # ---------------------------------------------------------------- parameters
 GAP = 1.001                 # target cut gap (rule: >= 1 mm; we keep 0.001 margin)
 ANGLES_DEG = (0, 90, 180, 270)   # discrete rotations tried for polygons
-N_Y_STARTS = 24             # number of y start heights tried per rotation
+# Multi-start: the whole greedy run is repeated with these numbers of y start
+# heights (per rotation) while time remains; the layout with most sets wins.
+# The first entry is the single-run setting of E003.
+N_Y_PORTFOLIO = (24, 20, 28, 16, 32, 12, 36, 18, 30, 22, 26, 14)
 SLIDE_TOL = 0.25            # mm, precision of the final bisection slides
 TIME_BUDGET = 90.0          # s, hard internal deadline (contest limit is 120 s)
 
@@ -125,9 +128,10 @@ class Layout:
 
 # ---------------------------------------------------------------- placement
 class Placer:
-    def __init__(self, layout, deadline):
+    def __init__(self, layout, deadline, n_y):
         self.lay = layout
         self.deadline = deadline
+        self.n_y = n_y                              # y start heights per rotation
         # Scan start per (piece type, orientation, y). Pieces are only ever added,
         # so the free space only shrinks: where a scan found nothing before, it
         # will find nothing now either, and the next scan may start there.
@@ -203,7 +207,7 @@ class Placer:
             if w > self.lay.L or h > self.lay.W:
                 continue
             ys = np.unique(np.concatenate(([0.0, self.lay.W - h],
-                                           np.linspace(0.0, self.lay.W - h, N_Y_STARTS))))
+                                           np.linspace(0.0, self.lay.W - h, self.n_y))))
             for y in ys:
                 limit = best[0] if best else math.inf
                 x = self.leftmost_x(pt, orient, float(y), limit)
@@ -220,13 +224,14 @@ class Placer:
 
 
 # ---------------------------------------------------------------- main loop
-def solve(problem, deadline):
+def solve(problem, deadline, n_y):
+    """One greedy run. Returns (records, pieces per set, number of complete sets)."""
     L, W = float(problem["L"]), float(problem["W"])
     types = [PieceType(p) for p in problem["pieces"]]
     one_set = sorted((t for t in types for _ in range(t.quantity)),
                      key=lambda t: -t.area)
     layout = Layout(L, W)
-    placer = Placer(layout, deadline)
+    placer = Placer(layout, deadline, n_y)
     n_sets = 0
     try:
         while True:
@@ -237,7 +242,7 @@ def solve(problem, deadline):
             n_sets += 1
     except TimeUp:
         layout.truncate(n_sets * len(one_set))       # keep only complete sets
-    return layout.records, len(one_set)
+    return layout.records, len(one_set), n_sets
 
 
 def to_output(records, set_size):
@@ -264,8 +269,17 @@ def main():
     write_json(out_path, {"placements": []})      # valid fallback if anything goes wrong
     with open(in_path) as f:
         problem = json.load(f)
-    records, set_size = solve(problem, t0 + TIME_BUDGET)
-    write_json(out_path, to_output(records, set_size))
+    deadline = t0 + TIME_BUDGET
+    best_n, longest_run = -1, 0.0
+    for n_y in N_Y_PORTFOLIO:
+        start = time.perf_counter()
+        if start + 1.2 * longest_run > deadline:     # next run would likely not finish
+            break
+        records, set_size, n_sets = solve(problem, deadline, n_y)
+        longest_run = max(longest_run, time.perf_counter() - start)
+        if n_sets > best_n:                          # keep the best; write it at once
+            best_n = n_sets
+            write_json(out_path, to_output(records, set_size))
 
 
 if __name__ == "__main__":
