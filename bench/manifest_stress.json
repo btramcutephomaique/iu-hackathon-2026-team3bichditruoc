@@ -1,0 +1,29 @@
+{
+ "note": "8 file nang nhat (nhieu manh x nhieu dinh lom), ngoai holdout; do ap luc thoi gian.",
+ "tests": [
+  {
+   "path": "dataset/official/train/set_000536.json"
+  },
+  {
+   "path": "dataset/official/train/set_000341.json"
+  },
+  {
+   "path": "dataset/official/train/set_000583.json"
+  },
+  {
+   "path": "dataset/official/train/set_000115.json"
+  },
+  {
+   "path": "dataset/official/train/set_000093.json"
+  },
+  {
+   "path": "dataset/official/train/set_000622.json"
+  },
+  {
+   "path": "dataset/official/train/set_000544.json"
+  },
+  {
+   "path": "dataset/official/train/set_000653.json"
+  }
+ ]
+}

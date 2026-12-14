@@ -1,0 +1,299 @@
+{
+ "note": "Moc trung gian; chua toan bo fast.",
+ "tests": [
+  {
+   "path": "dataset/official/train/set_000019.json"
+  },
+  {
+   "path": "dataset/official/train/set_000026.json"
+  },
+  {
+   "path": "dataset/official/train/set_000031.json"
+  },
+  {
+   "path": "dataset/official/train/set_000070.json"
+  },
+  {
+   "path": "dataset/official/train/set_000075.json"
+  },
+  {
+   "path": "dataset/official/train/set_000080.json"
+  },
+  {
+   "path": "dataset/official/train/set_000086.json"
+  },
+  {
+   "path": "dataset/official/train/set_000090.json"
+  },
+  {
+   "path": "dataset/official/train/set_000116.json"
+  },
+  {
+   "path": "dataset/official/train/set_000130.json"
+  },
+  {
+   "path": "dataset/official/train/set_000144.json"
+  },
+  {
+   "path": "dataset/official/train/set_000151.json"
+  },
+  {
+   "path": "dataset/official/train/set_000157.json"
+  },
+  {
+   "path": "dataset/official/train/set_000158.json"
+  },
+  {
+   "path": "dataset/official/train/set_000163.json"
+  },
+  {
+   "path": "dataset/official/train/set_000176.json"
+  },
+  {
+   "path": "dataset/official/train/set_000201.json"
+  },
+  {
+   "path": "dataset/official/train/set_000203.json"
+  },
+  {
+   "path": "dataset/official/train/set_000219.json"
+  },
+  {
+   "path": "dataset/official/train/set_000224.json"
+  },
+  {
+   "path": "dataset/official/train/set_000244.json"
+  },
+  {
+   "path": "dataset/official/train/set_000260.json"
+  },
+  {
+   "path": "dataset/official/train/set_000302.json"
+  },
+  {
+   "path": "dataset/official/train/set_000314.json"
+  },
+  {
+   "path": "dataset/official/train/set_000318.json"
+  },
+  {
+   "path": "dataset/official/train/set_000323.json"
+  },
+  {
+   "path": "dataset/official/train/set_000331.json"
+  },
+  {
+   "path": "dataset/official/train/set_000335.json"
+  },
+  {
+   "path": "dataset/official/train/set_000348.json"
+  },
+  {
+   "path": "dataset/official/train/set_000357.json"
+  },
+  {
+   "path": "dataset/official/train/set_000367.json"
+  },
+  {
+   "path": "dataset/official/train/set_000376.json"
+  },
+  {
+   "path": "dataset/official/train/set_000392.json"
+  },
+  {
+   "path": "dataset/official/train/set_000399.json"
+  },
+  {
+   "path": "dataset/official/train/set_000401.json"
+  },
+  {
+   "path": "dataset/official/train/set_000420.json"
+  },
+  {
+   "path": "dataset/official/train/set_000423.json"
+  },
+  {
+   "path": "dataset/official/train/set_000471.json"
+  },
+  {
+   "path": "dataset/official/train/set_000475.json"
+  },
+  {
+   "path": "dataset/official/train/set_000478.json"
+  },
+  {
+   "path": "dataset/official/train/set_000487.json"
+  },
+  {
+   "path": "dataset/official/train/set_000495.json"
+  },
+  {
+   "path": "dataset/official/train/set_000505.json"
+  },
+  {
+   "path": "dataset/official/train/set_000513.json"
+  },
+  {
+   "path": "dataset/official/train/set_000524.json"
+  },
+  {
+   "path": "dataset/official/train/set_000529.json"
+  },
+  {
+   "path": "dataset/official/train/set_000538.json"
+  },
+  {
+   "path": "dataset/official/train/set_000540.json"
+  },
+  {
+   "path": "dataset/official/train/set_000545.json"
+  },
+  {
+   "path": "dataset/official/train/set_000548.json"
+  },
+  {
+   "path": "dataset/official/train/set_000549.json"
+  },
+  {
+   "path": "dataset/official/train/set_000556.json"
+  },
+  {
+   "path": "dataset/official/train/set_000557.json"
+  },
+  {
+   "path": "dataset/official/train/set_000578.json"
+  },
+  {
+   "path": "dataset/official/train/set_000586.json"
+  },
+  {
+   "path": "dataset/official/train/set_000593.json"
+  },
+  {
+   "path": "dataset/official/train/set_000597.json"
+  },
+  {
+   "path": "dataset/official/train/set_000605.json"
+  },
+  {
+   "path": "dataset/official/train/set_000615.json"
+  },
+  {
+   "path": "dataset/official/train/set_000618.json"
+  },
+  {
+   "path": "dataset/official/train/set_000626.json"
+  },
+  {
+   "path": "dataset/official/train/set_000638.json"
+  },
+  {
+   "path": "dataset/official/train/set_000641.json"
+  },
+  {
+   "path": "dataset/official/train/set_000642.json"
+  },
+  {
+   "path": "dataset/official/train/set_000649.json"
+  },
+  {
+   "path": "dataset/official/train/set_000650.json"
+  },
+  {
+   "path": "dataset/official/train/set_000676.json"
+  },
+  {
+   "path": "dataset/official/train/set_000707.json"
+  },
+  {
+   "path": "dataset/official/train/set_000718.json"
+  },
+  {
+   "path": "dataset/official/train/set_000729.json"
+  },
+  {
+   "path": "dataset/official/train/set_000730.json"
+  },
+  {
+   "path": "dataset/official/train/set_000731.json"
+  },
+  {
+   "path": "dataset/official/train/set_000733.json"
+  },
+  {
+   "path": "dataset/official/train/set_000743.json"
+  },
+  {
+   "path": "dataset/official/train/set_000776.json"
+  },
+  {
+   "path": "dataset/official/train/set_000795.json"
+  },
+  {
+   "path": "dataset/official/train/set_000823.json"
+  },
+  {
+   "path": "dataset/official/train/set_000837.json"
+  },
+  {
+   "path": "dataset/official/train/set_000850.json"
+  },
+  {
+   "path": "dataset/official/train/set_000857.json"
+  },
+  {
+   "path": "dataset/official/train/set_000870.json"
+  },
+  {
+   "path": "dataset/official/train/set_000878.json"
+  },
+  {
+   "path": "dataset/official/train/set_000879.json"
+  },
+  {
+   "path": "dataset/official/train/set_000881.json"
+  },
+  {
+   "path": "dataset/official/train/set_000887.json"
+  },
+  {
+   "path": "dataset/official/train/set_000893.json"
+  },
+  {
+   "path": "dataset/official/train/set_000894.json"
+  },
+  {
+   "path": "dataset/official/train/set_000896.json"
+  },
+  {
+   "path": "dataset/official/train/set_000916.json"
+  },
+  {
+   "path": "dataset/official/train/set_000920.json"
+  },
+  {
+   "path": "dataset/official/train/set_000931.json"
+  },
+  {
+   "path": "dataset/official/train/set_000936.json"
+  },
+  {
+   "path": "dataset/official/train/set_000937.json"
+  },
+  {
+   "path": "dataset/official/train/set_000955.json"
+  },
+  {
+   "path": "dataset/official/train/set_000976.json"
+  },
+  {
+   "path": "dataset/official/train/set_000982.json"
+  },
+  {
+   "path": "dataset/official/train/set_000993.json"
+  },
+  {
+   "path": "dataset/official/train/set_000999.json"
+  }
+ ]
+}

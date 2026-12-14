@@ -1,0 +1,185 @@
+{
+ "note": "Giu lai: khong giao fast/std. Chi chay o moc lon, khong dung de chon y tuong.",
+ "tests": [
+  {
+   "path": "dataset/official/train/set_000014.json"
+  },
+  {
+   "path": "dataset/official/train/set_000038.json"
+  },
+  {
+   "path": "dataset/official/train/set_000042.json"
+  },
+  {
+   "path": "dataset/official/train/set_000043.json"
+  },
+  {
+   "path": "dataset/official/train/set_000065.json"
+  },
+  {
+   "path": "dataset/official/train/set_000069.json"
+  },
+  {
+   "path": "dataset/official/train/set_000114.json"
+  },
+  {
+   "path": "dataset/official/train/set_000120.json"
+  },
+  {
+   "path": "dataset/official/train/set_000136.json"
+  },
+  {
+   "path": "dataset/official/train/set_000167.json"
+  },
+  {
+   "path": "dataset/official/train/set_000181.json"
+  },
+  {
+   "path": "dataset/official/train/set_000202.json"
+  },
+  {
+   "path": "dataset/official/train/set_000216.json"
+  },
+  {
+   "path": "dataset/official/train/set_000222.json"
+  },
+  {
+   "path": "dataset/official/train/set_000243.json"
+  },
+  {
+   "path": "dataset/official/train/set_000281.json"
+  },
+  {
+   "path": "dataset/official/train/set_000284.json"
+  },
+  {
+   "path": "dataset/official/train/set_000295.json"
+  },
+  {
+   "path": "dataset/official/train/set_000312.json"
+  },
+  {
+   "path": "dataset/official/train/set_000338.json"
+  },
+  {
+   "path": "dataset/official/train/set_000354.json"
+  },
+  {
+   "path": "dataset/official/train/set_000359.json"
+  },
+  {
+   "path": "dataset/official/train/set_000390.json"
+  },
+  {
+   "path": "dataset/official/train/set_000397.json"
+  },
+  {
+   "path": "dataset/official/train/set_000412.json"
+  },
+  {
+   "path": "dataset/official/train/set_000435.json"
+  },
+  {
+   "path": "dataset/official/train/set_000443.json"
+  },
+  {
+   "path": "dataset/official/train/set_000453.json"
+  },
+  {
+   "path": "dataset/official/train/set_000454.json"
+  },
+  {
+   "path": "dataset/official/train/set_000461.json"
+  },
+  {
+   "path": "dataset/official/train/set_000483.json"
+  },
+  {
+   "path": "dataset/official/train/set_000511.json"
+  },
+  {
+   "path": "dataset/official/train/set_000520.json"
+  },
+  {
+   "path": "dataset/official/train/set_000530.json"
+  },
+  {
+   "path": "dataset/official/train/set_000541.json"
+  },
+  {
+   "path": "dataset/official/train/set_000547.json"
+  },
+  {
+   "path": "dataset/official/train/set_000573.json"
+  },
+  {
+   "path": "dataset/official/train/set_000594.json"
+  },
+  {
+   "path": "dataset/official/train/set_000620.json"
+  },
+  {
+   "path": "dataset/official/train/set_000628.json"
+  },
+  {
+   "path": "dataset/official/train/set_000662.json"
+  },
+  {
+   "path": "dataset/official/train/set_000670.json"
+  },
+  {
+   "path": "dataset/official/train/set_000685.json"
+  },
+  {
+   "path": "dataset/official/train/set_000702.json"
+  },
+  {
+   "path": "dataset/official/train/set_000725.json"
+  },
+  {
+   "path": "dataset/official/train/set_000737.json"
+  },
+  {
+   "path": "dataset/official/train/set_000758.json"
+  },
+  {
+   "path": "dataset/official/train/set_000761.json"
+  },
+  {
+   "path": "dataset/official/train/set_000775.json"
+  },
+  {
+   "path": "dataset/official/train/set_000781.json"
+  },
+  {
+   "path": "dataset/official/train/set_000796.json"
+  },
+  {
+   "path": "dataset/official/train/set_000809.json"
+  },
+  {
+   "path": "dataset/official/train/set_000811.json"
+  },
+  {
+   "path": "dataset/official/train/set_000822.json"
+  },
+  {
+   "path": "dataset/official/train/set_000829.json"
+  },
+  {
+   "path": "dataset/official/train/set_000833.json"
+  },
+  {
+   "path": "dataset/official/train/set_000884.json"
+  },
+  {
+   "path": "dataset/official/train/set_000927.json"
+  },
+  {
+   "path": "dataset/official/train/set_000968.json"
+  },
+  {
+   "path": "dataset/official/train/set_000997.json"
+  }
+ ]
+}

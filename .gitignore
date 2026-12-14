@@ -12,3 +12,6 @@ dataset/ITHackathon/
 # ket qua chay solver
 out/
 *.out.json
+
+# bench
+bench/last_*.json
