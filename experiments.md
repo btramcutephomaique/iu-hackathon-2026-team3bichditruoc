@@ -6,16 +6,17 @@
 
 ## Tóm tắt (cập nhật NGAY SAU mỗi thí nghiệm)
 
-- **Bản tốt nhất hiện tại:** B0 baseline, `solver/solve.py` (commit 6ed5625, kết quả stress/extra ở cd73a8d)
-- **Điểm trên tập `fast` (`python bench.py`):** tổng n **513**, tổng WA 100 182 176 mm² (hiệu suất TB ≈ 66,3 %), test hợp lệ 33/33, thời gian TB / lớn nhất: 45,8 / 90,6 s (4 test chạm hạn 90 s)
-- **Điểm trên `std` / `stress` / `holdout` / `full`:** stress: n 53, 8/8 hợp lệ, lớn nhất 46,9 s. extra: 45/45 hợp lệ. std/holdout/full: chưa chạy.
-- **Thí nghiệm gần nhất:** E001 (baseline)
+- **Bản tốt nhất hiện tại:** B0 + E002 (bắt đầu quét từ chỗ cũ), `solver/solve.py` (commit E002)
+- **Điểm trên tập `fast` (`python bench.py`):** tổng n **538**, tổng WA 94 512 951 mm² (hiệu suất TB ≈ 68,2 %), test hợp lệ 33/33, thời gian TB / lớn nhất: 5,1 / 9,9 s
+- **Điểm trên `std` / `stress` / `holdout` / `full`:** stress (B0, E001): n 53, 8/8 hợp lệ, lớn nhất 46,9 s. extra (B0, E001): 45/45 hợp lệ. Chưa chạy lại cho E002. std/holdout/full: chưa chạy.
+- **Thí nghiệm gần nhất:** E002 (GIỮ)
 
 ### Các hướng đã thử (sự thật đo được)
 
 | Mã | Tên | Verdict | Tổng n trước → sau | Token | Ghi chú 1 dòng |
 |---|---|---|---|---|---|
 | E001 | Baseline B0: bottom-left từng bộ, 4 góc, 12 độ cao y | GIỮ | — → 513 | ~132 k (gồm đọc tài liệu) | hiệu suất ~66 %, 4/33 test hết giờ |
+| E002 | Bắt đầu quét x từ chỗ lần trước dừng | GIỮ | 513 → 538 | ~6 k | nhanh ~9×, TB 5,1 s; n tăng nhờ hết bị cắt giờ |
 
 ### Không nên thử lại
 
@@ -30,6 +31,37 @@ _(Chưa có.)_
 | **Họ 1 – Xây cấu trúc / lát cụm:** tìm một khối gọn (1 bộ, hoặc 2 bộ xoay 180° đan nhau), tối ưu kỹ khối đó, rồi lặp lại bằng phép tịnh tiến và xử lý phần rìa | Mọi bộ giống hệt nhau. Tác giả sparrow (§12) thừa nhận thuật toán của họ không khai thác được tính lặp lại. Tốc độ: chỉ tối ưu ~40 mảnh thay vì ~700. Rủi ro: khối tách rời thì mất phần đan xen giữa các bộ mà B0 đang tận dụng (mảnh nhỏ lấp lỗ); chưa đo | vừa | E001, research §1.3, §3.3 |
 | **Họ 2 – Tăng dần n rồi tách chồng lấn** (kiểu sparrow): đặt n+1 bộ cho phép chồng tạm thời, rồi dịch mảnh để giảm chồng về 0; tách được thì lưu và thử n+2 | SOTA cho strip packing (sparrow, hiệu suất 89–92 % trên bộ rập quần áo, theo tác giả, chạy 20 phút). B0 chỉ ~66 % nên trần còn rất cao. Rủi ro lớn: Python quá chậm cho ~700 mảnh trong 90 s (B0 đã mất ~50 µs cho mỗi lần kiểm tra va chạm); có thể phải viết lõi bằng C++ | vừa (trần cao), thấp (làm kịp và đủ nhanh) | research §2.1, §3.2 |
 | **Họ 3 – Cải thiện chọn góc và vị trí** trong khung B0: thêm góc (45°, nghiêng nhẹ ±few°), thêm độ cao y, đổi tiêu chí (vd giảm diện tích hộp bao/tăng tiếp xúc thay vì chỉ mép phải), tăng tốc kiểm tra va chạm để có thời gian tìm kỹ hơn | Hình E001: khe 30–80 mm giữa các mảnh lớn xoay dọc. Thử tay 16 vs 12 độ cao y: +1 bộ ở 1/3 file nhưng chậm gấp 2. Dễ làm, mỗi thí nghiệm đổi 1 thứ. Rủi ro: lợi ích nhỏ dần, khó vượt ~70–75 % | cao (có cải thiện nhỏ), thấp (cải thiện lớn) | E001 |
+
+---
+
+## E002 – Bắt đầu quét x từ chỗ lần quét trước dừng (tăng tốc)  [GIỮ]  2026-12-14 19:10 → 19:13 (3 phút + 4 phút bench)  token ~6 k (156 k → ~162 k)  commit b853cc3 → (commit E002)
+
+**Ý tưởng và giả thuyết:**
+Nguồn: profile ở E001 (set_000004: mỗi lần quét theo một độ cao y tốn ~19 lần kiểm tra va chạm, phần lớn là đi qua vùng đã xếp kín) và 4/33 test fast bị cắt ở hạn 90 s. Lý lẽ: solver chỉ *thêm* mảnh, nên vùng trống chỉ co lại; chỗ mà lần quét trước (cùng loại mảnh, cùng góc, cùng y) không tìm được thì lần này cũng không. Giả thuyết: bắt đầu quét từ chỗ cũ làm solver nhanh hơn nhiều lần mà bố cục gần như không đổi; tổng n tăng nhờ các test đang hết giờ được chạy xong.
+Phản biện trước khi làm: phép quét là heuristic (nhảy qua hộp bao), không phải "trái nhất tuyệt đối", nên bắt đầu từ chỗ cũ có thể bỏ qua một lỗ mà quét từ 0 lẽ ra tìm thấy nhờ một chuỗi nhảy khác. Vì vậy có thể có test tụt n.
+
+**Thay đổi cụ thể:** `solver/solve.py`, `Placer.scan_start` (dict khóa = (loại mảnh, góc, y)). `leftmost_x` bắt đầu từ giá trị lưu; tìm được thì lưu x tìm được; không tìm được thì lưu x bị chặn cuối cùng. Không đổi tham số nào khác.
+
+**Kết quả và phân tích:** `python bench.py --solver "python solver/solve.py"` (fast, 216 s).
+
+| Chỉ số | Trước (E001) | Sau |
+|---|---|---|
+| Tổng n | 513 | **538** |
+| Tổng WA (mm²) | 100 182 176 | 94 512 951 |
+| Test hợp lệ | 33/33 | 33/33 |
+| Thời gian TB / lớn nhất (s) | 45,8 / 90,6 | **5,1 / 9,9** |
+| Test tệ đi | | set_000026: 25 → 24 |
+
+Theo từng test: 4 test hết giờ ở E001 đều tăng mạnh: set_000070 24→29, set_000335 19→27, set_000423 20→23, set_000881 20→29. set_000260 22→23, set_000026 25→24, các test khác giữ nguyên n. Giả thuyết đúng: nhanh ~9 lần, n tăng chủ yếu nhờ hết bị cắt giờ. Việc set_000026 giảm 1 bộ đúng như phản biện (bố cục hơi khác), nhưng chỉ ở 1/33 test.
+Hệ quả quan trọng (đã đo): solver giờ chỉ dùng ~10 % ngân sách thời gian (lớn nhất 9,9 s / 90 s). Thời gian không còn là nút thắt ở tập fast; chất lượng (hiệu suất ~69 %) mới là nút thắt.
+
+**Quyết định:** `VERDICT: GIỮ` — lý do của bench: tổng n tăng 513 → 538, không có test xấu mới.
+
+**Ý tưởng ứng viên:** _(suy luận; KHÔNG phải hướng đã chốt)_
+
+| Ý tưởng | Bằng chứng ủng hộ | Tự tin |
+|---|---|---|
+| Dùng ~80 s còn thừa: tìm kỹ hơn (thêm độ cao y, thêm góc) hoặc chạy nhiều lần với thứ tự/tham số khác rồi giữ bố cục có n lớn nhất (multi-start) | Thời gian lớn nhất chỉ 9,9 s/90 s. Multi-start không thể làm giảm n so với lần chạy đầu nếu lần đầu dùng đúng cấu hình hiện tại | vừa |
 
 ---
 

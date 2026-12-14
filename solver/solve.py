@@ -128,6 +128,10 @@ class Placer:
     def __init__(self, layout, deadline):
         self.lay = layout
         self.deadline = deadline
+        # Scan start per (piece type, orientation, y). Pieces are only ever added,
+        # so the free space only shrinks: where a scan found nothing before, it
+        # will find nothing now either, and the next scan may start there.
+        self.scan_start = {}
 
     def check_time(self):
         if time.perf_counter() > self.deadline:
@@ -150,20 +154,24 @@ class Placer:
         (that position surely clears it), then bisect back left between the last
         blocked x and the first free x to close the remaining space.
         Stops early once the right edge would not beat x_limit.
+        The scan starts where the previous scan with the same key ended.
         """
         w, _ = pt.size(orient)
-        x, blocked = 0.0, None
+        key = (id(pt), id(orient), y)
+        x, blocked = self.scan_start.get(key, 0.0), None
         while x + w <= self.lay.L and x + w < x_limit:
             self.check_time()
             hits = self.test(pt, orient, x, y)[2]
             if hits.size == 0:
                 if blocked is not None:
                     x = self.bisect(lambda v: self.fits(pt, orient, v, y), blocked, x)
+                self.scan_start[key] = x
                 return x
             blocked = x
             # max(...) guarantees progress: an item exactly GAP away (float rounding)
             # would otherwise send us back to the same x forever.
             x = max(float(self.lay.boxes[hits, 2].min()) + GAP, x + SLIDE_TOL)
+        self.scan_start[key] = blocked if blocked is not None else x
         return None
 
     def bisect(self, ok, bad, good):
