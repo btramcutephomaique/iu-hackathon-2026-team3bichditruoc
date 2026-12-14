@@ -8,7 +8,7 @@
 
 - **Bản tốt nhất hiện tại:** B0 + E002 (bắt đầu quét từ chỗ cũ) + E003 (24 độ cao y) + E004 (multi-start theo số độ cao y) + E005 (thử n+1 với thứ tự toàn cục), `solver/solve.py` (commit E005)
 - **Điểm trên tập `fast` (`python bench.py`):** tổng n **564**, tổng WA 84 926 953 mm² (hiệu suất TB ≈ 71,4 %), test hợp lệ 33/33, thời gian TB / lớn nhất: 79,8 / 88,4 s (multi-start dùng gần hết ngân sách 90 s)
-- **Điểm trên `std` / `stress` / `holdout` / `full`:** stress (bản E004): n 53 (bằng B0), 8/8 hợp lệ, lớn nhất 83,4 s. extra (bản E004): 45/45 hợp lệ, lớn nhất 83,1 s. Chưa chạy lại stress/extra cho E005. std/holdout/full: chưa chạy.
+- **Điểm trên `std` / `stress` / `holdout` / `full`:** Bản E005: stress n 53, 8/8, lớn nhất 88,6 s; extra 45/45 hợp lệ, n 1415, lớn nhất 87,6 s. std/holdout/full: chưa chạy.
 - **Thí nghiệm gần nhất:** E005 (GIỮ)
 
 ### Các hướng đã thử (sự thật đo được)
@@ -61,6 +61,10 @@ Phản biện: mỗi lần thử thất bại tốn thời gian ngang một lầ
 
 Phân bố thay đổi n theo test: 27 test giữ nguyên, 4 test +1, 2 test +2. Phản biện không xảy ra trên tập fast (0 test giảm). Giả thuyết đúng ở mức vừa: thứ tự toàn cục giúp ở ~1/5 số test.
 Quan sát từ hình (set_000000): mảnh lớn cùng loại tự xếp thành cột/hàng đều đặn, gần giống "lát" (họ 1), dù thuật toán không hề cố ý lát.
+
+**Kiểm tra thêm sau GIỮ (bản E005, 21:22 → 22:02):**
+- `--set stress --time-limit 120`: tổng n 53 (vẫn bằng B0), 8/8 hợp lệ, thời gian TB 80,7 / lớn nhất 88,6 s. Dòng cuối `VERDICT: HOÀN TÁC` (bench: "không tốt hơn best (53 vs 53)"); đây là tầng kiểm tra giờ, không phải tầng quyết định của E005, nên không hoàn tác code. Sự thật đo được: E002–E005 chưa tăng được n nào ở 8 test nặng nhất.
+- `--set extra`: 45/45 hợp lệ, tổng n 1415 (E004: 1364), 14 test tăng, 0 giảm, lớn nhất 87,6 s, `VERDICT: GIỮ`, đã ghi `best_extra.json`.
 
 **Quyết định:** `VERDICT: GIỮ` — lý do của bench: tổng n tăng 556 → 564, không có test xấu mới.
 
