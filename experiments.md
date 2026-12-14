@@ -6,10 +6,12 @@
 
 ## Tóm tắt (cập nhật NGAY SAU mỗi thí nghiệm)
 
-- **Bản tốt nhất hiện tại:** B0 + E002 (bắt đầu quét từ chỗ cũ) + E003 (24 độ cao y) + E004 (multi-start theo số độ cao y) + E005 (thử n+1 với thứ tự toàn cục), `solver/solve.py` (commit E005)
-- **Điểm trên tập `fast` (`python bench.py`):** tổng n **564**, tổng WA 84 926 953 mm² (hiệu suất TB ≈ 71,4 %), test hợp lệ 33/33, thời gian TB / lớn nhất: 79,8 / 88,4 s (multi-start dùng gần hết ngân sách 90 s)
-- **Điểm trên `std` / `stress` / `holdout` / `full`:** Bản E005: stress n 53, 8/8, lớn nhất 88,6 s; extra 45/45 hợp lệ, n 1415, lớn nhất 87,6 s. std/holdout/full: chưa chạy.
-- **Thí nghiệm gần nhất:** E005 (GIỮ)
+- **Bản tốt nhất hiện tại:** B0 + E002 (bắt đầu quét từ chỗ cũ) + E003 (24 độ cao y) + E004 (multi-start theo số độ cao y) + E005 (thử n+1 với thứ tự toàn cục) + E006 (ưu tiên thời gian cho thử n+1), `solver/solve.py` (commit E006)
+- **Điểm trên tập `fast` (`python bench.py`):** tổng n **566**, tổng WA 84 062 915 mm² (hiệu suất TB ≈ 71,7 %), test hợp lệ 33/33, thời gian TB / lớn nhất: 81,3 / 90,0 s (multi-start dùng gần hết ngân sách 90 s)
+  - Lưu ý cách đọc: "tổng WA" là **tổng của 33 test** (mỗi test tối đa 9 000 000 mm²), không phải của một tấm. Hiệu suất TB = 1 − tổng WA / (33 × 9 000 000).
+  - Lưu ý độ nhiễu: một thay đổi nhỏ làm n từng test dao động ±1 (E002, E003). Mức tăng tổng n chỉ +1…+3 trên 33 test có thể là nhiễu; nên xác nhận bằng `--set std` trước khi tin.
+- **Điểm trên `std` / `stress` / `holdout` / `full`:** Bản E005: stress n 53, 8/8, lớn nhất 88,6 s; extra 45/45 hợp lệ, n 1415, lớn nhất 87,6 s. Bản E006: chưa chạy stress/extra. std/holdout/full: chưa chạy.
+- **Thí nghiệm gần nhất:** E006 (GIỮ, +2 có thể là nhiễu)
 
 ### Các hướng đã thử (sự thật đo được)
 
@@ -20,6 +22,7 @@
 | E003 | 24 độ cao y bắt đầu (thay 12) | GIỮ | 538 → 548 | ~4 k | 11 test tăng, 1 giảm; thời gian lớn nhất 16,4 s |
 | E004 | Multi-start: 12 giá trị số độ cao y, giữ n lớn nhất | GIỮ | 548 → 556 | ~6 k | 0 test giảm; thời gian TB 71,9 s (×8) |
 | E005 | Thử n_best+1 bộ, mọi mảnh của mọi bộ xếp theo diện tích giảm dần | GIỮ | 556 → 564 | ~9 k | 6 test tăng (+1/+2), 0 giảm |
+| E006 | Ưu tiên thời gian cho thử n+1 trước multi-start | GIỮ | 564 → 566 | ~8 k | +2, chưa phân biệt được với nhiễu |
 
 ### Không nên thử lại
 
@@ -34,6 +37,39 @@ _(Chưa có.)_
 | **Họ 1 – Xây cấu trúc / lát cụm:** tìm một khối gọn (1 bộ, hoặc 2 bộ xoay 180° đan nhau), tối ưu kỹ khối đó, rồi lặp lại bằng phép tịnh tiến và xử lý phần rìa | Mọi bộ giống hệt nhau. Tác giả sparrow (§12) thừa nhận thuật toán của họ không khai thác được tính lặp lại. Tốc độ: chỉ tối ưu ~40 mảnh thay vì ~700. Rủi ro: khối tách rời thì mất phần đan xen giữa các bộ mà B0 đang tận dụng (mảnh nhỏ lấp lỗ); chưa đo | vừa | E001, research §1.3, §3.3 |
 | **Họ 2 – Tăng dần n rồi tách chồng lấn** (kiểu sparrow): đặt n+1 bộ cho phép chồng tạm thời, rồi dịch mảnh để giảm chồng về 0; tách được thì lưu và thử n+2 | SOTA cho strip packing (sparrow, hiệu suất 89–92 % trên bộ rập quần áo, theo tác giả, chạy 20 phút). B0 chỉ ~66 % nên trần còn rất cao. Rủi ro lớn: Python quá chậm cho ~700 mảnh trong 90 s (B0 đã mất ~50 µs cho mỗi lần kiểm tra va chạm); có thể phải viết lõi bằng C++ | vừa (trần cao), thấp (làm kịp và đủ nhanh) | research §2.1, §3.2 |
 | **Họ 3 – Cải thiện chọn góc và vị trí** trong khung B0: thêm góc (45°, nghiêng nhẹ ±few°), thêm độ cao y, đổi tiêu chí (vd giảm diện tích hộp bao/tăng tiếp xúc thay vì chỉ mép phải), tăng tốc kiểm tra va chạm để có thời gian tìm kỹ hơn | Hình E001: khe 30–80 mm giữa các mảnh lớn xoay dọc. Thử tay 16 vs 12 độ cao y: +1 bộ ở 1/3 file nhưng chậm gấp 2. Dễ làm, mỗi thí nghiệm đổi 1 thứ. Rủi ro: lợi ích nhỏ dần, khó vượt ~70–75 % | cao (có cải thiện nhỏ), thấp (cải thiện lớn) | E001 |
+| **Hạ tầng – "ngân sách công việc" để bench song song:** solver có chế độ dừng sau N lần kiểm tra va chạm (chỉ dùng khi bench), bench chạy `--jobs 6` (cần `--reset-best` một lần, ghi lý do). Giờ thật đo riêng bằng `stress --jobs 1` | Mỗi E hiện tốn ~45 phút bench, toàn bộ là chờ solver dùng hết 90 s; dừng theo giờ thật nên chạy song song sẽ làm n thấp đi giả tạo | cao | E006 |
+| Ghi chú tiến độ họ 3 (đo được): E002 +25 (do hết bị cắt giờ), E003 +10, E004 +8, E005 +8, E006 +2; stress không đổi từ E001 (n 53). Lợi ích đang giảm dần; bước nhảy lớn nhiều khả năng cần họ 1 hoặc họ 2 | E002–E006 | vừa | E006 |
+
+---
+
+## E006 – Ưu tiên thời gian cho lần thử n+1 (mọi số độ cao y) trước multi-start từng bộ  [GIỮ]  2026-12-14 22:05 → 22:50 (45 phút, chủ yếu là bench 46 phút)  token ~8 k (200 k → ~208 k)  commit bdfb087 → (commit E006)
+
+**Ý tưởng và giả thuyết:**
+Nguồn: ý tưởng ứng viên E005. Thấy hợp lý vì đã đo: lần thử n+1 (E005) cho +8 bộ, còn 12 cấu hình multi-start theo n_y (E004) cũng chỉ +8, nên thời gian đổ vào lần thử n+1 có vẻ "đáng tiền" hơn. Giả thuyết: sau lần chạy từng-bộ đầu tiên, thử n+1 với lần lượt mọi n_y trước rồi mới chạy multi-start từng bộ → thêm vài bộ.
+Phản biện: ở test mà n+1 không khả thi, mọi lần thử đều thất bại và ăn mất thời gian của multi-start → có thể có test tụt.
+
+**Thay đổi cụ thể:** `solver/solve.py`: gom phần điều phối thời gian vào lớp `Search` (`run_set_by_set`, `push_target`, `time_left_for_a_run`). `main()`: (1) một lần chạy từng bộ với n_y = 24; (2) với mỗi n_y trong `N_Y_PORTFOLIO`: thử n+1 (lặp khi còn thành công); (3) thời gian còn lại: chạy từng bộ với các n_y còn lại, mỗi lần kèm một lần thử n+1 (như E005). Hàm xếp không đổi.
+
+**Kết quả và phân tích:** `python bench.py --solver "python solver/solve.py"` (fast, 2752 s).
+
+| Chỉ số | Trước (E005) | Sau |
+|---|---|---|
+| Tổng n | 564 | **566** |
+| Tổng WA (mm²) | 84 926 953 | 84 062 915 (hiệu suất TB ≈ 71,7 %) |
+| Test hợp lệ | 33/33 | 33/33 |
+| Thời gian TB / lớn nhất (s) | 79,8 / 88,4 | 81,3 / 90,0 |
+| Test tệ đi | | không có |
+
+31 test giữ nguyên, 2 test +1. **Cảnh báo về độ tin cậy:** +2 trên 33 test nằm trong mức dao động ±1/test đã quan sát ở E002/E003, nên chưa phân biệt được "cải tiến thật" với "nhiễu"; ghi là **chưa rõ**. Phản biện (test tụt) không xảy ra. Thời gian lớn nhất 90,0 s: chạm đúng hạn nội bộ, vẫn cách giới hạn 120 s là 30 s.
+
+**Quyết định:** `VERDICT: GIỮ` — lý do của bench: tổng n tăng 564 → 566, không có test xấu mới. Chưa chạy lại stress/extra cho E006 (thay đổi chỉ là thứ tự các lần chạy, không đổi hàm xếp; nên chạy ở đầu phiên sau).
+
+**Ý tưởng ứng viên:** _(suy luận; KHÔNG phải hướng đã chốt)_
+
+| Ý tưởng | Bằng chứng ủng hộ | Tự tin |
+|---|---|---|
+| Chế độ "ngân sách công việc" cho bench (dừng sau N lần kiểm tra va chạm thay vì 90 s) để chạy `--jobs 6` mà kết quả không phụ thuộc tải CPU | Mỗi E hiện tốn ~45 phút bench vì solver luôn dùng hết 90 s; solver dừng theo giờ thật nên chạy song song sẽ làm n thấp đi giả tạo | cao (về tốc độ phát triển) |
+| Ngừng tinh chỉnh phần điều phối thời gian | E004 +8, E005 +8, E006 +2: lợi ích đang giảm dần; stress không đổi từ E001 | vừa |
 
 ---
 

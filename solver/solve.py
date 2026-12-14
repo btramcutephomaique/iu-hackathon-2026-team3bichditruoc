@@ -282,35 +282,58 @@ def write_json(path, data):
         json.dump(data, f)
 
 
+class Search:
+    """Keeps the best layout found so far and the time bookkeeping of main()."""
+
+    def __init__(self, problem, out_path, deadline):
+        self.problem, self.out_path, self.deadline = problem, out_path, deadline
+        self.best_n, self.longest_run = -1, 0.0
+
+    def time_left_for_a_run(self):
+        # start a new run only if it will likely finish (1.2 x the longest so far)
+        return time.perf_counter() + 1.2 * self.longest_run <= self.deadline
+
+    def timed(self, fn, *args):
+        start = time.perf_counter()
+        result = fn(self.problem, self.deadline, *args)
+        self.longest_run = max(self.longest_run, time.perf_counter() - start)
+        return result
+
+    def run_set_by_set(self, n_y):
+        """One greedy run placing set after set (solve)."""
+        records, n_sets = self.timed(solve, n_y)
+        if n_sets > self.best_n:                     # keep the best; write it at once
+            self.best_n = n_sets
+            write_json(self.out_path, to_output(records))
+
+    def push_target(self, n_y):
+        """Try best_n + 1 sets, all pieces big-first (solve_target), while it succeeds."""
+        while self.best_n >= 1 and self.time_left_for_a_run():
+            records = self.timed(solve_target, n_y, self.best_n + 1)
+            if records is None:
+                return
+            self.best_n += 1
+            write_json(self.out_path, to_output(records))
+
+
 def main():
     t0 = time.perf_counter()
     in_path, out_path = sys.argv[1], sys.argv[2]
     write_json(out_path, {"placements": []})      # valid fallback if anything goes wrong
     with open(in_path) as f:
         problem = json.load(f)
-    deadline = t0 + TIME_BUDGET
-    best_n, longest_run = -1, 0.0
+    search = Search(problem, out_path, t0 + TIME_BUDGET)
+    # 1. one set-by-set run gives a first valid layout and a target n
+    search.run_set_by_set(N_Y_PORTFOLIO[0])
+    # 2. spend time first on reaching n+1 with the big-first order, every n_y
     for n_y in N_Y_PORTFOLIO:
-        start = time.perf_counter()
-        if start + 1.2 * longest_run > deadline:     # next run would likely not finish
+        search.push_target(n_y)
+    # 3. remaining time: more set-by-set runs, each followed by a target attempt
+    for n_y in N_Y_PORTFOLIO[1:]:
+        if not search.time_left_for_a_run():
             break
-        records, n_sets = solve(problem, deadline, n_y)
-        longest_run = max(longest_run, time.perf_counter() - start)
-        if n_sets > best_n:                          # keep the best; write it at once
-            best_n = n_sets
-            write_json(out_path, to_output(records))
-        # Then try one more set than the best so far, placing all pieces of all
-        # sets big-first (solve_target); repeat while it succeeds.
-        while best_n >= 1:
-            start = time.perf_counter()
-            if start + 1.2 * longest_run > deadline:
-                break
-            records = solve_target(problem, deadline, n_y, best_n + 1)
-            longest_run = max(longest_run, time.perf_counter() - start)
-            if records is None:
-                break
-            best_n += 1
-            write_json(out_path, to_output(records))
+        search.run_set_by_set(n_y)
+        search.push_target(n_y)
 
 
 if __name__ == "__main__":
