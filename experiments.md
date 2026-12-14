@@ -6,26 +6,30 @@
 
 ## Tóm tắt (cập nhật NGAY SAU mỗi thí nghiệm)
 
-- **Bản tốt nhất hiện tại:** _chưa có_ (commit: —)
-- **Điểm trên tập `fast` (`python bench.py`):** _chưa có_ — tổng n: —, test hợp lệ: —/—, thời gian TB / lớn nhất: — / — s
-- **Điểm trên `std` / `stress` / `holdout` / `full`:** _chưa chạy_ (holdout chỉ chạy ở mốc lớn, không dùng để chọn ý tưởng)
-- **Thí nghiệm gần nhất:** —
+- **Bản tốt nhất hiện tại:** B0 baseline, `solver/solve.py` (commit 6ed5625, kết quả stress/extra ở cd73a8d)
+- **Điểm trên tập `fast` (`python bench.py`):** tổng n **513**, tổng WA 100 182 176 mm² (hiệu suất TB ≈ 66,3 %), test hợp lệ 33/33, thời gian TB / lớn nhất: 45,8 / 90,6 s (4 test chạm hạn 90 s)
+- **Điểm trên `std` / `stress` / `holdout` / `full`:** stress: n 53, 8/8 hợp lệ, lớn nhất 46,9 s. extra: 45/45 hợp lệ. std/holdout/full: chưa chạy.
+- **Thí nghiệm gần nhất:** E001 (baseline)
 
 ### Các hướng đã thử (sự thật đo được)
 
 | Mã | Tên | Verdict | Tổng n trước → sau | Token | Ghi chú 1 dòng |
 |---|---|---|---|---|---|
-| _(trống)_ | | | | | |
+| E001 | Baseline B0: bottom-left từng bộ, 4 góc, 12 độ cao y | GIỮ | — → 513 | ~132 k (gồm đọc tài liệu) | hiệu suất ~66 %, 4/33 test hết giờ |
 
 ### Không nên thử lại
 
-_(Mỗi dòng: hướng + lý do dựa trên số đo + mã E. Lưu ý: "HOÀN TÁC" có thể do cài đặt sai, không hẳn ý tưởng sai; ghi rõ nếu chưa phân biệt được. Chưa có.)_
+_(Chưa có.)_
 
 ### Hướng đáng thử tiếp (suy luận, KHÔNG phải đáp án đã chốt)
 
+> Đây là suy luận của agent phiên 2026-12-14, không phải hướng đã chốt. Tự đánh giá lại trước khi chọn.
+
 | Ý tưởng | Bằng chứng ủng hộ | Tự tin | Từ mục |
 |---|---|---|---|
-| _(trống; gợi ý ban đầu nằm trong `research/nesting_sota_2026.md`)_ | | | |
+| **Họ 1 – Xây cấu trúc / lát cụm:** tìm một khối gọn (1 bộ, hoặc 2 bộ xoay 180° đan nhau), tối ưu kỹ khối đó, rồi lặp lại bằng phép tịnh tiến và xử lý phần rìa | Mọi bộ giống hệt nhau. Tác giả sparrow (§12) thừa nhận thuật toán của họ không khai thác được tính lặp lại. Tốc độ: chỉ tối ưu ~40 mảnh thay vì ~700. Rủi ro: khối tách rời thì mất phần đan xen giữa các bộ mà B0 đang tận dụng (mảnh nhỏ lấp lỗ); chưa đo | vừa | E001, research §1.3, §3.3 |
+| **Họ 2 – Tăng dần n rồi tách chồng lấn** (kiểu sparrow): đặt n+1 bộ cho phép chồng tạm thời, rồi dịch mảnh để giảm chồng về 0; tách được thì lưu và thử n+2 | SOTA cho strip packing (sparrow, hiệu suất 89–92 % trên bộ rập quần áo, theo tác giả, chạy 20 phút). B0 chỉ ~66 % nên trần còn rất cao. Rủi ro lớn: Python quá chậm cho ~700 mảnh trong 90 s (B0 đã mất ~50 µs cho mỗi lần kiểm tra va chạm); có thể phải viết lõi bằng C++ | vừa (trần cao), thấp (làm kịp và đủ nhanh) | research §2.1, §3.2 |
+| **Họ 3 – Cải thiện chọn góc và vị trí** trong khung B0: thêm góc (45°, nghiêng nhẹ ±few°), thêm độ cao y, đổi tiêu chí (vd giảm diện tích hộp bao/tăng tiếp xúc thay vì chỉ mép phải), tăng tốc kiểm tra va chạm để có thời gian tìm kỹ hơn | Hình E001: khe 30–80 mm giữa các mảnh lớn xoay dọc. Thử tay 16 vs 12 độ cao y: +1 bộ ở 1/3 file nhưng chậm gấp 2. Dễ làm, mỗi thí nghiệm đổi 1 thứ. Rủi ro: lợi ích nhỏ dần, khó vượt ~70–75 % | cao (có cải thiện nhỏ), thấp (cải thiện lớn) | E001 |
 
 ---
 
