@@ -29,6 +29,37 @@ _(Mỗi dòng: hướng + lý do dựa trên số đo + mã E. Lưu ý: "HOÀN T
 
 ---
 
+## E001 – Baseline B0: xếp từng bộ bằng bottom-left, 4 góc xoay  [GIỮ]  2026-12-14 18:12 → 18:55 (43 phút, chưa tính stress/extra)  token ~132 k (cả phần đọc tài liệu + viết solver; token đầu phiên không đo)  commit 5ac0394 → (commit E001)
+
+**Ý tưởng và giả thuyết:**
+Yêu cầu của người dùng: một baseline đơn giản, trung lập để làm thước đo. Không có giả thuyết cải tiến; mục tiêu là solver luôn hợp lệ, luôn trả kết quả trước 2 phút, và cho ra con số gốc.
+
+**Thay đổi cụ thể:** tạo `solver/solve.py` (Python + numpy + shapely).
+- Một bộ = danh sách mảnh (đã nhân `quantity`), xếp theo diện tích giảm dần.
+- Xếp từng bộ một lên tấm 6000×1500. Với mỗi mảnh: thử 4 góc (0/90/180/270°) × 12 độ cao y bắt đầu (chia đều 0…W−h). Với mỗi (góc, y): quét x từ 0 sang phải; gặp va chạm thì nhảy tới ngay sau hộp bao của mảnh đang va chạm, rồi chia đôi (bisection) để lùi lại sát nhất. Chọn vị trí có **mép phải nhỏ nhất** (hòa thì y thấp hơn). Sau đó "trượt" xuống rồi sang trái (chia đôi, sai số 0,25 mm), lặp 2 lần.
+- Va chạm = khoảng cách < 1,001 mm, đo bằng `shapely.dwithin` (vector chính xác), lọc trước bằng hộp bao (numpy). Hình tròn lưu bằng tâm + bán kính nên khoảng cách tới tròn là chính xác (không xấp xỉ đa giác).
+- Một mảnh không đặt được: bỏ bộ dở dang, dừng. Hạn giờ cứng 90 s: hết giờ thì chỉ giữ các bộ đã đủ. Ghi ngay một output rỗng hợp lệ lúc khởi động (phòng solver chết giữa chừng).
+- Lỗi đã sửa trong lúc làm: vòng quét x bị đứng yên khi khoảng cách tới mảnh khác đúng bằng 1,001 (sai số làm tròn), nên đã thêm bước tiến tối thiểu 0,25 mm.
+- Tham số: 16 độ cao y cho n nhỉnh hơn ở 1/3 file thử tay nhưng chậm gấp ~2 lần; chọn 12 để đa số test xong trước hạn 90 s.
+
+**Kết quả và phân tích:**
+`python bench.py --solver "python solver/solve.py"` (tập `fast`, 33 test, 1559 s).
+
+| Chỉ số | Trước | Sau |
+|---|---|---|
+| Tổng n | — | 513 (TB 15,55/test) |
+| Tổng WA | — | 100 182 176 mm² (hiệu suất TB ≈ 66,3 %) |
+| Test hợp lệ | — | 33/33 |
+| Thời gian TB / lớn nhất (s) | — | 45,8 / 90,6 |
+| Test tệ đi | — | — |
+
+Đã đo: 4/33 test chạm hạn 90 s (set_000070, 000335, 000423, 000881), tức là các test này bị cắt vì hết giờ chứ chưa xếp xong; các test còn lại dừng vì có mảnh không xếp được nữa. min_gap = 1,001 mm ở các file thử tay (khe đúng mục tiêu).
+Suy đoán (chưa đo): hiệu suất ~66 % thấp xa mức SOTA (~85–90 % cho rập quần), nên chất lượng là nút thắt chính; thời gian là nút thắt phụ ở các bộ nhiều mảnh.
+
+**Quyết định:** `VERDICT: GIỮ` (lý do của bench: chưa có best, đây là mốc cơ sở). Đã lưu `bench/best_fast.json`.
+
+---
+
 ## E000 – Mẫu (đừng sửa số liệu; chép khối này khi tạo thí nghiệm mới)  [GIỮ|HOÀN TÁC|ĐANG CHẠY]  YYYY-MM-DD HH:MM → HH:MM (N phút)  token ~N k (hoặc "không rõ")  commit abc → def
 
 > Cách dùng: mã E tăng dần (E001, E002…). Đặt mục mới nhất ngay dưới đường kẻ này.
