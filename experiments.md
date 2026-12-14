@@ -6,10 +6,10 @@
 
 ## Tóm tắt (cập nhật NGAY SAU mỗi thí nghiệm)
 
-- **Bản tốt nhất hiện tại:** B0 + E002 (bắt đầu quét từ chỗ cũ) + E003 (24 độ cao y) + E004 (multi-start theo số độ cao y), `solver/solve.py` (commit E004)
-- **Điểm trên tập `fast` (`python bench.py`):** tổng n **556**, tổng WA 87 353 571 mm² (hiệu suất TB ≈ 70,6 %), test hợp lệ 33/33, thời gian TB / lớn nhất: 71,9 / 87,5 s (multi-start dùng gần hết ngân sách 90 s)
-- **Điểm trên `std` / `stress` / `holdout` / `full`:** stress (bản E004): n 53 (bằng B0), 8/8 hợp lệ, lớn nhất 83,4 s. extra (bản E004): 45/45 hợp lệ, lớn nhất 83,1 s. std/holdout/full: chưa chạy.
-- **Thí nghiệm gần nhất:** E004 (GIỮ)
+- **Bản tốt nhất hiện tại:** B0 + E002 (bắt đầu quét từ chỗ cũ) + E003 (24 độ cao y) + E004 (multi-start theo số độ cao y) + E005 (thử n+1 với thứ tự toàn cục), `solver/solve.py` (commit E005)
+- **Điểm trên tập `fast` (`python bench.py`):** tổng n **564**, tổng WA 84 926 953 mm² (hiệu suất TB ≈ 71,4 %), test hợp lệ 33/33, thời gian TB / lớn nhất: 79,8 / 88,4 s (multi-start dùng gần hết ngân sách 90 s)
+- **Điểm trên `std` / `stress` / `holdout` / `full`:** stress (bản E004): n 53 (bằng B0), 8/8 hợp lệ, lớn nhất 83,4 s. extra (bản E004): 45/45 hợp lệ, lớn nhất 83,1 s. Chưa chạy lại stress/extra cho E005. std/holdout/full: chưa chạy.
+- **Thí nghiệm gần nhất:** E005 (GIỮ)
 
 ### Các hướng đã thử (sự thật đo được)
 
@@ -19,6 +19,7 @@
 | E002 | Bắt đầu quét x từ chỗ lần trước dừng | GIỮ | 513 → 538 | ~6 k | nhanh ~9×, TB 5,1 s; n tăng nhờ hết bị cắt giờ |
 | E003 | 24 độ cao y bắt đầu (thay 12) | GIỮ | 538 → 548 | ~4 k | 11 test tăng, 1 giảm; thời gian lớn nhất 16,4 s |
 | E004 | Multi-start: 12 giá trị số độ cao y, giữ n lớn nhất | GIỮ | 548 → 556 | ~6 k | 0 test giảm; thời gian TB 71,9 s (×8) |
+| E005 | Thử n_best+1 bộ, mọi mảnh của mọi bộ xếp theo diện tích giảm dần | GIỮ | 556 → 564 | ~9 k | 6 test tăng (+1/+2), 0 giảm |
 
 ### Không nên thử lại
 
@@ -33,6 +34,42 @@ _(Chưa có.)_
 | **Họ 1 – Xây cấu trúc / lát cụm:** tìm một khối gọn (1 bộ, hoặc 2 bộ xoay 180° đan nhau), tối ưu kỹ khối đó, rồi lặp lại bằng phép tịnh tiến và xử lý phần rìa | Mọi bộ giống hệt nhau. Tác giả sparrow (§12) thừa nhận thuật toán của họ không khai thác được tính lặp lại. Tốc độ: chỉ tối ưu ~40 mảnh thay vì ~700. Rủi ro: khối tách rời thì mất phần đan xen giữa các bộ mà B0 đang tận dụng (mảnh nhỏ lấp lỗ); chưa đo | vừa | E001, research §1.3, §3.3 |
 | **Họ 2 – Tăng dần n rồi tách chồng lấn** (kiểu sparrow): đặt n+1 bộ cho phép chồng tạm thời, rồi dịch mảnh để giảm chồng về 0; tách được thì lưu và thử n+2 | SOTA cho strip packing (sparrow, hiệu suất 89–92 % trên bộ rập quần áo, theo tác giả, chạy 20 phút). B0 chỉ ~66 % nên trần còn rất cao. Rủi ro lớn: Python quá chậm cho ~700 mảnh trong 90 s (B0 đã mất ~50 µs cho mỗi lần kiểm tra va chạm); có thể phải viết lõi bằng C++ | vừa (trần cao), thấp (làm kịp và đủ nhanh) | research §2.1, §3.2 |
 | **Họ 3 – Cải thiện chọn góc và vị trí** trong khung B0: thêm góc (45°, nghiêng nhẹ ±few°), thêm độ cao y, đổi tiêu chí (vd giảm diện tích hộp bao/tăng tiếp xúc thay vì chỉ mép phải), tăng tốc kiểm tra va chạm để có thời gian tìm kỹ hơn | Hình E001: khe 30–80 mm giữa các mảnh lớn xoay dọc. Thử tay 16 vs 12 độ cao y: +1 bộ ở 1/3 file nhưng chậm gấp 2. Dễ làm, mỗi thí nghiệm đổi 1 thứ. Rủi ro: lợi ích nhỏ dần, khó vượt ~70–75 % | cao (có cải thiện nhỏ), thấp (cải thiện lớn) | E001 |
+
+---
+
+## E005 – Thử n_best+1 bộ với thứ tự toàn cục "mảnh lớn của mọi bộ trước"  [GIỮ]  2026-12-14 20:36 → 21:21 (45 phút, chủ yếu là bench 45 phút)  token ~9 k (186 k → ~195 k)  commit 1745da6 → (commit E005)
+
+**Ý tưởng và giả thuyết:**
+Nguồn: hình bố cục E001 (mảnh nhỏ của mọi bộ dồn vào lỗ ở mép trái, phần phải chỉ còn mảnh lớn với khe hở) và kinh nghiệm phổ biến của bottom-left là "xếp theo diện tích giảm dần" (research §2.1: sparrow dựng nghiệm đầu bằng BL). Ở B0, thứ tự giảm dần chỉ áp dụng *trong* một bộ. Giả thuyết: nếu biết trước mục tiêu n (lấy n tốt nhất hiện có + 1), xếp **mọi** mảnh của n bộ theo diện tích giảm dần thì mảnh lớn xếp thành khối đều, mảnh nhỏ lấp khe ở khắp tấm → đạt được n+1 ở một số test.
+Phản biện: mỗi lần thử thất bại tốn thời gian ngang một lần chạy, nên multi-start (E004) chạy được ít cấu hình hơn → có thể mất phần lợi của E004 ở vài test.
+
+**Thay đổi cụ thể:** `solver/solve.py`:
+- Bản ghi bố cục lưu thêm `set_id` (trước đó suy ra từ thứ tự).
+- Hàm mới `solve_target(problem, deadline, n_y, n_target)`: danh sách mọi mảnh của n_target bộ (bản sao thứ k của loại có quantity q thuộc bộ k // q + 1), sắp theo diện tích giảm dần, xếp bằng đúng `Placer` cũ; một mảnh không vừa hoặc hết giờ → thất bại (trả None).
+- `main()`: sau mỗi lần chạy của multi-start, thử `solve_target(best_n + 1)` với cùng số độ cao y; thành công thì ghi output và thử tiếp +1; thất bại thì sang cấu hình kế tiếp. Vẫn giữ quy tắc "chỉ bắt đầu lần chạy mới nếu còn ≥ 1,2 × lần lâu nhất".
+- Thử tay trước bench: set_000000 25 → 27, hợp lệ cả ở `checker --strict`, min gap 1,001 mm.
+
+**Kết quả và phân tích:** `python bench.py --solver "python solver/solve.py"` (fast, 2693 s).
+
+| Chỉ số | Trước (E004) | Sau |
+|---|---|---|
+| Tổng n | 556 | **564** |
+| Tổng WA (mm²) | 87 353 571 | 84 926 953 (hiệu suất TB ≈ 71,4 %) |
+| Test hợp lệ | 33/33 | 33/33 |
+| Thời gian TB / lớn nhất (s) | 71,9 / 87,5 | 79,8 / 88,4 |
+| Test tệ đi | | không có |
+
+Phân bố thay đổi n theo test: 27 test giữ nguyên, 4 test +1, 2 test +2. Phản biện không xảy ra trên tập fast (0 test giảm). Giả thuyết đúng ở mức vừa: thứ tự toàn cục giúp ở ~1/5 số test.
+Quan sát từ hình (set_000000): mảnh lớn cùng loại tự xếp thành cột/hàng đều đặn, gần giống "lát" (họ 1), dù thuật toán không hề cố ý lát.
+
+**Quyết định:** `VERDICT: GIỮ` — lý do của bench: tổng n tăng 556 → 564, không có test xấu mới.
+
+**Ý tưởng ứng viên:** _(suy luận; KHÔNG phải hướng đã chốt)_
+
+| Ý tưởng | Bằng chứng ủng hộ | Tự tin |
+|---|---|---|
+| Đổi thứ tự ưu tiên thời gian: chạy `solve_target` ngay sau lần chạy đầu với nhiều n_y, ít lần chạy từng-bộ hơn | E005: lần thử n+1 cho +1/+2 ở 6 test; multi-start theo n_y (E004) chỉ +8 trên 33 test với 12 cấu hình | vừa |
+| Lát tường minh (họ 1): hình E005 cho thấy mảnh lớn tự xếp thành lưới đều → tối ưu trực tiếp một "ô lát" có thể còn chặt hơn | Quan sát hình, chưa đo | vừa |
 
 ---
 

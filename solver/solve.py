@@ -199,7 +199,7 @@ class Placer:
                     self.bisect(lambda v: self.fits(pt, orient, v, y), 0.0, x)
         return x, y
 
-    def place(self, pt):
+    def place(self, pt, set_id):
         """Bottom-left placement minimising the right edge. Returns True if placed."""
         best = None                                   # (right edge, y, orient, x)
         for orient in pt.orients:
@@ -219,7 +219,7 @@ class Placer:
         x, y = self.slide(pt, orient, x, y)
         geom, box, hits = self.test(pt, orient, x, y)
         assert hits.size == 0
-        self.lay.add(geom, pt.r, box, (pt, orient, x, y))
+        self.lay.add(geom, pt.r, box, (set_id, pt, orient, x, y))
         return True
 
 
@@ -236,19 +236,38 @@ def solve(problem, deadline, n_y):
     try:
         while True:
             start = layout.n
-            if not all(placer.place(pt) for pt in one_set):
+            if not all(placer.place(pt, n_sets + 1) for pt in one_set):
                 layout.truncate(start)               # drop the partial set
                 break
             n_sets += 1
     except TimeUp:
         layout.truncate(n_sets * len(one_set))       # keep only complete sets
-    return layout.records, len(one_set), n_sets
+    return layout.records, n_sets
 
 
-def to_output(records, set_size):
+def solve_target(problem, deadline, n_y, n_target):
+    """Try to place n_target complete sets at once, all pieces of all sets sorted
+    by area (big pieces of every set first, small ones fill the gaps last).
+    Returns the records, or None if some piece does not fit or time runs out."""
+    L, W = float(problem["L"]), float(problem["W"])
+    types = [PieceType(p) for p in problem["pieces"]]
+    # copy k of a type with quantity q goes to set k // q + 1 (sets are identical)
+    todo = [(t, k // t.quantity + 1) for t in types for k in range(t.quantity * n_target)]
+    todo.sort(key=lambda item: -item[0].area)        # stable: keeps set order per type
+    layout = Layout(L, W)
+    placer = Placer(layout, deadline, n_y)
+    try:
+        if all(placer.place(pt, set_id) for pt, set_id in todo):
+            return layout.records
+    except TimeUp:
+        pass
+    return None
+
+
+def to_output(records):
     out = []
-    for i, (pt, orient, x, y) in enumerate(records):
-        entry = {"set_id": i // set_size + 1, "piece_id": pt.id}
+    for set_id, pt, orient, x, y in records:
+        entry = {"set_id": set_id, "piece_id": pt.id}
         if pt.is_circle:
             entry["center"] = [x + pt.r, y + pt.r]
         else:
@@ -275,11 +294,23 @@ def main():
         start = time.perf_counter()
         if start + 1.2 * longest_run > deadline:     # next run would likely not finish
             break
-        records, set_size, n_sets = solve(problem, deadline, n_y)
+        records, n_sets = solve(problem, deadline, n_y)
         longest_run = max(longest_run, time.perf_counter() - start)
         if n_sets > best_n:                          # keep the best; write it at once
             best_n = n_sets
-            write_json(out_path, to_output(records, set_size))
+            write_json(out_path, to_output(records))
+        # Then try one more set than the best so far, placing all pieces of all
+        # sets big-first (solve_target); repeat while it succeeds.
+        while best_n >= 1:
+            start = time.perf_counter()
+            if start + 1.2 * longest_run > deadline:
+                break
+            records = solve_target(problem, deadline, n_y, best_n + 1)
+            longest_run = max(longest_run, time.perf_counter() - start)
+            if records is None:
+                break
+            best_n += 1
+            write_json(out_path, to_output(records))
 
 
 if __name__ == "__main__":
