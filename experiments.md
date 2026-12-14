@@ -56,7 +56,22 @@ Yêu cầu của người dùng: một baseline đơn giản, trung lập để 
 Đã đo: 4/33 test chạm hạn 90 s (set_000070, 000335, 000423, 000881), tức là các test này bị cắt vì hết giờ chứ chưa xếp xong; các test còn lại dừng vì có mảnh không xếp được nữa. min_gap = 1,001 mm ở các file thử tay (khe đúng mục tiêu).
 Suy đoán (chưa đo): hiệu suất ~66 % thấp xa mức SOTA (~85–90 % cho rập quần), nên chất lượng là nút thắt chính; thời gian là nút thắt phụ ở các bộ nhiều mảnh.
 
-**Quyết định:** `VERDICT: GIỮ` (lý do của bench: chưa có best, đây là mốc cơ sở). Đã lưu `bench/best_fast.json`.
+**Stress** (`--set stress --time-limit 120`, 8 test nặng nhất, 254 s): tổng n = 53, 8/8 hợp lệ, thời gian TB 30,4 s / lớn nhất 46,9 s. Các test "nặng" này lại xong nhanh vì mỗi bộ rất lớn nên chỉ xếp được 4–9 bộ. Đã lưu `bench/best_stress.json`.
+
+**Extra** (`--set extra`, 45 test tự tạo, 516 s): **45/45 hợp lệ**, tổng n = 785 (không so sánh điểm giữa các ý tưởng trên tập này). Hình tròn, 256 đỉnh, đỉnh thẳng hàng, mảnh như kim đều chạy được. Đáng chú ý:
+- `extra_015_tiny_huge_2`: n = 0. Hai mảnh 950×3897 và 1002×3114 không xếp chung được với 4 góc vuông: chồng dọc thì cao 1952 > 1500, đặt ngang thì dài 7011 > 6000. Chưa biết góc nghiêng tự do có xếp được không (chưa đo).
+- 3 test chạm/gần hạn giờ: `extra_026_single_piece_0` (n = 443, 90,5 s; bộ 1 mảnh nên số mảnh rất lớn), `extra_023_one_type_40_0` (90,4 s), `extra_038_mirror_pairs_1` (76,9 s).
+
+**Quyết định:** `VERDICT: GIỮ` (lý do của bench: chưa có best, đây là mốc cơ sở) cho cả fast, stress và extra. Đã lưu `bench/best_fast.json`, `best_stress.json`, `best_extra.json`.
+
+**Quan sát từ hình bố cục** (`tools/plot_layout.py`, set_000000, n = 24): mảnh nhỏ của các bộ sau đều dồn vào lỗ ở ~1000 mm đầu bên trái; phần bên phải chỉ có mảnh lớn, phần lớn bị xoay dọc (tiêu chí "mép phải nhỏ nhất" ưu tiên mảnh hẹp theo x) thành các cột, giữa các mảnh lớn có khe 30–80 mm bỏ trống. Đây là quan sát bằng mắt, chưa đo.
+
+**Ý tưởng ứng viên:** _(suy luận của agent trong phiên này; KHÔNG phải đáp án hay hướng đã chốt)_
+
+| Ý tưởng | Bằng chứng ủng hộ | Tự tin |
+|---|---|---|
+| Bắt đầu quét x từ kết quả lần trước của cùng (loại mảnh, góc, y): vùng khả thi chỉ co lại khi tấm đầy thêm, nên vị trí trái nhất chỉ dịch phải → tăng tốc mà gần như không đổi bố cục | Profile set_000004: ~19 lần thử va chạm cho mỗi lần quét, phần lớn là đi qua vùng đã xếp kín; 4/33 test fast chạm hạn 90 s | vừa (tốc độ), thấp (n tăng chỉ ở các test hết giờ) |
+| Dùng thời gian tiết kiệm để tăng độ phân giải tìm kiếm (thêm độ cao y, thêm góc) | Thử tay: 16 độ cao y cho n 25 thay vì 24 ở set_000000, nhưng chậm gấp 2 lần | thấp–vừa |
 
 ---
 

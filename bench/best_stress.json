@@ -1,0 +1,89 @@
+{
+ "label": "stress",
+ "created": "2026-12-14 18:58:52",
+ "git_commit": "6ed5625",
+ "solver": "python solver/solve.py",
+ "time_limit": 120.0,
+ "tests": {
+  "dataset/official/train/set_000536.json": {
+   "test": "dataset/official/train/set_000536.json",
+   "status": "ok",
+   "n": 4,
+   "WA": 3836425.181181999,
+   "time": 16.412543058395386,
+   "errors": [],
+   "min_gap": 1.0010084303577254
+  },
+  "dataset/official/train/set_000341.json": {
+   "test": "dataset/official/train/set_000341.json",
+   "status": "ok",
+   "n": 7,
+   "WA": 3026922.6682364997,
+   "time": 38.2809054851532,
+   "errors": [],
+   "min_gap": 1.0009999999974752
+  },
+  "dataset/official/train/set_000583.json": {
+   "test": "dataset/official/train/set_000583.json",
+   "status": "ok",
+   "n": 7,
+   "WA": 3215026.967294,
+   "time": 35.60604691505432,
+   "errors": [],
+   "min_gap": 1.0009999999998058
+  },
+  "dataset/official/train/set_000115.json": {
+   "test": "dataset/official/train/set_000115.json",
+   "status": "ok",
+   "n": 5,
+   "WA": 2734044.2807474993,
+   "time": 16.02482032775879,
+   "errors": [],
+   "min_gap": 1.0009999999999764
+  },
+  "dataset/official/train/set_000093.json": {
+   "test": "dataset/official/train/set_000093.json",
+   "status": "ok",
+   "n": 8,
+   "WA": 3187945.5410119994,
+   "time": 46.85747408866882,
+   "errors": [],
+   "min_gap": 1.0009999999992942
+  },
+  "dataset/official/train/set_000622.json": {
+   "test": "dataset/official/train/set_000622.json",
+   "status": "ok",
+   "n": 5,
+   "WA": 3166550.42136,
+   "time": 17.476310968399048,
+   "errors": [],
+   "min_gap": 1.0009999999999764
+  },
+  "dataset/official/train/set_000544.json": {
+   "test": "dataset/official/train/set_000544.json",
+   "status": "ok",
+   "n": 9,
+   "WA": 2851527.9760785,
+   "time": 39.97897219657898,
+   "errors": [],
+   "min_gap": 1.0009999999983847
+  },
+  "dataset/official/train/set_000653.json": {
+   "test": "dataset/official/train/set_000653.json",
+   "status": "ok",
+   "n": 8,
+   "WA": 2667067.731080001,
+   "time": 32.273231744766235,
+   "errors": [],
+   "min_gap": 1.0009999999999195
+  }
+ },
+ "summary": {
+  "sum_n": 53,
+  "sum_WA": 24685510.766990498,
+  "n_tests": 8,
+  "n_ok": 8,
+  "time_avg": 30.363788098096848,
+  "time_max": 46.85747408866882
+ }
+}
