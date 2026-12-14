@@ -29,7 +29,7 @@ import shapely
 # ---------------------------------------------------------------- parameters
 GAP = 1.001                 # target cut gap (rule: >= 1 mm; we keep 0.001 margin)
 ANGLES_DEG = (0, 90, 180, 270)   # discrete rotations tried for polygons
-N_Y_STARTS = 12             # number of y start heights tried per rotation
+N_Y_STARTS = 24             # number of y start heights tried per rotation
 SLIDE_TOL = 0.25            # mm, precision of the final bisection slides
 TIME_BUDGET = 90.0          # s, hard internal deadline (contest limit is 120 s)
 

@@ -6,10 +6,10 @@
 
 ## Tóm tắt (cập nhật NGAY SAU mỗi thí nghiệm)
 
-- **Bản tốt nhất hiện tại:** B0 + E002 (bắt đầu quét từ chỗ cũ), `solver/solve.py` (commit E002)
-- **Điểm trên tập `fast` (`python bench.py`):** tổng n **538**, tổng WA 94 512 951 mm² (hiệu suất TB ≈ 68,2 %), test hợp lệ 33/33, thời gian TB / lớn nhất: 5,1 / 9,9 s
-- **Điểm trên `std` / `stress` / `holdout` / `full`:** stress (B0, E001): n 53, 8/8 hợp lệ, lớn nhất 46,9 s. extra (B0, E001): 45/45 hợp lệ. Chưa chạy lại cho E002. std/holdout/full: chưa chạy.
-- **Thí nghiệm gần nhất:** E002 (GIỮ)
+- **Bản tốt nhất hiện tại:** B0 + E002 (bắt đầu quét từ chỗ cũ) + E003 (24 độ cao y), `solver/solve.py` (commit E003)
+- **Điểm trên tập `fast` (`python bench.py`):** tổng n **548**, tổng WA 91 240 322 mm² (hiệu suất TB ≈ 69,3 %), test hợp lệ 33/33, thời gian TB / lớn nhất: 8,6 / 16,4 s
+- **Điểm trên `std` / `stress` / `holdout` / `full`:** stress (B0, E001): n 53, 8/8 hợp lệ, lớn nhất 46,9 s. extra (B0, E001): 45/45 hợp lệ. Chưa chạy lại sau E002/E003. std/holdout/full: chưa chạy.
+- **Thí nghiệm gần nhất:** E003 (GIỮ)
 
 ### Các hướng đã thử (sự thật đo được)
 
@@ -17,6 +17,7 @@
 |---|---|---|---|---|---|
 | E001 | Baseline B0: bottom-left từng bộ, 4 góc, 12 độ cao y | GIỮ | — → 513 | ~132 k (gồm đọc tài liệu) | hiệu suất ~66 %, 4/33 test hết giờ |
 | E002 | Bắt đầu quét x từ chỗ lần trước dừng | GIỮ | 513 → 538 | ~6 k | nhanh ~9×, TB 5,1 s; n tăng nhờ hết bị cắt giờ |
+| E003 | 24 độ cao y bắt đầu (thay 12) | GIỮ | 538 → 548 | ~4 k | 11 test tăng, 1 giảm; thời gian lớn nhất 16,4 s |
 
 ### Không nên thử lại
 
@@ -31,6 +32,37 @@ _(Chưa có.)_
 | **Họ 1 – Xây cấu trúc / lát cụm:** tìm một khối gọn (1 bộ, hoặc 2 bộ xoay 180° đan nhau), tối ưu kỹ khối đó, rồi lặp lại bằng phép tịnh tiến và xử lý phần rìa | Mọi bộ giống hệt nhau. Tác giả sparrow (§12) thừa nhận thuật toán của họ không khai thác được tính lặp lại. Tốc độ: chỉ tối ưu ~40 mảnh thay vì ~700. Rủi ro: khối tách rời thì mất phần đan xen giữa các bộ mà B0 đang tận dụng (mảnh nhỏ lấp lỗ); chưa đo | vừa | E001, research §1.3, §3.3 |
 | **Họ 2 – Tăng dần n rồi tách chồng lấn** (kiểu sparrow): đặt n+1 bộ cho phép chồng tạm thời, rồi dịch mảnh để giảm chồng về 0; tách được thì lưu và thử n+2 | SOTA cho strip packing (sparrow, hiệu suất 89–92 % trên bộ rập quần áo, theo tác giả, chạy 20 phút). B0 chỉ ~66 % nên trần còn rất cao. Rủi ro lớn: Python quá chậm cho ~700 mảnh trong 90 s (B0 đã mất ~50 µs cho mỗi lần kiểm tra va chạm); có thể phải viết lõi bằng C++ | vừa (trần cao), thấp (làm kịp và đủ nhanh) | research §2.1, §3.2 |
 | **Họ 3 – Cải thiện chọn góc và vị trí** trong khung B0: thêm góc (45°, nghiêng nhẹ ±few°), thêm độ cao y, đổi tiêu chí (vd giảm diện tích hộp bao/tăng tiếp xúc thay vì chỉ mép phải), tăng tốc kiểm tra va chạm để có thời gian tìm kỹ hơn | Hình E001: khe 30–80 mm giữa các mảnh lớn xoay dọc. Thử tay 16 vs 12 độ cao y: +1 bộ ở 1/3 file nhưng chậm gấp 2. Dễ làm, mỗi thí nghiệm đổi 1 thứ. Rủi ro: lợi ích nhỏ dần, khó vượt ~70–75 % | cao (có cải thiện nhỏ), thấp (cải thiện lớn) | E001 |
+
+---
+
+## E003 – Tăng số độ cao y bắt đầu 12 → 24  [GIỮ]  2026-12-14 19:14 → 19:19 (5 phút, gồm 6 phút bench chạy chồng)  token ~4 k (166 k → ~170 k)  commit 1392805 → (commit E003)
+
+**Ý tưởng và giả thuyết:**
+Nguồn: ý tưởng ứng viên của E002 (dùng thời gian thừa). Thấy hợp lý vì đã đo: thời gian lớn nhất chỉ 9,9 s/90 s, và thử tay ở E001 cho thấy 16 độ cao y cho thêm 1 bộ ở 1/3 file. Giả thuyết: lưới y mịn gấp đôi cho mỗi mảnh nhiều vị trí ứng viên hơn → tổng n tăng vài bộ, thời gian tăng ~2 lần nhưng vẫn xa hạn 90 s.
+Phản biện: bố cục là greedy nên lưới mịn hơn không chắc tốt hơn ở mọi test (một lựa chọn "tốt hơn" cho mảnh này có thể làm hỏng chỗ cho mảnh sau).
+
+**Thay đổi cụ thể:** `solver/solve.py`: `N_Y_STARTS = 24` (trước 12). Không đổi gì khác.
+
+**Kết quả và phân tích:** `python bench.py --solver "python solver/solve.py"` (fast, 339 s).
+
+| Chỉ số | Trước (E002) | Sau |
+|---|---|---|
+| Tổng n | 538 | **548** |
+| Tổng WA (mm²) | 94 512 951 | 91 240 322 (hiệu suất TB ≈ 69,3 %) |
+| Test hợp lệ | 33/33 | 33/33 |
+| Thời gian TB / lớn nhất (s) | 5,1 / 9,9 | 8,6 / 16,4 |
+| Test tệ đi | | set_000878: 13 → 12 |
+
+11 test tăng n, 1 test giảm (đúng như phản biện: greedy không đơn điệu theo độ phân giải). Giả thuyết đúng ở mức "tăng nhỏ" (+1,9 % tổng n). Thời gian tăng ~1,7 lần.
+
+**Quyết định:** `VERDICT: GIỮ` — lý do của bench: tổng n tăng 538 → 548, không có test xấu mới.
+
+**Ý tưởng ứng viên:** _(suy luận; KHÔNG phải hướng đã chốt)_
+
+| Ý tưởng | Bằng chứng ủng hộ | Tự tin |
+|---|---|---|
+| Multi-start: chạy vài cấu hình (vd số độ cao y khác nhau, thứ tự mảnh khác) trong ngân sách thời gian, giữ bố cục n lớn nhất | E002/E003: thay đổi nhỏ làm từng test lên/xuống ±1 bộ khác nhau (000026, 000878 tụt trong khi test khác tăng) → lấy max nhiều lần chạy sẽ ăn được phần "nhiễu" này; còn ~70 s thừa | vừa |
+| Thêm góc 45°/nghiêng nhẹ | Chưa có bằng chứng đo; mảnh quần dài nên 45° có thể phí | thấp |
 
 ---
 
