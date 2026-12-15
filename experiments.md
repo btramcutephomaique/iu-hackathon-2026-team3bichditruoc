@@ -15,10 +15,11 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S3_E001, điể
 | S3_E001_hard | M1 phien 3: hard | hard · 1 | ĐẠT | 0.7588 | +0.0473 [+0.0302, +0.0668] | 81/81 | 66d4a0f (dirty) |
 | S3_E001_time | M1 phien 3: gio that | last_slowest · 1 | KHÔNG ÁP DỤNG | 0.6263 | — | 10/10 | 66d4a0f (dirty) |
 | S3_E001_val | M1 phien 3: val | val · 1 | GIỮ | 0.8079 | +0.0223 [+0.0159, +0.0287] | 100/100 | 4815777 |
+| S3_E002 | sua chen manh ngoai tam | dev · 0.1 | HOÀN TÁC | 0.7809 | +0.0000 [+0.0000, +0.0000] | 40/40 | da14106 (dirty) |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất chính thức:** E010 của phiên 2 (tag `E010`), dev e0.1 0,7648 · dev e1.0 0,7777 · val e1.0 0,7856 · hard e1.0 0,7115 (ĐẠT) · holdout 0,7729 · giờ thật lớn nhất một mình 38,1 s.
-- **Bản tốt nhất phiên 3:** S3_E001 (`bb8c63b`), dev e0.1 **0,7809**, val e1.0 **0,8079**, hard **0,7588**.
+- **Bản tốt nhất phiên 3:** S3_E002 = S3_E001 + sửa lỗi (`da14106`); số đo của S3_E001 (`bb8c63b`), dev e0.1 **0,7809**, val e1.0 **0,8079**, hard **0,7588**.
 - **Mốc so sánh:** `bench/baseline/dev_e0.1.json`, `val_e1.json`, `hard_e1.json` = S3_E001.
 - **Mốc đã chạy trong phiên 3:** M1 sau S3_E001: val e1.0 **0,8079** (GIỮ, +0,0223); hard ĐẠT **0,7588**; giờ thật một mình: 9/10 test ≤ 85,2 s, 1 test chạm hạn 100 s do lỗi (sửa ở S3_E002).
 
@@ -27,6 +28,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S3_E001, điể
 | Mã | Tên | Verdict | Điểm TB dev trước → sau | Ghi chú 1 dòng |
 |---|---|---|---|---|
 | S3_E001 | Giai đoạn 2 tách chồng lấn kiểu sparrow | **GIỮ** | 0,7648 → **0,7809** | 16 tăng / 0 giảm; bộ to chưa tăng ở effort 0.1 |
+| S3_E002 | Sửa lỗi chèn mảnh ra ngoài tấm | HOÀN TÁC, nhận (an toàn thời gian) | 0,7809 → 0,7809 | tiny_huge 100 s → 34 s |
 
 ### Không nên thử lại
 
@@ -77,6 +79,38 @@ File chạy là bản build của `bb8c63b` (commit kết quả `4815777` / `66d
 _(điền cuối phiên)_
 
 ---
+
+### S3_E002 · Sửa lỗi chèn mảnh ra ngoài tấm ở giai đoạn 2 (an toàn thời gian) · VERDICT HOÀN TÁC, nhận theo luật không-kém-hơn
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | 20 phút | `da14106` (`S3_E002`) | dev · 0.1 · 1 | ~10 k |
+
+**Giả thuyết**
+- Nguồn: M1 phiên 3, `extra_015_tiny_huge_2` chạm hạn 100 s khi chạy một mình. Log: `insert` đặt mảnh mới ở hướng 0; mảnh cao 3896 mm nằm ngoài tấm, không chạm gì nên phạt 0 và không bao giờ được dời; vòng tách báo hết chồng, `offer` thất bại, giai đoạn 2 lặp lại tới hạn.
+- Giả thuyết: chèn ở hướng vừa tấm và dừng giai đoạn 2 khi kiểm tra cuối thất bại sẽ hết chạm hạn, không đổi n trên dev.
+- Phản biện: có thể còn đường khác dẫn tới vòng lặp ít tốn work.
+- Dự đoán và điều kiện hủy: dev Δ = 0 (không test dev nào có mảnh > 1500 mm ở hướng gốc); hủy nếu có test giảm hoặc xấu mới.
+
+**Thay đổi** (đúng một thứ: chỗ chèn tạm và điều kiện dừng)
+- `solver/src/sep.rs` `insert`: đặt tạm ở hướng đầu tiên vừa tấm; không hướng nào vừa thì trả false. `solver/src/main.rs`: false hoặc `offer` không tăng n sau khi tách thành công ⇒ dừng giai đoạn 2.
+
+**Kết quả** (`experiments/S3_E002/result_dev.json`)
+
+| Chỉ số | Mốc trước (S3_E001) | Sau | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7809 | 0,7809 | 0 |
+| Ghép cặp: tăng / bằng / giảm | | 0 / 40 / 0, 0 xấu mới | CI95 [0; 0] |
+| Hợp lệ | 40/40 | 40/40 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 11,7 · 16,0 / 11,4 · 15,6 | 13,8 · 19,2 / 12,9 · 17,4 | cùng lượng việc; chênh do tải máy |
+| `extra_015_tiny_huge_2`, effort 1.0, một mình | 100,0 s (chạm hạn), n = 0 | **34,4 s**, n = 0 | hết chạm hạn |
+
+**Quyết định**
+- `VERDICT: HOÀN TÁC` (lý do do bench in ra: độ lệch trung bình +0,0000 không dương).
+- **Nhận** theo luật cho thay đổi chỉ nhằm an toàn thời gian (PROTOCOL 5b, người dùng chốt 15/12/2026): cận dưới CI95 0 ≥ −0,002, không test xấu mới. Mốc `dev_e0.1` không đổi (bench không ghi đè), vẫn là kết quả của S3_E001 (giống hệt từng test).
+
+**Ý tưởng tiếp**
+- Thu dần dải kiểu sparrow (mã nháp đã viết, xem "Ý tưởng tiếp" của S3_E001).
 
 ### S3_E001 · Giai đoạn 2: tách chồng lấn kiểu sparrow trên nền tile E010 · GIỮ (dev và val e1.0)
 
