@@ -6,7 +6,7 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E004, điểm 0.7452; val: E004_val, điểm 0.7618
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E008, điểm 0.7470; val: E004_val, điểm 0.7618
 
 | Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
 |---|---|---|---|---|---|---|---|
@@ -23,12 +23,13 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E004, điểm 0
 | E005 | dem du luong viec (luoi, lat) | dev · 0.1 | HOÀN TÁC | 0.7436 | -0.0016 [-0.0044, +0.0000] | 40/40 | abdff7e |
 | E006 | lap khung cung luc theo dien tich | dev · 0.1 | HOÀN TÁC | 0.7508 | +0.0055 [-0.0012, +0.0150] | 40/40 | 92039de |
 | E007 | lap khung ca hai cach | dev · 0.1 | HOÀN TÁC | 0.7500 | +0.0048 [+0.0000, +0.0142] | 40/40 | d75cf3a |
+| E008 | hieu chinh lai effort (dem du, 7e8) | dev · 0.1 | GIỮ | 0.7470 | +0.0018 [+0.0000, +0.0056] | 40/40 | c8abd40 |
 <!-- SUMMARY:END -->
 
-- **Bản tốt nhất hiện tại:** E004 (`0ae81b4`), dev 0,7452 (B0: 0,7232).
+- **Bản tốt nhất hiện tại:** E008 (`c8abd40`), dev 0,7470 ở effort mới (E004: 0,7452; B0: 0,7232).
 - **Mốc đã chạy (val / hard / giờ thật / holdout):** M1 sau E004: val e1.0 0,7618; hard ĐẠT 81/81 (0,6884); giờ thật lớn nhất 105,2 s (`extra_026_single_piece_0`, chạm hạn, sửa ở E005).
-- **Mức nhiễu đo được (hai seed):** _(chưa đo; việc của bước 0)_
-- **Lượng việc để tile hội tụ / hiệu chỉnh effort 1.0:** _(chưa đo)_
+- **Mức nhiễu đo được (hai seed):** dev, E001: +0,0019, CI95 [−0,0058; +0,0099], 8/40 test đổi n → `noise_margin` = 0,002.
+- **Lượng việc để tile hội tụ / hiệu chỉnh effort 1.0:** bước 0: 4·10⁸ work; E008: đếm đủ, effort 1.0 = 7·10⁸ work (xấu nhất ≈ 76 s chạy một mình).
 
 ### Các hướng đã thử
 
@@ -89,6 +90,42 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 - Nhóm yếu trên `hard`: `extra:needles` 0,276, `extra:concave` 0,452, `extra:many_vertices` 0,556, `extra:circles_only` 0,571.
 
 ---
+
+### E008 · Hiệu chỉnh lại effort: đếm đủ lượng việc, effort 1.0 = 7·10⁸ work · GIỮ
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | 20 phút | `c8abd40` (`E008`) | dev · 0.1 · 1 | ~15 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: E005–E007 (ngân sách dev thắt: best_work của ứng viên khung 28–34 M trên 40 M); mốc M1 (effort 1.0 chạy một mình chỉ ≤ 18 s trên 120 s, trừ test 1 tam giác do đếm thiếu).
+- Giả thuyết: đếm đủ chi phí (duyệt lưới, sinh mảnh khi lát; mã E005) rồi đặt effort 1.0 sao cho test xấu nhất ≈ 76 s chạy một mình sẽ dùng được nhiều tìm kiếm hơn, không thua test nào.
+- Phản biện: E005 cho thấy dời ngân sách làm vài test đổi n ngẫu nhiên; nhiều ngân sách hơn chỉ có ích nếu tìm kiếm còn cải thiện được.
+- Dự đoán và điều kiện hủy: dev +0,002…+0,005; hủy nếu có test xấu mới hoặc test nào chạm hạn.
+
+**Thay đổi** (đúng một thứ: hiệu chỉnh effort theo PROTOCOL mục 3): đơn vị `work` đếm đủ (như E005) và `WORK_FULL` 4·10⁸ → 7·10⁸. Đo một mình ở effort 1.0, `WORK_FULL` = 1,1·10⁹ (thử): `set_000522` 39 s; `extra_026_single_piece_0` 37 s (trước 105 s, chạm hạn); `extra_017_many_vertices_0` 52 s với 4,8·10⁸ work (0,108 µs/work; nếu dùng hết 1,1·10⁹ sẽ ~119 s) → chọn 7·10⁸ (xấu nhất ≈ 76 s). dev effort 0.1 giờ = 7·10⁷ work.
+
+**Kết quả** (`experiments/E008/result_dev.json`)
+
+| Chỉ số | Mốc trước (E004) | Sau | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7452 | 0,7470 | +0,0018 |
+| Ghép cặp: tăng / bằng / giảm | | 3 / 37 / 0 | CI95 [+0,0000; +0,0056] |
+| Hợp lệ | 40/40 | 40/40 | |
+| CPU lớn nhất (s) | 3,3 | 7,6 (giờ thật, 7 luồng) | |
+
+![bố cục E008 trên set_000000](experiments/E008/layout_set_000000.png)
+
+**Nhận xét**
+- ↑ `set_000341` (7 → 8), `set_000376` (33 → 35), `set_000753` (+1); đều trọng số nhỏ, nên điểm TB chỉ tăng +0,0018 (dưới mức nhiễu 0,002 về độ lớn; GIỮ nhờ điều kiện không thua test nào).
+- → Thêm ngân sách có ích nhưng ít ở dev; ý nghĩa chính là an toàn thời gian (hết đếm thiếu) và chuẩn hóa effort cho các thí nghiệm sau.
+
+**Quyết định**
+- `VERDICT: GIỮ` (không test nào giảm, 3 test tăng; khoảng tin cậy còn chạm 0 [+0,0000; +0,0056]).
+- Đổi cách tính work → chạy mốc giữa phiên M2.
+
+**Ý tưởng tiếp**
+- Thử lại cách lấp của E006/E007 với ngân sách mới (giả thuyết "bị bỏ đói" có thể kiểm được).
 
 ### E007 · Lấp khung bằng cả hai cách (từng bộ + cùng lúc) · HOÀN TÁC
 
