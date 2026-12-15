@@ -169,7 +169,7 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
   3. Thêm hướng xoay cho mảnh nhỏ khi lấp khe.
   4. Nhiều ứng viên ngưỡng "mảnh lớn" cho khung.
   Nhóm yếu trên hard (`concave`, `needles`) chưa có ý tưởng có bằng chứng.
-- **Cần người dùng xác nhận:** (1) quy tắc "nền tile" (Bước 0, từ E002); (2) giữ E008 dù VERDICT val là HOÀN TÁC (mục M2); (3) tiêu chí "không kém hơn" cho thay đổi chỉ nhằm an toàn thời gian (E005).
+- **Cần người dùng xác nhận:** (1) quy tắc "nền tile" (Bước 0, từ E002); (3) tiêu chí "không kém hơn" cho thay đổi chỉ nhằm an toàn thời gian (E005). Điểm (2), giữ E008 dù VERDICT val là HOÀN TÁC: người dùng để agent tự quyết (2026-12-15) → giữ, lý do ở mục M2.
 
 ---
 
