@@ -1,232 +1,50 @@
 #!/usr/bin/env python3
-"""bench.py - chay solver tren tap test, cham bang checker, in bang va VERDICT.
+"""bench.py (v2) - chay solver tren mot tang test, cham bang checker, so GHEP CAP voi moc, in VERDICT.
 
-Chi dung thu vien chuan cua Python 3. Khong sua gi trong checker/.
+Chi dung thu vien chuan; checker lay tu checker/checker.py (KHONG sua checker). Quy tac day du: docs/PROTOCOL.md.
 
 CACH DUNG
-    python bench.py --make-subset                 # sinh bench/manifest_*.json (co dinh, seed 2026)
-    python bench.py --solver "python solver/solve.py"                # tap fast (mac dinh, ~30 test)
-    python bench.py --solver "..." --set std|holdout|stress|extra   # cac tang khac (xem make_subset)
-    python bench.py --solver "python solver/solve.py" --set full     # du 1045 test (moc quan trong)
-    python bench.py --solver "..." --set bench/my_manifest.json --jobs 4 --time-limit 120
+    python tools/make_manifests.py                       # sinh bench/manifests/*.json (mot lan, seed co dinh)
+    python bench.py --solver solver/target/release/tile_solver.exe --tier dev --exp E001 --title "ten ngan"
+    python bench.py --solver "..." --tier smoke|dev|val|hard|holdout|full|<duong dan manifest>
+    python bench.py --compare ketqua_A.json ketqua_B.json    # so ghep cap hai file ket qua (do nhieu, so 2 seed)
 
-Solver la CLI:  <lenh solver> input.json output.json
+HOP DONG SOLVER:  <lenh> INPUT.json OUTPUT.json --effort F --seed N   (xem docs/PROTOCOL.md muc 2)
+    Solver in ra stderr mot dong  STATS {"work":..,"cpu_s":..,"deadline_hit":..}  (tuy chon, bench doc neu co).
+    Solver cu khong biet cac doi so nay: them --legacy.
 
-MOI TEST duoc xep loai
-    ok       solver thoat ma 0, co output, dung gio, checker bao hop le
-    invalid  checker bao co loi (gom khe cat, ra ngoai vai, thieu bo...)   -> test "xau"
-    timeout  qua gioi han thoi gian                                          -> test "xau"
-    crash    solver thoat ma != 0 hoac khong tao output                      -> test "xau"
-Test xau van co n/WA tinh theo checker (che do thuong: bo nao loi thi bi loai);
-timeout/crash tinh n = 0.
-
-QUY TAC VERDICT (co dinh, viet o day, KHONG duoc dien giai khac)
-    Goi "best" la ket qua da luu cho cung tap test (bench/best_<tap>.json).
-    - Chua co best: VERDICT = GIU (day la moc co so; luu lam best).
-    - Co best: VERDICT = GIU neu DONG THOI
-        (a) khong co test xau MOI: khong test nao la xau o lan nay ma o best la ok;
-        (b) tong n lon hon best, HOAC tong n bang best va tong WA nho hon best
-            hon 0.01 mm^2 (nguong coi la bang nhau cua de bai).
-      Nguoc lai VERDICT = HOAN TAC.
-    - Ket qua bang best (khong tot hon) la HOAN TAC. Thoi gian KHONG anh huong
-      verdict (chi in ra); neu can tie-break theo toc do thi la quyet dinh cua nguoi dung.
-    - GIU thi ghi de best (tru khi --no-save). HOAN TAC thi khong ghi.
-    - Test tut n so voi best van duoc liet ke trong muc "tep di" du verdict la GIU.
-    Dong cuoi cung cua output la:  VERDICT: GIỮ  hoac  VERDICT: HOÀN TÁC
-    (rieng khi dung --limit chi de thu pipeline thi in "KHÔNG ÁP DỤNG").
+TANG TEST va cach ra VERDICT (co dinh, KHONG dien giai khac)
+    smoke, hard : cong kiem tra. DAT neu moi test status ok (khong invalid/crash/timeout); neu khong KHONG DAT.
+    dev, val    : tang QUYET DINH. So ghep cap diem n/n_ub voi moc (bench/baseline/<tang>_e<effort>.json).
+                  GIU neu: khong co test xau moi VA do lech TB co trong so > 0 VA mot trong hai:
+                    (a) can duoi khoang tin cay bootstrap 95% > noise_margin (bench/config.json), hoac
+                    (b) khong test nao giam n va so test tang >= min_wins_if_no_losses.
+                  Chua co moc: GIU (day la moc co so). Nguoc lai HOAN TAC.
+    holdout     : chi bao cao, can --confirm-holdout, moi lan chay duoc ghi vao bench/holdout_log.json.
+    full, <path>: chi bao cao (KHONG AP DUNG).
+    Tang quyet dinh co dung som: neu sau >= min_tests test, can tren khoang tin cay < 0 (hoac >= 3 test xau moi) thi HOAN TAC ngay.
+    Test khong hop le / timeout / crash tinh n = 0 (dung luat de: WA = L*W).
+Dong cuoi cung cua output luon la  VERDICT: <...>
 """
 import argparse
 import concurrent.futures
-import glob
 import json
 import os
 import random
-import re
 import shlex
 import subprocess
 import sys
-import tempfile
 import time
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(ROOT, "checker"))
-import checker  # noqa: E402  (checker/checker.py, khong sua)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+import benchlib as bl  # noqa: E402
 
-BENCH_DIR = os.path.join(ROOT, "bench")
-OFFICIAL_GLOB = os.path.join(ROOT, "dataset", "official", "train", "*.json")
-EXTRA_GLOB = os.path.join(ROOT, "dataset", "extra", "*.json")
-WA_TOLERANCE = 0.01  # mm^2, theo de bai
+checker = bl.checker
+ROOT = bl.ROOT
+KIND = {"smoke": "gate", "hard": "gate", "dev": "decision", "val": "decision", "holdout": "report", "full": "report"}
 
 
-# --------------------------------------------------------------------------
-# Tap test
-# --------------------------------------------------------------------------
-def rel(path):
-    return os.path.relpath(path, ROOT).replace("\\", "/")
-
-
-def all_tests():
-    return sorted(rel(p) for p in glob.glob(OFFICIAL_GLOB)) + sorted(rel(p) for p in glob.glob(EXTRA_GLOB))
-
-
-def count_reflex(poly):
-    """So dinh lom (cho thay mang lom). Da giac CCW: re phai = lom."""
-    k = 0
-    n = len(poly)
-    for i in range(n):
-        a, b, c = poly[i - 1], poly[i], poly[(i + 1) % n]
-        cross = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
-        if cross < -1e-9:
-            k += 1
-    return k
-
-
-def features(path):
-    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
-        p = json.load(f)
-    pieces = p["pieces"]
-    area = 0.0
-    total = 0
-    maxv = 0
-    reflex = 0
-    circles = 0
-    for pc in pieces:
-        q = pc["quantity"]
-        total += q
-        if "radius" in pc:
-            circles += q
-            area += q * 3.141592653589793 * pc["radius"] ** 2
-        else:
-            v = pc["vertices"]
-            maxv = max(maxv, len(v))
-            reflex += count_reflex(v) * q
-            area += q * checker.polygon_area(v)
-    return {"pieces": total, "types": len(pieces), "maxv": maxv, "reflex": reflex,
-            "circles": circles, "set_area": area, "ratio": area / (p["L"] * p["W"])}
-
-
-TIERS = ("fast", "std", "holdout", "stress", "extra")
-
-
-def manifest_path(tier):
-    return os.path.join(BENCH_DIR, "manifest_%s.json" % tier)
-
-
-def tercile_cell(vals, v):
-    s = sorted(vals)
-    n = len(s)
-    return 0 if v <= s[n // 3] else (1 if v <= s[2 * n // 3] else 2)
-
-
-def make_subset():
-    """Sinh cac tap test PHAN TANG, co dinh (seed 2026), tai lap duoc.
-
-    Phan tang theo 3 dac trung (so manh, so dinh lom, ti le dien tich bo tren vai),
-    moi dac trung chia 3 nhom (tercile) -> 27 o. Moi o lay mau theo ti le so file
-    (it nhat 1 neu o khong rong) de phan phoi giong 1000 file BTC.
-
-    fast (~30)   : lap moi thi nghiem.            std (~100) : chua fast, moc trung gian.
-    holdout (~60): KHONG giao nhau voi fast/std; chi chay o moc lon, KHONG dung de chon y tuong.
-    stress (8)   : nang nhat (nhieu manh x nhieu dinh lom), khong thuoc holdout; do ap luc thoi gian.
-    extra (45)   : toan bo dataset/extra, chi kiem do ben (tron, lom, 256 dinh...), khong so diem.
-    """
-    official = sorted(rel(p) for p in glob.glob(OFFICIAL_GLOB))
-    extra = sorted(rel(p) for p in glob.glob(EXTRA_GLOB))
-    feat = {t: features(t) for t in official}
-    keys = ("pieces", "reflex", "ratio")
-    cols = {k: [feat[t][k] for t in official] for k in keys}
-    cell = {t: tuple(tercile_cell(cols[k], feat[t][k]) for k in keys) for t in official}
-    cells = {}
-    for t in official:
-        cells.setdefault(cell[t], []).append(t)
-    rng = random.Random(2026)
-    for c in cells:
-        rng.shuffle(cells[c])  # thu tu xao co dinh; lay mau = cat tu dau
-
-    def allocate(target):
-        """Chia target cho cac o theo ti le (largest remainder), moi o khong rong >= 1."""
-        total = len(official)
-        quota = {c: len(v) * target / total for c, v in cells.items()}
-        alloc = {c: max(1, int(q)) for c, q in quota.items()}
-        left = target - sum(alloc.values())
-        for c in sorted(quota, key=lambda c: quota[c] - int(quota[c]), reverse=True):
-            if left <= 0:
-                break
-            alloc[c] += 1
-            left -= 1
-        return alloc
-
-    used = {}
-    why = {}
-
-    def draw(name, target, pool_exclude):
-        got = []
-        alloc = allocate(target)
-        for c in sorted(cells):
-            take = [t for t in cells[c] if t not in pool_exclude][:alloc[c]]
-            got += take
-        return sorted(got)
-
-    holdout = draw("holdout", 60, set())
-    hold = set(holdout)
-    fast = draw("fast", 30, hold)
-    std = sorted(set(fast) | set(draw("std", 100, hold)))
-    # stress: nang nhat, ngoai holdout
-    heavy = sorted((t for t in official if t not in hold),
-                   key=lambda t: (-(feat[t]["pieces"] * feat[t]["reflex"]), t))[:8]
-
-    os.makedirs(BENCH_DIR, exist_ok=True)
-
-    def dump(tier, tests, note):
-        with open(manifest_path(tier), "w", encoding="utf-8") as f:
-            json.dump({"note": note, "tests": [{"path": t} for t in tests]}, f, indent=1)
-
-    dump("fast", fast, "Lap nhanh moi thi nghiem. Phan tang theo so manh/dinh lom/ti le dien tich.")
-    dump("std", std, "Moc trung gian; chua toan bo fast.")
-    dump("holdout", holdout, "Giu lai: khong giao fast/std. Chi chay o moc lon, khong dung de chon y tuong.")
-    dump("stress", heavy, "8 file nang nhat (nhieu manh x nhieu dinh lom), ngoai holdout; do ap luc thoi gian.")
-    dump("extra", extra, "45 file tu sinh: kiem do ben (tron, lom, 256 dinh...). Khong so diem de chon y tuong.")
-
-    def q(vals):
-        v = sorted(vals)
-        n = len(v)
-        return " ".join("%8.3f" % v[int(p * (n - 1))] for p in (0, .1, .25, .5, .75, .9, 1))
-
-    lines = ["Phan phoi (min, p10, p25, p50, p75, p90, max) cua tap so voi %d file official" % len(official), ""]
-    for tier, tests in (("fast", fast), ("std", std), ("holdout", holdout), ("stress", heavy)):
-        lines.append("== %s (%d file) ==" % (tier, len(tests)))
-        for k in ("pieces", "maxv", "reflex", "ratio"):
-            lines.append("  %-7s tap : %s" % (k, q([feat[t][k] for t in tests])))
-            lines.append("  %-7s goc : %s" % (k, q(cols[k] if k in cols else [feat[t][k] for t in official])))
-        lines.append("")
-    lines.append("Giao nhau: fast&holdout=%d std&holdout=%d stress&holdout=%d fast<=std:%s" % (
-        len(set(fast) & hold), len(set(std) & hold), len(set(heavy) & hold), set(fast) <= set(std)))
-    report = "\n".join(lines)
-    with open(os.path.join(BENCH_DIR, "manifests_report.txt"), "w", encoding="utf-8") as f:
-        f.write(report + "\n")
-    print(report)
-    print("\nDa ghi manifest_{fast,std,holdout,stress,extra}.json va manifests_report.txt trong bench/.")
-
-
-def load_set(name):
-    """Tra ve (ten tap, danh sach duong dan test)."""
-    if name == "full":
-        return "full", all_tests()
-    if name in TIERS:
-        path, label = manifest_path(name), name
-    else:
-        path, label = name, re.sub(r"\W+", "_", os.path.splitext(os.path.basename(name))[0])
-    if not os.path.exists(path):
-        sys.exit("Khong thay manifest %s. Chay `python bench.py --make-subset` truoc." % path)
-    with open(path, encoding="utf-8") as f:
-        data = json.load(f)
-    tests = [t["path"] if isinstance(t, dict) else t for t in (data["tests"] if isinstance(data, dict) else data)]
-    return label, tests
-
-
-# --------------------------------------------------------------------------
-# Chay mot test
-# --------------------------------------------------------------------------
+# --------------------------------------------------------------------------- chay 1 test
 def kill_tree(proc):
     try:
         if os.name == "nt":
@@ -238,21 +56,35 @@ def kill_tree(proc):
         pass
 
 
-def run_one(test, solver_cmd, out_dir, time_limit):
+def parse_stats(err_text):
+    for line in reversed((err_text or "").splitlines()):
+        if line.startswith("STATS "):
+            try:
+                return json.loads(line[6:])
+            except ValueError:
+                return {}
+    return {}
+
+
+def run_one(item, solver_cmd, out_dir, time_limit, effort, seed, legacy):
+    test = item["path"]
     name = os.path.splitext(os.path.basename(test))[0]
     in_path = os.path.join(ROOT, test)
     out_path = os.path.join(out_dir, name + ".json")
     if os.path.exists(out_path):
         os.remove(out_path)
-    with open(in_path, encoding="utf-8") as f:
-        problem = json.load(f)
-    res = {"test": test, "status": "ok", "n": 0, "WA": problem["L"] * problem["W"],
-           "time": 0.0, "errors": [], "min_gap": None}
-
+    problem = bl.load_json(in_path)
+    sheet = problem["L"] * problem["W"]
+    n_ub = bl.features(test)["n_ub"]
+    res = {"test": test, "status": "ok", "n": 0, "WA": sheet, "n_ub": n_ub, "score": 0.0,
+           "weight": item["weight"], "tail": item["tail"], "group": item["group"],
+           "time": 0.0, "cpu_s": None, "work": None, "deadline_hit": None, "min_gap": None, "errors": []}
+    cmd = solver_cmd + [in_path, out_path]
+    if not legacy:
+        cmd += ["--effort", "%g" % effort, "--seed", str(seed)]
     t0 = time.time()
     try:
-        proc = subprocess.Popen(solver_cmd + [in_path, out_path], cwd=ROOT,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     except OSError as e:
         res.update(status="crash", errors=["khong chay duoc solver: %s" % e])
         return res
@@ -265,155 +97,297 @@ def run_one(test, solver_cmd, out_dir, time_limit):
         res.update(status="timeout", errors=["qua %.0f s" % time_limit])
         return res
     res["time"] = time.time() - t0
+    err_text = (err or b"").decode("utf-8", "replace")
+    stats = parse_stats(err_text)
+    res.update(cpu_s=stats.get("cpu_s"), work=stats.get("work"), deadline_hit=stats.get("deadline_hit"))
     if proc.returncode != 0 or not os.path.exists(out_path):
-        tail = (err or b"").decode("utf-8", "replace").strip().splitlines()[-3:]
+        tail = err_text.strip().splitlines()[-3:]
         res.update(status="crash", errors=["ma thoat %s; %s" % (proc.returncode, " | ".join(tail))])
         return res
     try:
-        with open(out_path, encoding="utf-8") as f:
-            submission = json.load(f)
-        r = checker.check_solution(problem, submission)
-    except Exception as e:  # output hong
+        r = checker.check_solution(problem, bl.load_json(out_path))
+    except Exception as e:
         res.update(status="invalid", errors=["khong doc/cham duoc output: %s" % e])
         return res
-    res.update(n=r["n"], WA=r["WA"], min_gap=r["extra"].get("min_gap"))
+    res["min_gap"] = r["extra"].get("min_gap")
     if not r["valid"]:
         res["status"] = "invalid"
         res["errors"] = ["%s: %s" % (e.get("code"), e.get("message", "")) if isinstance(e, dict) else str(e)
                          for e in r["errors"][:3]]
+        return res
+    res.update(n=r["n"], WA=r["WA"], score=(r["n"] / n_ub if n_ub > 0 else 0.0))
     return res
 
 
-# --------------------------------------------------------------------------
-# So sanh va verdict
-# --------------------------------------------------------------------------
+# --------------------------------------------------------------------------- thong ke / verdict
 def summarize(results):
-    return {"sum_n": sum(r["n"] for r in results.values()),
-            "sum_WA": sum(r["WA"] for r in results.values()),
-            "n_tests": len(results),
-            "n_ok": sum(1 for r in results.values() if r["status"] == "ok"),
-            "time_avg": sum(r["time"] for r in results.values()) / max(1, len(results)),
-            "time_max": max((r["time"] for r in results.values()), default=0.0)}
+    rs = list(results.values())
+    ws = [r["weight"] for r in rs]
+    cpu = [r["cpu_s"] for r in rs if r["cpu_s"] is not None]
+    groups = {}
+    for r in rs:
+        if r["group"]:
+            groups.setdefault(r["group"], []).append(r["score"])
+    tails = [r["score"] for r in rs if r["tail"]]
+    return {"n_tests": len(rs), "n_ok": sum(1 for r in rs if r["status"] == "ok"),
+            "sum_n": sum(r["n"] for r in rs), "sum_WA": sum(r["WA"] for r in rs),
+            "mean_score": sum(r["score"] for r in rs) / max(1, len(rs)),
+            "wmean_score": bl.wmean([r["score"] for r in rs], ws) if rs else 0.0,
+            "tail_mean_score": (sum(tails) / len(tails)) if tails else None,
+            "group_mean_score": {g: sum(v) / len(v) for g, v in sorted(groups.items())},
+            "time_avg": sum(r["time"] for r in rs) / max(1, len(rs)),
+            "time_max": max((r["time"] for r in rs), default=0.0),
+            "cpu_avg": (sum(cpu) / len(cpu)) if cpu else None, "cpu_max": max(cpu) if cpu else None,
+            "deadline_hits": sum(1 for r in rs if r["deadline_hit"])}
 
 
-def decide(cur, best):
-    """Tra ve (verdict_bool, ly do). Quy tac co dinh, xem docstring dau file."""
-    if best is None:
-        return True, "chua co best: lan chay nay la moc co so"
-    new_bad = [t for t, r in cur["tests"].items()
-               if r["status"] != "ok" and best["tests"][t]["status"] == "ok"]
-    if new_bad:
-        return False, "co %d test xau moi (vd %s)" % (len(new_bad), new_bad[0])
-    cs, bs = cur["summary"], best["summary"]
-    if cs["sum_n"] > bs["sum_n"]:
-        return True, "tong n tang %d -> %d" % (bs["sum_n"], cs["sum_n"])
-    if cs["sum_n"] == bs["sum_n"] and cs["sum_WA"] < bs["sum_WA"] - WA_TOLERANCE:
-        return True, "tong n bang nhau, tong WA giam %.2f -> %.2f" % (bs["sum_WA"], cs["sum_WA"])
-    return False, "khong tot hon best (tong n %d vs %d)" % (cs["sum_n"], bs["sum_n"])
+def decide(kind, cur, base, cmp, cfg, early_stopped):
+    """Tra ve (nhan verdict, ly do). Quy tac co dinh o docstring dau file."""
+    if kind == "gate":
+        bad = [t for t, r in cur["tests"].items() if r["status"] != "ok"]
+        if bad:
+            return "KHÔNG ĐẠT", "%d test xau (vd %s: %s)" % (len(bad), bad[0], cur["tests"][bad[0]]["status"])
+        return "ĐẠT", "moi test hop le va dung gio (%d/%d)" % (len(cur["tests"]), len(cur["tests"]))
+    if kind == "report":
+        return "KHÔNG ÁP DỤNG", "tang chi de bao cao, khong dung de quyet dinh"
+    if base is None:
+        return "GIỮ", "chua co moc: lan chay nay la moc co so"
+    if early_stopped:
+        return "HOÀN TÁC", "dung som: can tren khoang tin cay < 0 hoac nhieu test xau moi (%d/%d test da chay)" % (
+            cmp["n_common"], len(base["tests"]))
+    if cmp["new_bad"]:
+        return "HOÀN TÁC", "co %d test xau moi (vd %s)" % (len(cmp["new_bad"]), cmp["new_bad"][0])
+    if cmp["mean_delta"] <= 0:
+        return "HOÀN TÁC", "do lech trung binh %+.4f khong duong" % cmp["mean_delta"]
+    v = cfg["verdict"]
+    if cmp["ci_low"] > v["noise_margin"]:
+        return "GIỮ", "can duoi khoang tin cay %+.4f > nguong %.4f" % (cmp["ci_low"], v["noise_margin"])
+    if cmp["losses"] == 0 and cmp["wins"] >= v["min_wins_if_no_losses"]:
+        return "GIỮ", "khong test nao giam, %d test tang (>= %d); khoang tin cay con cham 0 [%+.4f, %+.4f]" % (
+            cmp["wins"], v["min_wins_if_no_losses"], cmp["ci_low"], cmp["ci_high"])
+    return "HOÀN TÁC", "chua du bang chung: do lech %+.4f, khoang tin cay [%+.4f, %+.4f], %d tang / %d giam" % (
+        cmp["mean_delta"], cmp["ci_low"], cmp["ci_high"], cmp["wins"], cmp["losses"])
 
 
-def git_commit():
-    try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
-                              text=True, timeout=10).stdout.strip() or None
-    except Exception:
+def baseline_path(label, effort):
+    return os.path.join(bl.BENCH_DIR, "baseline", "%s_e%g.json" % (label, effort))
+
+
+def short(t):
+    return os.path.splitext(os.path.basename(t))[0]
+
+
+# --------------------------------------------------------------------------- compare
+def compare_files(a_path, b_path, cfg):
+    a, b = bl.load_json(a_path), bl.load_json(b_path)
+    cmp = bl.paired_compare(a["tests"], b["tests"], cfg["bootstrap"])
+    print("A = %s\nB = %s" % (a_path, b_path))
+    print("so ghep cap tren %d test (A - B): TB co trong so %+.4f  CI95 [%+.4f, %+.4f]   A hon %d / bang %d / kem %d"
+          % (cmp["n_common"], cmp["mean_delta"], cmp["ci_low"], cmp["ci_high"], cmp["wins"], cmp["ties"], cmp["losses"]))
+    print("Neu A, B la CUNG solver khac seed: |do lech| nay la muc nhieu; dat noise_margin trong bench/config.json lon hon no.")
+
+
+# --------------------------------------------------------------------------- hinh layout
+def make_figure(exp_dir, exp, cfg, solver_cmd, effort, seed, legacy, tier_out_dir, results):
+    test = cfg["figure_test"]
+    name = short(test)
+    png = os.path.join(exp_dir, "layout_%s.png" % name)
+    out_path = os.path.join(tier_out_dir, name + ".json")
+    if test not in results:  # test hinh khong thuoc tang: chay rieng
+        item = {"path": test, "weight": 1.0, "tail": False, "group": ""}
+        os.makedirs(tier_out_dir, exist_ok=True)
+        run_one(item, solver_cmd, tier_out_dir, bl.load_config()["time_limit_s"], effort, seed, legacy)
+    if not os.path.exists(out_path):
+        print("(khong ve duoc hinh: khong co output cho %s)" % test)
         return None
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import plot_layout  # noqa: E402
+    plot_layout.render(bl.load_json(os.path.join(ROOT, test)), bl.load_json(out_path), png,
+                       "%s %s" % (exp, name))
+    return bl.rel(png)
 
 
-# --------------------------------------------------------------------------
+# --------------------------------------------------------------------------- main
 def main():
-    ap = argparse.ArgumentParser(description="Benchmark solver bang checker; in bang va VERDICT.")
-    ap.add_argument("--make-subset", action="store_true", help="sinh cac manifest phan tang trong bench/ roi thoat")
-    ap.add_argument("--solver", default="python solver/solve.py", help='lenh solver, vd "python solver/solve.py"')
-    ap.add_argument("--set", default="fast", help="fast (mac dinh) | std | holdout | stress | extra | full | duong dan manifest")
-    ap.add_argument("--time-limit", type=float, default=120.0, help="giay moi test (mac dinh 120)")
-    ap.add_argument("--jobs", type=int, default=1, help="so test chay song song (mac dinh 1 de do gio sach)")
-    ap.add_argument("--no-save", action="store_true", help="khong ghi de best du verdict la GIU")
-    ap.add_argument("--reset-best", action="store_true", help="bo qua best cu (coi nhu chua co)")
-    ap.add_argument("--verbose", action="store_true", help="in tung test")
-    ap.add_argument("--limit", type=int, default=0, help="chi chay N test dau (de thu; KHONG ghi best)")
+    cfg = bl.load_config()
+    ap = argparse.ArgumentParser(description="Benchmark solver bang checker; so ghep cap voi moc; in VERDICT.")
+    ap.add_argument("--solver", help='lenh solver, vd "solver/target/release/tile_solver.exe"')
+    ap.add_argument("--tier", default="dev", help="smoke | dev (mac dinh) | val | hard | holdout | full | duong dan manifest")
+    ap.add_argument("--effort", type=float, default=None, help="he so luong viec (mac dinh theo tang, xem bench/config.json)")
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--jobs", type=int, default=None, help="so test chay song song (mac dinh theo config va so CPU)")
+    ap.add_argument("--time-limit", type=float, default=None, help="giay moi test (mac dinh 120)")
+    ap.add_argument("--exp", help="ma thi nghiem, vd E007: ghi experiments/E007/result_<tang>.json va hinh layout")
+    ap.add_argument("--title", default="", help="ten ngan cua thi nghiem (ghi vao result)")
+    ap.add_argument("--no-save", action="store_true", help="khong ghi de moc du verdict la GIU/DAT")
+    ap.add_argument("--reset-baseline", action="store_true", help="bo qua moc cu (coi nhu chua co); ghi ly do vao experiments.md")
+    ap.add_argument("--no-early-stop", action="store_true")
+    ap.add_argument("--no-figure", action="store_true")
+    ap.add_argument("--legacy", action="store_true", help="solver cu: khong truyen --effort/--seed")
+    ap.add_argument("--confirm-holdout", action="store_true", help="bat buoc de chay tang holdout")
+    ap.add_argument("--limit", type=int, default=0, help="chi chay N test dau (thu pipeline; khong ghi gi, khong verdict)")
+    ap.add_argument("--compare", nargs=2, metavar=("A", "B"), help="so ghep cap hai file ket qua roi thoat")
     args = ap.parse_args()
 
-    if args.make_subset:
-        make_subset()
+    if args.compare:
+        compare_files(args.compare[0], args.compare[1], cfg)
         return
+    if not args.solver:
+        sys.exit("Thieu --solver")
 
-    label, tests = load_set(args.set)
+    label = args.tier if args.tier in KIND else os.path.splitext(os.path.basename(args.tier))[0]
+    kind = KIND.get(args.tier, "report")
+    if label == "holdout" and not args.confirm_holdout:
+        sys.exit("Tang holdout chi chay MOT lan moi phien, o cuoi phien (docs/PROTOCOL.md muc 5). Them --confirm-holdout neu chac chan.")
+    effort = args.effort if args.effort is not None else cfg["effort"].get(label, 1.0)
+    jobs = args.jobs or max(1, min(cfg["default_jobs"], (os.cpu_count() or 2) - 1))
+    time_limit = args.time_limit or cfg["time_limit_s"]
+
+    if args.tier == "full":
+        items = [{"path": t, "weight": 1.0, "tail": False, "group": ""} for t in bl.all_tests()]
+    else:
+        mpath = args.tier if os.path.exists(args.tier) else os.path.join(bl.BENCH_DIR, "manifests", args.tier + ".json")
+        if not os.path.exists(mpath):
+            sys.exit("Khong thay manifest %s. Chay `python tools/make_manifests.py` truoc." % mpath)
+        items = bl.load_manifest(mpath)
     if args.limit:
-        tests = tests[:args.limit]
-        args.no_save = True
+        items = items[:args.limit]
+    random.Random(2026).shuffle(items)  # thu tu co dinh nhung xao: dung som khong lech theo thu tu manifest
+
     solver_cmd = shlex.split(args.solver, posix=(os.name != "nt"))
+    if os.path.exists(os.path.join(ROOT, solver_cmd[0])):
+        solver_cmd[0] = os.path.join(ROOT, solver_cmd[0])
     out_dir = os.path.join(ROOT, "out", "bench", label)
     os.makedirs(out_dir, exist_ok=True)
-    os.makedirs(BENCH_DIR, exist_ok=True)
-    best_path = os.path.join(BENCH_DIR, "best_%s.json" % label)
-    best = None
-    if os.path.exists(best_path) and not args.reset_best:
-        with open(best_path, encoding="utf-8") as f:
-            best = json.load(f)
-        if set(best["tests"]) != set(tests):
-            if args.limit:
-                best = None
-            else:
-                sys.exit("Danh sach test khac best da luu (%s). Dung --reset-best neu co y doi tap test." % rel(best_path))
 
-    print("Solver: %s | tap: %s (%d test) | gioi han %.0f s | jobs %d"
-          % (args.solver, label, len(tests), args.time_limit, args.jobs), flush=True)
+    base = None
+    bpath = baseline_path(label, effort)
+    if kind in ("decision", "gate") and os.path.exists(bpath) and not args.reset_baseline and not args.limit:
+        base = bl.load_json(bpath)
+        if set(base["tests"]) != {i["path"] for i in items}:
+            sys.exit("Danh sach test khac moc da luu (%s). Dung --reset-baseline neu co y doi tap test." % bl.rel(bpath))
+    gi = bl.git_info()
+    if gi["dirty"] and kind == "decision":
+        print("CANH BAO: cay git chua commit. Hay commit truoc khi chay thi nghiem de ket qua gan duoc voi commit.")
+    if jobs > 1:
+        print("Luu y: chay song song %d tien trinh; thoi gian dong ho KHONG dang tin, dung cpu_s. Do gio that: --jobs 1." % jobs)
+    print("Solver: %s | tang %s (%s, %d test) | effort %g | seed %d | jobs %d | gioi han %.0f s"
+          % (args.solver, label, kind, len(items), effort, args.seed, jobs, time_limit), flush=True)
+
     t_start = time.time()
-    results = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as ex:
-        futs = {ex.submit(run_one, t, solver_cmd, out_dir, args.time_limit): t for t in tests}
-        done = 0
+    results, early = {}, False
+    es = cfg["early_stop"]
+    use_early = kind == "decision" and base is not None and es["enabled"] and not args.no_early_stop
+    ex = concurrent.futures.ThreadPoolExecutor(max_workers=jobs)
+    futs = [ex.submit(run_one, it, solver_cmd, out_dir, time_limit, effort, args.seed, args.legacy) for it in items]
+    done = 0
+    try:
         for fu in concurrent.futures.as_completed(futs):
             r = fu.result()
             results[r["test"]] = r
             done += 1
-            if args.verbose or r["status"] != "ok":
-                print("  [%d/%d] %-8s n=%-3d %6.1fs  %s %s" % (done, len(tests), r["status"], r["n"], r["time"],
-                                                              r["test"], "; ".join(r["errors"][:1])), flush=True)
+            if r["status"] != "ok":
+                print("  [%d/%d] %-8s %s %s" % (done, len(items), r["status"], r["test"], "; ".join(r["errors"][:1])), flush=True)
             elif done % 10 == 0:
-                print("  ... %d/%d" % (done, len(tests)), flush=True)
-    results = {t: results[t] for t in tests}
+                print("  ... %d/%d" % (done, len(items)), flush=True)
+            if use_early and done >= es["min_tests"] and done < len(items):
+                part = bl.paired_compare(results, base["tests"], dict(cfg["bootstrap"], n=es["n_boot"]))
+                if part["ci_high"] < 0 or len(part["new_bad"]) >= 3:
+                    early = True
+                    break
+    finally:
+        ex.shutdown(wait=True, cancel_futures=True)
+    if early:  # cac test dang chay luc huy van xong: lay het
+        for fu in futs:
+            if fu.done() and not fu.cancelled():
+                r = fu.result()
+                results[r["test"]] = r
 
-    cur = {"label": label, "created": time.strftime("%Y-%m-%d %H:%M:%S"), "git_commit": git_commit(),
-           "solver": args.solver, "time_limit": args.time_limit, "tests": results, "summary": summarize(results)}
-    ok, reason = decide(cur, best)
+    cur = {"label": label, "kind": kind, "created": time.strftime("%Y-%m-%d %H:%M:%S"), "exp": args.exp,
+           "title": args.title, "git_commit": gi["commit"], "git_dirty": gi["dirty"], "solver": args.solver,
+           "effort": effort, "seed": args.seed, "jobs": jobs, "time_limit": time_limit,
+           "early_stopped": early, "tests": results, "summary": summarize(results)}
+    cmp = bl.paired_compare(results, base["tests"], cfg["bootstrap"]) if base else None
+    verdict, reason = decide(kind, cur, base, cmp, cfg, early)
+    cur["verdict"], cur["reason"] = verdict, reason
+    if cmp:
+        cur["compare"] = {k: v for k, v in cmp.items() if k != "delta_by_test"}
+        cur["compare"]["delta_by_test"] = cmp["delta_by_test"]
 
     s = cur["summary"]
-    print("\n=== TOM TAT (%s, %d test, %.0f s) ===" % (label, s["n_tests"], time.time() - t_start))
-    print("tong n        : %d   (n trung binh %.2f)" % (s["sum_n"], s["sum_n"] / max(1, s["n_tests"])))
-    print("tong WA       : %.2f mm^2" % s["sum_WA"])
-    print("test hop le   : %d / %d" % (s["n_ok"], s["n_tests"]))
-    print("thoi gian     : TB %.1f s, lon nhat %.1f s" % (s["time_avg"], s["time_max"]))
+    print("\n=== TOM TAT (%s, %d test, %.0f s)%s ===" % (label, s["n_tests"], time.time() - t_start,
+                                                          " DUNG SOM" if early else ""))
+    print("diem n/n_ub    : TB %.4f   TB co trong so %.4f%s" % (
+        s["mean_score"], s["wmean_score"],
+        "   nhom duoi (tail) %.4f" % s["tail_mean_score"] if s["tail_mean_score"] is not None else ""))
+    print("tong n / WA    : %d  /  %.2f mm^2" % (s["sum_n"], s["sum_WA"]))
+    print("test hop le    : %d / %d" % (s["n_ok"], s["n_tests"]))
+    print("thoi gian      : dong ho TB %.1f s, lon nhat %.1f s%s" % (
+        s["time_avg"], s["time_max"],
+        "; cpu TB %.1f s, lon nhat %.1f s" % (s["cpu_avg"], s["cpu_max"]) if s["cpu_max"] is not None else ""))
+    if effort >= 1.0:
+        risky = [r for r in results.values() if (r["cpu_s"] or 0) > 80]
+        if risky:
+            print("CANH BAO GIO   : %d test dung > 80 s CPU o effort 1.0 (vd %s): do lai bang --jobs 1, nguy co vuot 120 s" % (
+                len(risky), short(risky[0]["test"])))
+    if s["deadline_hits"]:
+        print("CHAM HAN CUNG  : %d test cham han dong ho cua solver (ket qua bi cat, khong thuan theo luong viec)" % s["deadline_hits"])
+    if s["group_mean_score"]:
+        print("theo nhom      : " + "; ".join("%s %.3f" % (g, v) for g, v in s["group_mean_score"].items()))
     bad = [r for r in results.values() if r["status"] != "ok"]
     if bad:
-        print("test xau      : " + ", ".join("%s(%s)" % (os.path.basename(r["test"]), r["status"]) for r in bad[:10])
-              + (" ..." if len(bad) > 10 else ""))
-    if best:
-        bs = best["summary"]
-        print("best truoc do : tong n %d, hop le %d/%d, commit %s (%s)"
-              % (bs["sum_n"], bs["n_ok"], bs["n_tests"], best.get("git_commit"), best["created"]))
-        worse = [(t, best["tests"][t]["n"], r["n"]) for t, r in results.items() if r["n"] < best["tests"][t]["n"]]
-        newbad = [t for t, r in results.items() if r["status"] != "ok" and best["tests"][t]["status"] == "ok"]
-        better = sum(1 for t, r in results.items() if r["n"] > best["tests"][t]["n"])
-        print("so voi best   : %d test tot hon, %d test tut n, %d test xau moi" % (better, len(worse), len(newbad)))
+        print("test xau       : " + ", ".join("%s(%s)" % (short(r["test"]), r["status"]) for r in bad[:10]) + (" ..." if len(bad) > 10 else ""))
+    slow = sorted(results.values(), key=lambda r: -(r["cpu_s"] if r["cpu_s"] is not None else r["time"]))[:5]
+    print("5 test cham nhat: " + ", ".join("%s %.1fs" % (short(r["test"]), r["cpu_s"] if r["cpu_s"] is not None else r["time"]) for r in slow))
+    with open(os.path.join(bl.BENCH_DIR, "last_slowest.json"), "w", encoding="utf-8") as f:
+        json.dump({"note": "10 test cham nhat lan chay gan nhat (cpu_s); chay lai voi --jobs 1 de do gio that",
+                   "tests": [{"path": r["test"]} for r in sorted(results.values(), key=lambda r: -(r["cpu_s"] or r["time"]))[:10]]},
+                  f, indent=1)
+    if base:
+        bm = base["summary"]
+        print("moc truoc do   : diem TB co trong so %.4f (commit %s, %s)" % (bm["wmean_score"], base.get("git_commit"), base["created"]))
+        print("so ghep cap    : %+.4f  CI95 [%+.4f, %+.4f]   %d tang / %d bang / %d giam / %d xau moi" % (
+            cmp["mean_delta"], cmp["ci_low"], cmp["ci_high"], cmp["wins"], cmp["ties"], cmp["losses"], len(cmp["new_bad"])))
+        ranked = sorted(cmp["delta_by_test"].items(), key=lambda kv: kv[1])
+        worse = [(t, d) for t, d in ranked if d < 0][:8]
+        better = [(t, d) for t, d in reversed(ranked) if d > 0][:5]
+        if better:
+            print("tang nhieu nhat: " + ", ".join("%s %+.3f" % (short(t), d) for t, d in better))
         if worse:
-            print("test tut n (test: best -> nay):")
-            for t, a, b in sorted(worse, key=lambda x: x[2] - x[1])[:15]:
-                print("   %s: %d -> %d" % (t, a, b))
-    with open(os.path.join(BENCH_DIR, "last_%s.json" % label), "w", encoding="utf-8") as f:
-        json.dump(cur, f, indent=1)
-    if ok and not args.no_save:
-        with open(best_path, "w", encoding="utf-8") as f:
-            json.dump(cur, f, indent=1)
-        print("Da ghi best: %s" % rel(best_path))
-    elif ok:
-        print("(--no-save/--limit: khong ghi best)")
-    print("Ly do: " + reason)
+            print("giam nhieu nhat: " + ", ".join("%s %+.3f" % (short(t), d) for t, d in worse))
+    with open(os.path.join(bl.BENCH_DIR, "last_%s.json" % label), "w", encoding="utf-8") as f:
+        json.dump(cur, f, indent=1, ensure_ascii=False)
+
+    positive = verdict in ("GIỮ", "ĐẠT")
     if args.limit:
+        print("(--limit: chi thu pipeline; khong ghi moc, khong ghi experiments/)")
         print("VERDICT: KHÔNG ÁP DỤNG (--limit chỉ để thử pipeline, không dùng để quyết định)")
         return
-    print("VERDICT: " + ("GIỮ" if ok else "HOÀN TÁC"))
+    if args.exp:
+        exp_dir = os.path.join(bl.EXP_DIR, args.exp)
+        os.makedirs(exp_dir, exist_ok=True)
+        if not args.no_figure and kind in ("decision", "gate"):
+            cur["figure"] = make_figure(exp_dir, args.exp, cfg, solver_cmd, effort, args.seed, args.legacy, out_dir, results)
+            if cur["figure"]:
+                print("hinh layout    : %s" % cur["figure"])
+        with open(os.path.join(exp_dir, "result_%s.json" % label), "w", encoding="utf-8") as f:
+            json.dump(cur, f, indent=1, ensure_ascii=False)
+        print("ket qua        : %s" % bl.rel(os.path.join(exp_dir, "result_%s.json" % label)))
+    if label == "holdout":
+        log_path = os.path.join(bl.BENCH_DIR, "holdout_log.json")
+        log = bl.load_json(log_path) if os.path.exists(log_path) else []
+        print("holdout da chay %d lan truoc do (xem bench/holdout_log.json)" % len(log))
+        log.append({"time": cur["created"], "commit": gi["commit"], "exp": args.exp, "effort": effort,
+                    "wmean_score": s["wmean_score"], "n_ok": s["n_ok"], "n_tests": s["n_tests"]})
+        with open(log_path, "w", encoding="utf-8") as f:
+            json.dump(log, f, indent=1, ensure_ascii=False)
+    if kind in ("decision", "gate") and positive and not args.no_save:
+        os.makedirs(os.path.dirname(bpath), exist_ok=True)
+        with open(bpath, "w", encoding="utf-8") as f:
+            json.dump(cur, f, indent=1, ensure_ascii=False)
+        print("Da ghi moc: %s" % bl.rel(bpath))
+    print("Ly do: " + reason)
+    print("VERDICT: " + verdict)
 
 
 if __name__ == "__main__":

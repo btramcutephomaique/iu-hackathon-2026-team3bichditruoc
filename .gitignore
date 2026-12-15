@@ -15,3 +15,8 @@ out/
 
 # bench
 bench/last_*.json
+
+# rust
+solver/target/
+# thu muc tam cua bench (bench.py ghi out/bench/)
+out/

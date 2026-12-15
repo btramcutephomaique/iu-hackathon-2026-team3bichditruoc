@@ -7,9 +7,13 @@ Thể lệ yêu cầu khai báo trung thực. Agent ghi vào đây **mỗi** cô
 |---|---|---|---|---|
 | 2026-12-14 | (có sẵn trên máy: Python 3.11.9, numpy 2.4.6, shapely 2.2.0, g++ 16.2 MSYS2, Node 24) | — | môi trường | — |
 | 2026-12-14 | matplotlib 3.11.2 | pip | vẽ bố cục ra PNG để xem (`tools/plot_layout.py`), chỉ dùng khi phát triển | Không |
+| 2026-12-15 | Rust 1.100.1 (rustc, cargo), toolchain `stable-x86_64-pc-windows-gnu` | `rustup-init.exe` tải từ static.rust-lang.org (SHA-256 `38027d51d69a5d05493627a0634dbea52d6cd793c8f072d2373d3f4163eec7db`, khớp giá trị công bố) | biên dịch solver (`solver/`); linker là `gcc` MSYS2 ucrt64 có sẵn | Có (chỉ biên dịch ra file chạy; rustup không nằm trong solver nộp) |
+| 2026-12-15 | crate `serde_json` 1.0.x (MIT/Apache-2.0) | cargo (crates.io) | đọc input JSON trong solver | Có |
+| 2026-12-15 | crate `cpu-time` 1.0.0 (MIT/Apache-2.0) | cargo (crates.io) | đo thời gian CPU để in dòng `STATS` | Có |
+| 2026-12-15 | pypdf | pip (đã có từ trước) | trích văn bản PDF báo cáo cũ khi chuẩn bị phiên 2 | Không |
 
 ## Mã nguồn mở / mã có sẵn được dùng lại
 _(Chưa có. Ghi tên, giấy phép, nguồn, phần nào được dùng.)_
 
 ## AI đã dùng
-Claude (Claude Code): xây hạ tầng đánh giá (`bench.py`, tập test, nhật ký), baseline và các thí nghiệm theo `CLAUDE.md`. Người dùng điền chi tiết theo mẫu BTC.
+Claude (Claude Code): xây hạ tầng đánh giá (`bench.py`, tập test, nhật ký), baseline và các thí nghiệm theo `CLAUDE.md`; phiên 2: bộ đo v2, tầng test, ca test cho tile (`dataset/tools/gen_tile_cases.py`), khung solver Rust, tài liệu giao thức. Người dùng điền chi tiết theo mẫu BTC.

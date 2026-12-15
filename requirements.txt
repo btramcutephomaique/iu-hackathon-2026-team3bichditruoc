@@ -1,0 +1,5 @@
+# Chỉ dùng cho công cụ phát triển (bench, sinh test, vẽ hình). Solver Rust nộp cuối KHÔNG cần Python.
+numpy>=2.0
+shapely>=2.0
+matplotlib>=3.8
+pypdf>=4.0   # chỉ để đọc PDF báo cáo cũ (docs/reference), tùy chọn

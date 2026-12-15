@@ -1,0 +1,184 @@
+{
+ "note": "Tang QUYET DINH moi thi nghiem. 10 test duoi (tail) + 30 medoid; weight = so file official medoid dai dien.",
+ "seed": 2026,
+ "tests": [
+  {
+   "path": "dataset/official/train/set_000376.json",
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:max log_n_ub"
+  },
+  {
+   "path": "dataset/official/train/set_000096.json",
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:min log_n_ub"
+  },
+  {
+   "path": "dataset/official/train/set_000015.json",
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:max pieces"
+  },
+  {
+   "path": "dataset/official/train/set_000107.json",
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:min pieces"
+  },
+  {
+   "path": "dataset/official/train/set_000341.json",
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:max log_reflex"
+  },
+  {
+   "path": "dataset/official/train/set_000707.json",
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:min log_reflex"
+  },
+  {
+   "path": "dataset/official/train/set_000678.json",
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:max max_piece_frac"
+  },
+  {
+   "path": "dataset/official/train/set_000004.json",
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:max types"
+  },
+  {
+   "path": "dataset/official/train/set_000000.json",
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:min types"
+  },
+  {
+   "path": "dataset/official/train/set_000943.json",
+   "weight": 87.0
+  },
+  {
+   "path": "dataset/official/train/set_000746.json",
+   "weight": 10.0
+  },
+  {
+   "path": "dataset/official/train/set_000791.json",
+   "weight": 13.0
+  },
+  {
+   "path": "dataset/official/train/set_000250.json",
+   "weight": 5.0
+  },
+  {
+   "path": "dataset/official/train/set_000158.json",
+   "weight": 27.0
+  },
+  {
+   "path": "dataset/official/train/set_000912.json",
+   "weight": 18.0
+  },
+  {
+   "path": "dataset/official/train/set_000405.json",
+   "weight": 37.0
+  },
+  {
+   "path": "dataset/official/train/set_000968.json",
+   "weight": 41.0
+  },
+  {
+   "path": "dataset/official/train/set_000869.json",
+   "weight": 33.0
+  },
+  {
+   "path": "dataset/official/train/set_000253.json",
+   "weight": 11.0
+  },
+  {
+   "path": "dataset/official/train/set_000061.json",
+   "weight": 28.0
+  },
+  {
+   "path": "dataset/official/train/set_000681.json",
+   "weight": 20.0
+  },
+  {
+   "path": "dataset/official/train/set_000260.json",
+   "weight": 17.0
+  },
+  {
+   "path": "dataset/official/train/set_000876.json",
+   "weight": 73.0
+  },
+  {
+   "path": "dataset/official/train/set_000352.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000284.json",
+   "weight": 20.0
+  },
+  {
+   "path": "dataset/official/train/set_000900.json",
+   "weight": 47.0
+  },
+  {
+   "path": "dataset/official/train/set_000664.json",
+   "weight": 41.0
+  },
+  {
+   "path": "dataset/official/train/set_000711.json",
+   "weight": 29.0
+  },
+  {
+   "path": "dataset/official/train/set_000330.json",
+   "weight": 17.0
+  },
+  {
+   "path": "dataset/official/train/set_000638.json",
+   "weight": 15.0
+  },
+  {
+   "path": "dataset/official/train/set_000362.json",
+   "weight": 28.0
+  },
+  {
+   "path": "dataset/official/train/set_000139.json",
+   "weight": 43.0
+  },
+  {
+   "path": "dataset/official/train/set_000207.json",
+   "weight": 32.0
+  },
+  {
+   "path": "dataset/official/train/set_000961.json",
+   "weight": 19.0
+  },
+  {
+   "path": "dataset/official/train/set_000251.json",
+   "weight": 24.0
+  },
+  {
+   "path": "dataset/official/train/set_000136.json",
+   "weight": 22.0
+  },
+  {
+   "path": "dataset/official/train/set_000350.json",
+   "weight": 34.0
+  },
+  {
+   "path": "dataset/official/train/set_000297.json",
+   "weight": 35.0
+  },
+  {
+   "path": "dataset/official/train/set_000400.json",
+   "weight": 24.0
+  },
+  {
+   "path": "dataset/official/train/set_000753.json",
+   "weight": 40.0
+  }
+ ]
+}
