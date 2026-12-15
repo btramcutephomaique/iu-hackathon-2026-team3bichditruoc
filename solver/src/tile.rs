@@ -68,36 +68,21 @@ pub fn build_block(pr: &Prob, order: &[usize], h: f64, ny: usize, ctx: &mut Ctx)
 }
 
 /// Dung khoi tu cac nhom bien the don vi (moi phan tu cua `units` la cac bien the cua mot don vi).
-/// E012: sau khi dung, dua don vi cham mep phai len dau thu tu va dung lai (toi da 4 vong), giu neu khoi hep hon.
 pub fn build_block_units(pr: &Prob, units: &[Vec<Unit>], h: f64, ny: usize, ctx: &mut Ctx) -> Option<Vec<Item>> {
-    let mut order: Vec<usize> = (0..units.len()).collect();
-    let (mut best_items, mut best_owner) = build_units_once(pr, units, &order, h, ny, ctx)?;
-    let mut best_w = best_items.iter().map(|it| it.bb.x1).fold(f64::MIN, f64::max);
-    for _ in 0..4 {
+    let big: f64 = units.iter().map(|v| v[0].w.max(v[0].h)).sum::<f64>() + 10.0;
+    let cont = BB { x0: 0.0, y0: 0.0, x1: big, y1: h };
+    let n_items: usize = units.iter().map(|v| v[0].mem.len()).sum();
+    let mut lay = Layout::new(BB { x0: 0.0, y0: 0.0, x1: big.min(4.0 * h + 4000.0), y1: h }, n_items);
+    for vars in units {
+        let (vi, x, y) = place_unit(&mut lay, &pr.forms, vars, &cont, ny, ctx)?;
+        for it in vars[vi].items(&pr.forms, x, y) {
+            lay.add(it);
+        }
         if ctx.stop() {
-            break;
-        }
-        // don vi (theo vi tri trong thu tu) cham mep phai
-        let k = best_items.iter().zip(best_owner.iter()).filter(|(it, _)| it.bb.x1 >= best_w - 1e-9).map(|(_, &o)| o).next().unwrap();
-        let pos = order.iter().position(|&u| u == k).unwrap();
-        if pos == 0 {
-            break;
-        }
-        let mut ord2 = order.clone();
-        let u = ord2.remove(pos);
-        ord2.insert(0, u);
-        let Some((items, owner)) = build_units_once(pr, units, &ord2, h, ny, ctx) else { break };
-        let w = items.iter().map(|it| it.bb.x1).fold(f64::MIN, f64::max);
-        if w < best_w - 0.1 {
-            best_w = w;
-            best_items = items;
-            best_owner = owner;
-            order = ord2;
-        } else {
-            break;
+            return None;
         }
     }
-    let mut items = best_items;
+    let mut items: Vec<Item> = lay.alive_items().copied().collect();
     let bb = items.iter().fold(items[0].bb, |a, it| a.union(&it.bb));
     for it in items.iter_mut() {
         it.x -= bb.x0;
@@ -105,27 +90,6 @@ pub fn build_block_units(pr: &Prob, units: &[Vec<Unit>], h: f64, ny: usize, ctx:
         it.bb = it.bb.shift(-bb.x0, -bb.y0);
     }
     Some(items)
-}
-
-/// Dung khoi mot lan theo thu tu `order` (chi so vao `units`); tra ve manh va don vi so huu tung manh.
-fn build_units_once(pr: &Prob, units: &[Vec<Unit>], order: &[usize], h: f64, ny: usize, ctx: &mut Ctx) -> Option<(Vec<Item>, Vec<usize>)> {
-    let big: f64 = units.iter().map(|v| v[0].w.max(v[0].h)).sum::<f64>() + 10.0;
-    let cont = BB { x0: 0.0, y0: 0.0, x1: big, y1: h };
-    let n_items: usize = units.iter().map(|v| v[0].mem.len()).sum();
-    let mut lay = Layout::new(BB { x0: 0.0, y0: 0.0, x1: big.min(4.0 * h + 4000.0), y1: h }, n_items);
-    let mut owner = Vec::new();
-    for &ui in order {
-        let vars = &units[ui];
-        let (vi, x, y) = place_unit(&mut lay, &pr.forms, vars, &cont, ny, ctx)?;
-        for it in vars[vi].items(&pr.forms, x, y) {
-            lay.add(it);
-            owner.push(ui);
-        }
-        if ctx.stop() {
-            return None;
-        }
-    }
-    Some((lay.items.clone(), owner))
 }
 
 /// Cap manh loai t (goc r) voi ban xoay 180 do cua chinh no, dat sat nhau (khe g) sao cho
