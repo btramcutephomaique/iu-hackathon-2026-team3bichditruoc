@@ -31,7 +31,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E010, điểm 0
 | E010 | them huong hop bao nho nhat | dev · 0.1 | GIỮ | 0.7648 | +0.0178 [+0.0052, +0.0297] | 40/40 | eb38ec7 |
 <!-- SUMMARY:END -->
 
-- **Bản tốt nhất hiện tại:** E008 (`c8abd40`), dev 0,7470 ở effort mới (E004: 0,7452; B0: 0,7232).
+- **Bản tốt nhất hiện tại:** E010 (`eb38ec7`), dev 0,7648 (E008: 0,7470; E004: 0,7452; B0: 0,7232).
 - **Mốc đã chạy (val / hard / giờ thật / holdout):** M2 sau E008: val e1.0 0,7622; hard ĐẠT; giờ thật lớn nhất 34,4 s (một mình). M1 sau E004: val e1.0 0,7618; hard ĐẠT 81/81 (0,6884); giờ thật lớn nhất 105,2 s (`extra_026_single_piece_0`, chạm hạn, sửa ở E005).
 - **Mức nhiễu đo được (hai seed):** dev, E001: +0,0019, CI95 [−0,0058; +0,0099], 8/40 test đổi n → `noise_margin` = 0,002.
 - **Lượng việc để tile hội tụ / hiệu chỉnh effort 1.0:** bước 0: 4·10⁸ work; E008: đếm đủ, effort 1.0 = 7·10⁸ work (xấu nhất ≈ 76 s chạy một mình).
@@ -94,7 +94,7 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 - Mọi test khác ≤ 18,2 s giờ thật khi chạy một mình ở effort 1.0 (đo song song 7 luồng thì chậm hơn 2–3 lần do tranh CPU). Hệ quả: effort 1.0 hiện mới dùng ~15–20 % của 120 s; sau khi sửa đếm việc nên hiệu chỉnh lại (nếu thêm ngân sách có ích).
 - Nhóm yếu trên `hard`: `extra:needles` 0,276, `extra:concave` 0,452, `extra:many_vertices` 0,556, `extra:circles_only` 0,571.
 
-### M2 · giữa phiên, sau E008 (đổi cách tính work) · commit `9f416de`
+### M2 · giữa phiên, sau E008 (đổi cách tính work) · commit `c8abd40` (mã E008)
 
 | Tầng | Effort | Jobs | Điểm TB có trọng số | Tổng n | Hợp lệ | Giờ thật TB · lớn nhất | CPU lớn nhất | Chạm hạn | So với M1 |
 |---|---|---|---|---|---|---|---|---|---|
