@@ -21,6 +21,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E004, điểm 0
 | E004_time | moc giua phien 1: gio that | last_slowest · 1 | KHÔNG ÁP DỤNG | 0.6175 | — | 10/10 | 7a3bf7d (dirty) |
 | E004_val | moc giua phien 1: val | val · 1 | GIỮ | 0.7618 | — | 100/100 | 7a3bf7d (dirty) |
 | E005 | dem du luong viec (luoi, lat) | dev · 0.1 | HOÀN TÁC | 0.7436 | -0.0016 [-0.0044, +0.0000] | 40/40 | abdff7e |
+| E006 | lap khung cung luc theo dien tich | dev · 0.1 | HOÀN TÁC | 0.7508 | +0.0055 [-0.0012, +0.0150] | 40/40 | 92039de |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** E004 (`0ae81b4`), dev 0,7452 (B0: 0,7232).
@@ -87,6 +88,42 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 - Nhóm yếu trên `hard`: `extra:needles` 0,276, `extra:concave` 0,452, `extra:many_vertices` 0,556, `extra:circles_only` 0,571.
 
 ---
+
+### E006 · Lấp khung cùng lúc theo diện tích (thay cho từng bộ) · HOÀN TÁC
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | 20 phút | `92039de` (`E006`), gỡ bằng revert | dev · 0.1 · 1 | ~15 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: hình E004 `set_000678`: mảnh nhỏ dồn sang phải, xếp thưa vì lấp từng bộ (mảnh vừa của bộ sau đến sau mảnh nhỏ của bộ trước); phiên 1 E005 (đặt n+1 bộ cùng lúc, mảnh to trước) +8 bộ.
+- Giả thuyết: với ứng viên khung, đặt cùng lúc mọi mảnh còn thiếu cho N bộ theo diện tích giảm dần (N tăng dần tới khi thất bại) cho nhiều bộ hơn.
+- Phản biện: một mảnh không vừa là mất cả N (lấp từng bộ vẫn giữ được N−1); đặt cùng lúc tốn lượng việc hơn.
+- Dự đoán và điều kiện hủy: +0,005; hủy nếu có test xấu mới.
+
+**Thay đổi** (đúng một thứ): giai đoạn lấp của ứng viên khung dùng `fill_target` (cùng lúc) thay cho `rim_fill` (từng bộ).
+
+**Kết quả** (`experiments/E006/result_dev.json`)
+
+| Chỉ số | Mốc trước (E004) | Sau | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7452 | 0,7507 | +0,0055 |
+| Ghép cặp: tăng / bằng / giảm | | 3 / 34 / 3 | CI95 [−0,0012; +0,0150] |
+| Hợp lệ | 40/40 | 40/40 | |
+| CPU lớn nhất (s) | 3,3 | 3,2 | |
+
+![bố cục E006 trên set_000000](experiments/E006/layout_set_000000.png)
+
+**Nhận xét**
+- ↑ `set_000943` (+1, trọng số 87), `set_000869` (+1, nay bằng B0), `set_000376` (+1).
+- ↓ `set_000330`, `set_000678`, `set_000352` (−1): ở đây lấp từng bộ tốt hơn.
+- → Hai cách lấp thắng ở những test khác nhau.
+
+**Quyết định**
+- `VERDICT: HOÀN TÁC` (chưa đủ bằng chứng: +0,0055, CI95 [−0,0012; +0,0150], 3 tăng / 3 giảm). Đã gỡ mã.
+
+**Ý tưởng tiếp**
+- Chạy cả hai cách lấp cho ứng viên khung và giữ cái tốt hơn (bằng chứng: tập test thắng của hai cách rời nhau).
 
 ### E005 · Đếm đủ lượng việc (duyệt lưới, sinh mảnh khi lát) · HOÀN TÁC
 
