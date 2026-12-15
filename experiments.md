@@ -16,12 +16,16 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S3_E001, điể
 | S3_E001_time | M1 phien 3: gio that | last_slowest · 1 | KHÔNG ÁP DỤNG | 0.6263 | — | 10/10 | 66d4a0f (dirty) |
 | S3_E001_val | M1 phien 3: val | val · 1 | GIỮ | 0.8079 | +0.0223 [+0.0159, +0.0287] | 100/100 | 4815777 |
 | S3_E002 | sua chen manh ngoai tam | dev · 0.1 | HOÀN TÁC | 0.7809 | +0.0000 [+0.0000, +0.0000] | 40/40 | da14106 (dirty) |
+| S3_E002_hard | M2 cuoi phien 3: hard | hard · 1 | ĐẠT | 0.7588 | +0.0000 [+0.0000, +0.0000] | 81/81 | a2506ee (dirty) |
+| S3_E002_holdout | M2 cuoi phien 3: holdout | holdout · 1 | KHÔNG ÁP DỤNG | 0.8094 | — | 100/100 | a2506ee (dirty) |
+| S3_E002_time | M2 cuoi phien 3: gio that | last_slowest · 1 | KHÔNG ÁP DỤNG | 0.7402 | — | 10/10 | a2506ee (dirty) |
+| S3_E002_val | M2 cuoi phien 3: val | val · 1 | HOÀN TÁC | 0.8088 | +0.0008 [+0.0000, +0.0026] | 100/100 | a2506ee |
 <!-- SUMMARY:END -->
 
-- **Bản tốt nhất chính thức:** E010 của phiên 2 (tag `E010`), dev e0.1 0,7648 · dev e1.0 0,7777 · val e1.0 0,7856 · hard e1.0 0,7115 (ĐẠT) · holdout 0,7729 · giờ thật lớn nhất một mình 38,1 s.
-- **Bản tốt nhất phiên 3:** S3_E002 = S3_E001 + sửa lỗi (`da14106`); số đo của S3_E001 (`bb8c63b`), dev e0.1 **0,7809**, val e1.0 **0,8079**, hard **0,7588**.
-- **Mốc so sánh:** `bench/baseline/dev_e0.1.json`, `val_e1.json`, `hard_e1.json` = S3_E001.
-- **Mốc đã chạy trong phiên 3:** M1 sau S3_E001: val e1.0 **0,8079** (GIỮ, +0,0223); hard ĐẠT **0,7588**; giờ thật một mình: 9/10 test ≤ 85,2 s, 1 test chạm hạn 100 s do lỗi (sửa ở S3_E002).
+- **Bản tốt nhất phiên 2:** E010 (tag `E010`), dev e0.1 0,7648 · dev e1.0 0,7777 · val e1.0 0,7856 · hard e1.0 0,7115 (ĐẠT) · holdout 0,7729 · giờ thật lớn nhất một mình 38,1 s.
+- **Bản tốt nhất phiên 3 (và chính thức mới):** S3_E002 (tag `S3_E002`, `da14106`) = S3_E001 + sửa lỗi; dev e0.1 **0,7809** · val e1.0 **0,8088** (M2) · hard **0,7588** (ĐẠT) · holdout **0,8094** · giờ thật lớn nhất một mình **72,3 s**.
+- **Mốc so sánh:** `bench/baseline/dev_e0.1.json`, `val_e1.json` = S3_E001 (S3_E002 cho cùng điểm, trừ một test val bị cắt ở M1); `hard_e1.json` = S3_E002 (M2).
+- **Mốc đã chạy trong phiên 3:** M1 sau S3_E001: val e1.0 **0,8079** (GIỮ, +0,0223); hard ĐẠT **0,7588**; giờ thật một mình: 9/10 test ≤ 85,2 s, 1 test chạm hạn 100 s do lỗi (sửa ở S3_E002). M2 cuối phiên (S3_E002): val **0,8088**, hard ĐẠT 0,7588, giờ thật lớn nhất 72,3 s, holdout 0,8094.
 
 ### Các hướng đã thử
 
@@ -32,11 +36,18 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S3_E001, điể
 
 ### Không nên thử lại
 
-_(chưa có)_
+- Thu dần dải kiểu sparrow (đặt bộ n+1 bằng greedy trên dải dài rồi thu): 708 so với 712 trên 40 file, dừng thiếu 1,25 % chiều dài ở `set_000074`.
+- Chỉnh nhỏ tham số tách (kiểm poles trước, 20 lượt thay 50, CD 1 mẫu, giữ mảnh dở của lấp rìa): đều nằm trong ±2 bộ trên 40 file.
+- Thêm 16 góc xoay đều toàn cục cho giai đoạn 2: 213 → 209 trên `tune`.
+- Chỉ tăng ngân sách giai đoạn 2: gấp 5 lần chỉ thêm 7 bộ / 40 file (+27 → +34), lại tốn giờ.
 
 ### Hướng đáng thử tiếp
 
-_(cập nhật cuối phiên)_
+(suy luận, chưa đo)
+1. Xoay liên tục cục bộ (±1–5° quanh hướng hiện tại) cho mảnh đang chồng: tập 8 hướng cố định có thể là thứ chặn mật độ.
+2. Bỏ bớt k bộ rồi tách lại cả n+1 từ bố cục kém đặc hơn, cho test bộ to (n_ub ≤ 20) nơi giai đoạn 2 gần như không tăng.
+3. Điểm xuất phát khác tile (sparrow thuần từ greedy) cho test có n_ub nhỏ.
+4. Phạt trong-tấm trong hàm mục tiêu thay vì chỉ kẹp vị trí (bài học từ lỗi S3_E002).
 
 ## Bước 0 (chuẩn bị phiên 3)
 
@@ -74,6 +85,22 @@ File chạy là bản build của `bb8c63b` (commit kết quả `4815777` / `66d
 - Nhóm trên hard (so M3 phiên 2): needles 0,347 → **0,558**, concave 0,452 → 0,501, many_vertices 0,556 → 0,639, circles_only 0,571 → 0,643, tiny_huge 0,625 → 0,625.
 - Mốc `val_e1.json`, `hard_e1.json` chuyển sang S3_E001.
 
+### M2 (phiên 3) · cuối phiên, bản S3_E002 · mã `da14106` (chạy ở commit `a2506ee`, chỉ khác tài liệu)
+
+Effort 1.0, seed 1. Chạy **3 luồng** (M1 chạy 4 luồng, làm 47 test val chạm hạn).
+
+| Tầng | Effort | Jobs | Điểm TB có trọng số | Tổng n | Hợp lệ | Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; N luồng) | Chạm hạn | So với mốc S3_E001 |
+|---|---|---|---|---|---|---|---|---|
+| val (`experiments/S3_E002_val`) | 1.0 | 3 | **0,8088** | 1952 (M1: 1951; E010: 1896) | 100/100 | 73,5 · 100,0 / 73,3 · 98,3; 3 luồng | 2 (`set_000201`, `set_000979`, song song) | +0,0008, CI95 [+0,0000; +0,0026], 1/99/0 → VERDICT HOÀN TÁC (không tăng; không kém hơn ⇒ hợp luật 5b) |
+| hard (`experiments/S3_E002_hard`) | 1.0 | 3 | **0,7588 (ĐẠT)** | 2607 | 81/81 | 58,0 · 98,9 / 58,0 · 98,9; 3 luồng | 0 | +0,0000, 0/81/0 |
+| 10 test chậm nhất của hard (`experiments/S3_E002_time`) | 1.0 | **1** | — | 1768 | 10/10 | 55,5 · **72,3** / 55,5 · 72,3; 1 luồng | 0 | M1: lớn nhất 100,0 s (lỗi tiny_huge); E010: 38,1 s |
+| holdout (`experiments/S3_E002_holdout`, **chạy một lần**, `--confirm-holdout`) | 1.0 | 3 | **0,8094** | 2104 | 100/100 | 70,2 · 88,8 / 70,1 · 88,6; 3 luồng | 0 | E010 (M3 phiên 2): 0,7729 |
+
+- Không có dấu hiệu máy ngủ: giờ thật / CPU ≤ 1,02 ở mọi test.
+- Test tăng duy nhất trên val (`set_000616`, +0,048) là test M1 bị cắt vì chạm hạn khi chạy 4 luồng; sửa lỗi không đổi điểm ở đâu khác (đo được, dev 0/40/0 và hard 0/81/0).
+- **Giờ thật chạy một mình:** lớn nhất **72,3 s** (`extra_017_many_vertices_0`), mọi test còn lại 50–60 s; còn ~48 s trước giới hạn 120 s. Danh sách 10 test chậm nhất lấy từ lượt hard này nên khác M1 (`extra_015_tiny_huge_2` không còn trong danh sách sau khi sửa lỗi; ở S3_E002 đo riêng 34,4 s).
+- Chạy song song 3 luồng vẫn có test gần 100 s (CPU lớn nhất 98,3 s trên val): bench effort 1.0 nên giữ ≤ 3 luồng; số liệu dùng để nộp là số chạy một mình.
+
 ## Sàng lọc sau S3_E002 (không phải thí nghiệm, không dùng suất)
 
 Để không tốn suất thí nghiệm cho ý thiếu bằng chứng, các biến thể được bật bằng biến môi trường trong một bản build riêng (`out/target_dbg`, mã không commit; bản lưu ở scratchpad) và chạy trên **40 file official không thuộc tầng nào** (chọn ngẫu nhiên seed 31 trong 738 file chưa dùng; danh sách ở scratchpad, không thêm manifest, không chạy lại `make_manifests.py`), effort 0.1, seed 1. Thước đo: tổng n (tile riêng được 685).
@@ -92,7 +119,14 @@ Trước đó, trên tập `tune` (12 file, effort 0.1): CD trên 1 mẫu thay v
 
 ## Kết luận phiên
 
-_(điền cuối phiên)_
+Ngày 2026-12-15 → 16. Dùng **2/15** suất thí nghiệm. Dừng theo PROTOCOL mục 8 (hết ý tưởng có bằng chứng), không phải vì hết ngân sách hay 5 lần HOÀN TÁC.
+
+- **Hướng lai có lợi thật (đo được):** giai đoạn 2 tách chồng lấn kiểu sparrow trên nền tile E010 tăng mọi tầng so với E010: dev e0.1 0,7648 → 0,7809; val e1.0 0,7856 → 0,8088; hard 0,7115 → 0,7588; holdout 0,7729 → 0,8094. Không test nào giảm trên dev/val/hard (giai đoạn 2 chỉ nhận bố cục có nhiều bộ hơn).
+- **Lợi ích dồn vào nhóm yếu của tile:** needles 0,347 → 0,558; many_vertices 0,556 → 0,639; circles_only 0,571 → 0,643; concave 0,452 → 0,501. Test bộ to (n_ub ≤ 20) gần như không đổi.
+- **Cái giá là thời gian:** giờ thật lớn nhất một mình 38,1 s → 72,3 s (vẫn dưới 120 s, còn ~48 s). Chạy song song 4 luồng làm nhiều test chạm hạn 100 s; bench effort 1.0 nên ≤ 3 luồng.
+- **Một lỗi thật đã sửa (S3_E002):** chèn mảnh dài hơn 1500 mm ở hướng không vừa tấm, làm giai đoạn 2 lặp tới hạn. Nhận theo luật 5b (dev 0/40/0, val không kém hơn, hard 0/81/0).
+- **Trần hiện tại (đo được):** ngân sách giai đoạn 2 gấp 5 chỉ thêm ~1 bộ / 6 test; năm biến thể đều trong nhiễu. Bước tiếp cần thay đổi về cấu trúc (xoay liên tục, gỡ bộ rồi tách lại, điểm xuất phát khác), không phải chỉnh tham số.
+- **Bản nộp đề xuất:** S3_E002 (`da14106`), với `--deadline-s` thật. Chưa merge vào `main` (theo luật nhánh).
 
 ---
 
@@ -166,6 +200,12 @@ So sánh thêm: E010 ở effort 1.0 trên dev được 0,7777; S3_E001 ở effor
 **Quyết định**
 - `VERDICT: GIỮ` (lý do do bench in ra: cận dưới khoảng tin cậy +0,0072 > ngưỡng 0,0020). Mốc `dev_e0.1` chuyển sang S3_E001.
 - Thêm giai đoạn lặp mới ⇒ mốc giữa phiên M1: val e1.0 **VERDICT: GIỮ** (0,7856 → 0,8079), hard ĐẠT (0,7115 → 0,7588); dev và val cùng GIỮ nên không có xung đột verdict. Chi tiết và lỗi chạm hạn ở mục "Mốc".
+
+**Hình** (vẽ cuối phiên bằng bản S3_E002, cùng số với S3_E001; effort 0.1, seed 1; checker VALID, khe nhỏ nhất 1,000501 mm):
+
+![S3_E002 trên set_000753 (đổi nhiều nhất trên dev, +0,074): 22 bộ (E010: 20), phủ 80,2 %](experiments/S3_E001/layout_set_000753.png)
+
+![S3_E002 trên set_000943: 15 bộ như E010 ở effort 0.1 (cần ngân sách giai đoạn 2 lớn hơn mới lên 16)](experiments/S3_E001/layout_set_000943.png)
 
 **Ý tưởng tiếp**
 - Thu dần dải (kiểu sparrow strip): đặt bộ n+1 bên phải tấm trên dải dài hơn, rồi thu từng bước nhỏ về 6000 mm; bằng chứng: lần thử thất bại kết thúc với 100+ mảnh chồng khi chèn cả bộ một lần (tune `set_000447`, `set_000503`, `set_000074`).

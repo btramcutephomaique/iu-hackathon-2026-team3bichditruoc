@@ -7,5 +7,14 @@
   "wmean_score": 0.7728789798397574,
   "n_ok": 100,
   "n_tests": 100
+ },
+ {
+  "time": "2026-12-16 01:49:00",
+  "commit": "a2506ee",
+  "exp": "S3_E002_holdout",
+  "effort": 1.0,
+  "wmean_score": 0.8094329499387175,
+  "n_ok": 100,
+  "n_tests": 100
  }
 ]
