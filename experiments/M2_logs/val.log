@@ -1,0 +1,28 @@
+CANH BAO: cay git chua commit. Hay commit truoc khi chay thi nghiem de ket qua gan duoc voi commit.
+Luu y: chay song song 7 tien trinh; thoi gian dong ho KHONG dang tin, dung cpu_s. Do gio that: --jobs 1.
+Solver: solver/target/release/tile_solver.exe | tang val (decision, 100 test) | effort 1 | seed 1 | jobs 7 | gioi han 120 s
+  ... 10/100
+  ... 20/100
+  ... 30/100
+  ... 40/100
+  ... 50/100
+  ... 60/100
+  ... 70/100
+  ... 80/100
+  ... 90/100
+  ... 100/100
+
+=== TOM TAT (val, 100 test, 866 s) ===
+diem n/n_ub    : TB 0.7635   TB co trong so 0.7622
+tong n / WA    : 1847  /  230643614.34 mm^2
+test hop le    : 100 / 100
+thoi gian      : dong ho TB 52.7 s, lon nhat 86.9 s; cpu TB 50.8 s, lon nhat 84.3 s
+CANH BAO GIO   : 2 test dung > 80 s CPU o effort 1.0 (vd set_000979): do lai bang --jobs 1, nguy co vuot 120 s
+5 test cham nhat: set_000979 84.3s, set_000288 82.4s, set_000075 79.3s, set_000908 78.7s, set_000967 78.4s
+moc truoc do   : diem TB co trong so 0.7618 (commit 7a3bf7d, 2026-12-15 18:24:12)
+so ghep cap    : +0.0004  CI95 [+0.0000, +0.0013]   1 tang / 99 bang / 0 giam / 0 xau moi
+tang nhieu nhat: set_000429 +0.032
+hinh layout    : experiments/E008_val/layout_set_000000.png
+ket qua        : experiments/E008_val/result_val.json
+Ly do: chua du bang chung: do lech +0.0004, khoang tin cay [+0.0000, +0.0013], 1 tang / 0 giam
+VERDICT: HOÀN TÁC

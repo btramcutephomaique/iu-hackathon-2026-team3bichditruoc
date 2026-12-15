@@ -1,0 +1,28 @@
+Luu y: chay song song 7 tien trinh; thoi gian dong ho KHONG dang tin, dung cpu_s. Do gio that: --jobs 1.
+Solver: solver/target/release/tile_solver.exe | tang hard (gate, 81 test) | effort 1 | seed 1 | jobs 7 | gioi han 120 s
+  ... 10/81
+  ... 20/81
+  ... 30/81
+  ... 40/81
+  ... 50/81
+  ... 60/81
+  ... 70/81
+  ... 80/81
+
+=== TOM TAT (hard, 81 test, 420 s) ===
+diem n/n_ub    : TB 0.6891   TB co trong so 0.6891
+tong n / WA    : 2424  /  264524871.69 mm^2
+test hop le    : 81 / 81
+thoi gian      : dong ho TB 32.4 s, lon nhat 100.1 s; cpu TB 31.0 s, lon nhat 93.8 s
+CANH BAO GIO   : 2 test dung > 80 s CPU o effort 1.0 (vd extra_017_many_vertices_0): do lai bang --jobs 1, nguy co vuot 120 s
+CHAM HAN CUNG  : 1 test cham han dong ho cua solver (ket qua bi cat, khong thuan theo luong viec)
+theo nhom      : extra:circles_only 0.571; extra:collinear 0.642; extra:concave 0.452; extra:many_vertices 0.556; extra:mirror_pairs 0.641; extra:mixed_circles 0.709; extra:near_rect 0.859; extra:needles 0.276; extra:one_type_40 0.739; extra:random_mix 0.703; extra:single_piece 0.728; extra:tiny_huge 0.625; extra:types_30 0.659; official:bo_to 0.821; official:manh_khong_lo 0.786; official:nhieu_manh_lom 0.741; tile:all_distinct 0.637; tile:identical_many 0.703; tile:near_sheet_half 0.875; tile:perfect_tile 0.955; tile:thin_long 0.721
+5 test cham nhat: extra_017_many_vertices_0 93.8s, extra_018_many_vertices_1 83.2s, extra_019_many_vertices_2 77.1s, extra_029_types_30_1 63.5s, set_000522 63.4s
+moc truoc do   : diem TB co trong so 0.6884 (commit 7a3bf7d, 2026-12-15 18:29:53)
+so ghep cap    : +0.0006  CI95 [+0.0000, +0.0016]   2 tang / 79 bang / 0 giam / 0 xau moi
+tang nhieu nhat: extra_026_single_piece_0 +0.028, set_000843 +0.024
+hinh layout    : experiments/E008_hard/layout_set_000000.png
+ket qua        : experiments/E008_hard/result_hard.json
+Da ghi moc: bench/baseline/hard_e1.json
+Ly do: moi test hop le va dung gio (81/81)
+VERDICT: ĐẠT

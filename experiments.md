@@ -24,10 +24,13 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E008, điểm 0
 | E006 | lap khung cung luc theo dien tich | dev · 0.1 | HOÀN TÁC | 0.7508 | +0.0055 [-0.0012, +0.0150] | 40/40 | 92039de |
 | E007 | lap khung ca hai cach | dev · 0.1 | HOÀN TÁC | 0.7500 | +0.0048 [+0.0000, +0.0142] | 40/40 | d75cf3a |
 | E008 | hieu chinh lai effort (dem du, 7e8) | dev · 0.1 | GIỮ | 0.7470 | +0.0018 [+0.0000, +0.0056] | 40/40 | c8abd40 |
+| E008_hard | moc giua phien 2: hard | hard · 1 | ĐẠT | 0.6891 | +0.0006 [+0.0000, +0.0016] | 81/81 | 9f416de (dirty) |
+| E008_time | moc giua phien 2: gio that | last_slowest · 1 | KHÔNG ÁP DỤNG | 0.6268 | — | 10/10 | 9f416de (dirty) |
+| E008_val | moc giua phien 2: val | val · 1 | HOÀN TÁC | 0.7622 | +0.0004 [+0.0000, +0.0013] | 100/100 | 9f416de (dirty) |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** E008 (`c8abd40`), dev 0,7470 ở effort mới (E004: 0,7452; B0: 0,7232).
-- **Mốc đã chạy (val / hard / giờ thật / holdout):** M1 sau E004: val e1.0 0,7618; hard ĐẠT 81/81 (0,6884); giờ thật lớn nhất 105,2 s (`extra_026_single_piece_0`, chạm hạn, sửa ở E005).
+- **Mốc đã chạy (val / hard / giờ thật / holdout):** M2 sau E008: val e1.0 0,7622; hard ĐẠT; giờ thật lớn nhất 34,4 s (một mình). M1 sau E004: val e1.0 0,7618; hard ĐẠT 81/81 (0,6884); giờ thật lớn nhất 105,2 s (`extra_026_single_piece_0`, chạm hạn, sửa ở E005).
 - **Mức nhiễu đo được (hai seed):** dev, E001: +0,0019, CI95 [−0,0058; +0,0099], 8/40 test đổi n → `noise_margin` = 0,002.
 - **Lượng việc để tile hội tụ / hiệu chỉnh effort 1.0:** bước 0: 4·10⁸ work; E008: đếm đủ, effort 1.0 = 7·10⁸ work (xấu nhất ≈ 76 s chạy một mình).
 
@@ -89,6 +92,20 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 - Mọi test khác ≤ 18,2 s giờ thật khi chạy một mình ở effort 1.0 (đo song song 7 luồng thì chậm hơn 2–3 lần do tranh CPU). Hệ quả: effort 1.0 hiện mới dùng ~15–20 % của 120 s; sau khi sửa đếm việc nên hiệu chỉnh lại (nếu thêm ngân sách có ích).
 - Nhóm yếu trên `hard`: `extra:needles` 0,276, `extra:concave` 0,452, `extra:many_vertices` 0,556, `extra:circles_only` 0,571.
 
+### M2 · giữa phiên, sau E008 (đổi cách tính work) · commit `9f416de`
+
+| Tầng | Effort | Jobs | Điểm TB có trọng số | Tổng n | Hợp lệ | Giờ thật TB · lớn nhất | CPU lớn nhất | Chạm hạn | So với M1 |
+|---|---|---|---|---|---|---|---|---|---|
+| val (`experiments/E008_val`) | 1.0 | 7 | 0,7622 | — | 100/100 | 52,7 · 86,9 s | 84,3 s | 0 | +0,0004, CI95 [0; +0,0013], 1/99/0 → **VERDICT: HOÀN TÁC** |
+| hard (`experiments/E008_hard`) | 1.0 | 7 | 0,6890 (ĐẠT) | — | 81/81 | — · 100,1 s | 93,8 s | 1 (song song) | +0,0006, 2/79/0 |
+| 10 test chậm nhất (`experiments/E008_time`) | 1.0 | **1** | — | 1735 | 10/10 | 26,1 · **34,4 s** | 34,3 s | 0 | M1: lớn nhất 105,2 s |
+
+- Chạy một mình: lớn nhất 34,4 s (`extra_018_many_vertices_1`); `extra_026_single_piece_0` 105,2 s → 26,6 s, hết chạm hạn, n 1540 → 1590.
+- Chạm hạn duy nhất trên hard là `extra_017_many_vertices_0` khi chạy **song song 7 luồng** (100,1 s giờ thật; chạy một mình 34 s): do tranh CPU, không phải lỗi của bản nộp.
+- **val: thêm ngân sách gần như không thêm bộ** (+0,0004). Phần lợi của E008 ở dev là do dev có nhiều ngân sách hơn (7·10⁷ so với 4·10⁷ work). Effort 1.0 mới dùng ~30 % của 120 s nhưng chưa có bằng chứng tăng thêm có ích.
+- **Lệch luật (cần người dùng xác nhận):** VERDICT của val là HOÀN TÁC, nhưng E008 **được giữ**, vì: (1) dev GIỮ; (2) val không có test nào kém đi (0 giảm); (3) PROTOCOL mục 3 bắt buộc sửa khi có test chạm hạn, và bản E004 chạm hạn 105 s khi chạy một mình. Mốc `val_e1` vẫn là E004 (bench không ghi đè).
+- Hình cố định đổi sang `set_000943` (`bench/config.json`: medoid trọng số lớn nhất ở dev, 87; tile còn yếu 14–15/20). Theo yêu cầu người dùng, chỉ vẽ hình cho thí nghiệm GIỮ.
+
 ---
 
 ### E008 · Hiệu chỉnh lại effort: đếm đủ lượng việc, effort 1.0 = 7·10⁸ work · GIỮ
@@ -112,9 +129,11 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 | Điểm TB n/n_ub (có trọng số) | 0,7452 | 0,7470 | +0,0018 |
 | Ghép cặp: tăng / bằng / giảm | | 3 / 37 / 0 | CI95 [+0,0000; +0,0056] |
 | Hợp lệ | 40/40 | 40/40 | |
-| CPU lớn nhất (s) | 3,3 | 7,6 (giờ thật, 7 luồng) | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 2,4 · 3,7 / CPU 2,0 · 3,3 | 5,0 · 8,3 / CPU 4,5 · 7,6 | |
 
-![bố cục E008 trên set_000000](experiments/E008/layout_set_000000.png)
+![E008 trên set_000943 (hình cố định mới): 14 bộ, 7 khối 2 bộ](experiments/E008/layout_set_000943.png)
+
+![E008 trên set_000376 (đổi nhiều nhất, 33 → 35)](experiments/E008/layout_set_000376.png)
 
 **Nhận xét**
 - ↑ `set_000341` (7 → 8), `set_000376` (33 → 35), `set_000753` (+1); đều trọng số nhỏ, nên điểm TB chỉ tăng +0,0018 (dưới mức nhiễu 0,002 về độ lớn; GIỮ nhờ điều kiện không thua test nào).
@@ -148,6 +167,7 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 | Điểm TB n/n_ub (có trọng số) | 0,7452 | 0,7500 | +0,0048 |
 | Ghép cặp: tăng / bằng / giảm | | 1 / 39 / 0 | CI95 [+0,0000; +0,0142] |
 | Hợp lệ | 40/40 | 40/40 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 2,4 · 3,7 / CPU 2,0 · 3,3 | 2,4 · 3,7 / CPU 1,9 · 3,1 | |
 
 ![bố cục E007 trên set_000000](experiments/E007/layout_set_000000.png)
 
@@ -182,7 +202,7 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 | Điểm TB n/n_ub (có trọng số) | 0,7452 | 0,7507 | +0,0055 |
 | Ghép cặp: tăng / bằng / giảm | | 3 / 34 / 3 | CI95 [−0,0012; +0,0150] |
 | Hợp lệ | 40/40 | 40/40 | |
-| CPU lớn nhất (s) | 3,3 | 3,2 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 2,4 · 3,7 / CPU 2,0 · 3,3 | 2,5 · 4,0 / CPU 2,0 · 3,2 | |
 
 ![bố cục E006 trên set_000000](experiments/E006/layout_set_000000.png)
 
@@ -218,7 +238,7 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 | Điểm TB n/n_ub (có trọng số) | 0,7452 | 0,7436 | −0,0016 |
 | Ghép cặp: tăng / bằng / giảm | | 0 / 38 / 2 | CI95 [−0,0044; +0,0000] |
 | Hợp lệ | 40/40 | 40/40 | |
-| CPU lớn nhất (s) | 3,3 | 4,1 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 2,4 · 3,7 / CPU 2,0 · 3,3 | 2,5 · 4,8 / CPU 2,0 · 4,1 | |
 
 Đo thêm (một mình, effort 1.0, ngoài bench): `extra_026_single_piece_0` 105 s → **12,1 s** CPU và n 1540 → **1590**; `set_000522` 16,5 → 25,1 s.
 
@@ -254,7 +274,7 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 | Ghép cặp: tăng / bằng / giảm | | | 20/19/1 (so B0); 11/27/2 (so E002) | CI95 [+0,0104; +0,0347] / [+0,0040; +0,0182] |
 | Tổng n | 742 | 754 | 765 | |
 | Hợp lệ | 40/40 | 40/40 | 40/40 | |
-| CPU lớn nhất (s) | ~87 (giờ thật) | 3,6 | 3,3 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 75,4 · 86,7 (CPU không đo, 4 luồng) | 2,8 · 4,6 / CPU 2,2 · 3,6 | 2,4 · 3,7 / CPU 2,0 · 3,3 | |
 
 ![bố cục E004 trên set_000000](experiments/E004/layout_set_000000.png)
 
@@ -294,7 +314,7 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 |---|---|---|---|---|
 | Điểm TB n/n_ub (có trọng số) | 0,7232 | 0,7349 | 0,7349 | +0,0117 / **0,0000** |
 | Ghép cặp: tăng / bằng / giảm | | | 14/22/4 (so B0); 0/40/0 (so E002) | CI95 [−0,0017; +0,0260] |
-| CPU lớn nhất (s) | | 3,6 | 3,7 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 75,4 · 86,7 (CPU không đo, 4 luồng) | 2,8 · 4,6 / CPU 2,2 · 3,6 | 2,7 · 4,4 / CPU 2,2 · 3,7 | |
 
 ![bố cục E003 trên set_000000](experiments/E003/layout_set_000000.png)
 
@@ -328,7 +348,7 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 | Điểm TB n/n_ub (có trọng số) | 0,7232 | 0,7097 | **0,7349** | +0,0117 / +0,0252 |
 | Ghép cặp: tăng / bằng / giảm | | | 14/22/4 (so B0); 22/17/1 (so E001) | CI95 [−0,0027; +0,0261] / [+0,0119; +0,0387] |
 | Hợp lệ | 40/40 | 40/40 | 40/40 | |
-| CPU lớn nhất (s) | ~87 (giờ thật) | 3,8 | 3,6 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 75,4 · 86,7 (CPU không đo, 4 luồng) | 2,5 · 4,1 / CPU 2,1 · 3,8 | 2,8 · 4,6 / CPU 2,2 · 3,6 | |
 
 ![bố cục E002 trên set_000000](experiments/E002/layout_set_000000.png)
 
@@ -370,7 +390,7 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 | Điểm TB n/n_ub (có trọng số) | 0,7232 | 0,7078 (19 test) / 0,7097 (40 test) | −0,0135 (40 test) |
 | Ghép cặp: tăng / bằng / giảm | | 1 / 9 / 9 (19 test); 4 / 18 / 18 (40 test) | CI95 [−0,0443; −0,0062] (19 test) |
 | Hợp lệ | 40/40 | 19/19 (40/40 ở bản đủ) | |
-| CPU lớn nhất (s) | ~87 (giờ thật) | 4,4 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 75,4 · 86,7 (CPU không đo, 4 luồng) | 51,2 · 914,5 / CPU 2,5 · 4,4 (máy tắt giữa chừng ở `set_000250`); bản đủ: 2,5 · 4,1 / CPU 2,1 · 3,8 | |
 
 ![bố cục E001 trên set_000000](experiments/E001/layout_set_000000.png)
 
@@ -415,7 +435,7 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 | Điểm TB n/n_ub (có trọng số) | | | |
 | Ghép cặp: tăng / bằng / giảm | | | CI95 [ , ] |
 | Hợp lệ | | | |
-| CPU lớn nhất (s) | | | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; số luồng) | | | |
 
 ![bố cục E000 trên set_000000](experiments/E000/layout_set_000000.png)
 
