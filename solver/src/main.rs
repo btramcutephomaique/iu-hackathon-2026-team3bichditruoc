@@ -12,6 +12,7 @@
 
 mod geom;
 mod layout;
+mod sep;
 mod tile;
 
 use cpu_time::ProcessTime;
@@ -25,6 +26,8 @@ const GAP: f64 = 1.0005;
 const GAP_CHECK: f64 = 1.0002;
 /// Luong viec ung voi effort 1.0 (hieu chinh o buoc 0).
 const WORK_FULL: f64 = 7.0e8;
+/// Phien 3: luong viec RIENG cua giai doan 2 (toi uu chong lan) o effort 1.0; giai doan 1 (tile) giu nguyen ngan sach E010.
+const WORK2_FULL: f64 = 1.2e9;
 
 struct Args {
     input: String,
@@ -70,7 +73,7 @@ fn load(text: &str) -> Prob {
     let v: serde_json::Value = serde_json::from_str(text).expect("input khong phai JSON");
     let l = v["L"].as_f64().unwrap_or(6000.0);
     let w = v["W"].as_f64().unwrap_or(1500.0);
-    let mut pr = Prob { l, w, ids: vec![], qty: vec![], area: vec![], circ: vec![], forms: vec![] };
+    let mut pr = Prob { l, w, ids: vec![], qty: vec![], area: vec![], circ: vec![], forms: vec![], orig: vec![] };
     for p in v["pieces"].as_array().expect("pieces") {
         let id = match &p["id"] {
             serde_json::Value::String(s) => s.clone(),
@@ -84,6 +87,7 @@ fn load(text: &str) -> Prob {
             pr.forms.push(vec![Form::circle(r)]);
             pr.area.push(std::f64::consts::PI * r * r);
             pr.circ.push(true);
+            pr.orig.push(None);
         } else {
             let pts: Vec<P> = p["vertices"].as_array().expect("vertices").iter().map(|q| P { x: q[0].as_f64().unwrap(), y: q[1].as_f64().unwrap() }).collect();
             pr.area.push(poly_area(&pts));
@@ -97,6 +101,7 @@ fn load(text: &str) -> Prob {
             }
             pr.forms.push(fs);
             pr.circ.push(false);
+            pr.orig.push(Some(pts));
         }
         pr.ids.push(id);
         pr.qty.push(q);
@@ -173,6 +178,8 @@ fn write_out(path: &str, pr: &Prob, n: usize, items: &[Item]) {
 
 struct Best {
     n: usize,
+    /// danh sach manh day du (truoc khi cat con n bo) cua bo cuc tot nhat: diem xuat phat giai doan 2
+    items: Vec<Item>,
     /// luong viec luc tim duoc bo cuc tot nhat (de hieu chinh effort)
     work: u64,
 }
@@ -182,6 +189,7 @@ fn offer(args: &Args, pr: &Prob, best: &mut Best, items: &[Item], work: u64) {
     if n > best.n && verify(pr, &sel) {
         best.n = n;
         best.work = work;
+        best.items = items.to_vec();
         write_out(&args.output, pr, n, &sel);
     }
 }
@@ -194,10 +202,11 @@ fn main() {
     let pr = load(&text);
     let limit = (args.effort * WORK_FULL).max(1.0) as u64;
     let mut ctx = Ctx::new(limit, args.deadline_s, GAP);
-    let mut best = Best { n: 0, work: 0 };
+    let mut best = Best { n: 0, items: Vec::new(), work: 0 };
 
     if !pr.qty.is_empty() {
         solve(&args, &pr, &mut ctx, &mut best);
+        stage2(&args, &pr, &mut ctx, &mut best);
     }
 
     let cpu_s = cpu0.elapsed().as_secs_f64();
@@ -336,6 +345,92 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
         }
     }
     eprintln!("rim: work={} t={:.2}s best={}", ctx.work, ctx.t0.elapsed().as_secs_f64(), best.n);
+}
+
+/// Giai doan 2 (phien 3): them bo n+1 vao bo cuc tot nhat roi tach chong lan kieu sparrow; thanh cong thi thu n+2.
+/// Ngan sach rieng: effort * WORK2_FULL, tinh tu luc ket thuc giai doan 1 (khong lay cua tile).
+fn stage2(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
+    // S2_WORK: chi de go loi (ghi de ngan sach giai doan 2, don vi work); bench khong dat bien nay
+    let budget = std::env::var("S2_WORK").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(args.effort * WORK2_FULL).max(1.0) as u64;
+    ctx.limit = ctx.work.saturating_add(budget);
+    let w_start = ctx.work;
+    let poles = sep::make_poles(pr, &pr.orig);
+    let hull: Vec<f64> = (0..pr.qty.len())
+        .map(|t| match &pr.orig[t] {
+            Some(p) => hull_area(p),
+            None => pr.area[t],
+        })
+        .collect();
+    let n0 = best.n;
+    let mut attempt = 0u64;
+    while !ctx.stop() {
+        // diem xuat phat: bo cuc tot nhat, moi loai giu toi da (n+1)*q manh (trai truoc)
+        let target = best.n + 1;
+        let mut by_t: Vec<Vec<Item>> = vec![vec![]; pr.qty.len()];
+        for it in &best.items {
+            by_t[it.t].push(*it);
+        }
+        let mut start = Vec::new();
+        for (t, v) in by_t.iter_mut().enumerate() {
+            v.sort_by(|a, b| (a.x, a.y).partial_cmp(&(b.x, b.y)).unwrap());
+            start.extend(v.iter().take(target * pr.qty[t]).copied());
+        }
+        let seed = args.seed.wrapping_mul(0x9E3779B97F4A7C15) ^ (0xA5A5_0000 + attempt);
+        let mut s = sep::Sep::new(pr, &poles, &hull, &start, GAP, seed);
+        loop {
+            let goal = best.n + 1;
+            let cnt = pr.counts(&s.items);
+            let mut need: Vec<usize> = Vec::new();
+            for t in 0..pr.qty.len() {
+                for _ in cnt[t]..(goal * pr.qty[t]).max(cnt[t]) {
+                    need.push(t);
+                }
+            }
+            need.sort_by(|a, b| pr.area[*b].partial_cmp(&pr.area[*a]).unwrap());
+            for &t in &need {
+                if ctx.stop() {
+                    break;
+                }
+                s.insert(t, ctx);
+            }
+            if ctx.stop() {
+                break;
+            }
+            if !s.separate(3, 50, ctx) {
+                break;
+            }
+            let before = best.n;
+            offer(args, pr, best, &s.items, ctx.work);
+            if best.n <= before {
+                break; // khong the xay ra neu kernel dung; tranh lap vo han
+            }
+        }
+        eprintln!("stage2 attempt {}: total={:.3} colliding={} best={} work={}", attempt, s.total(), s.n_colliding(), best.n, ctx.work - w_start);
+        attempt += 1;
+    }
+    eprintln!("stage2: n {} -> {} work={} t={:.2}s", n0, best.n, ctx.work - w_start, ctx.t0.elapsed().as_secs_f64());
+}
+
+fn hull_area(pts: &[P]) -> f64 {
+    let mut v: Vec<P> = pts.to_vec();
+    v.sort_by(|a, b| (a.x, a.y).partial_cmp(&(b.x, b.y)).unwrap());
+    let cross = |o: P, a: P, b: P| (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    let mut h: Vec<P> = Vec::new();
+    for &p in v.iter() {
+        while h.len() >= 2 && cross(h[h.len() - 2], h[h.len() - 1], p) <= 0.0 {
+            h.pop();
+        }
+        h.push(p);
+    }
+    let lo = h.len() + 1;
+    for &p in v.iter().rev().skip(1) {
+        while h.len() >= lo && cross(h[h.len() - 2], h[h.len() - 1], p) <= 0.0 {
+            h.pop();
+        }
+        h.push(p);
+    }
+    h.pop();
+    poly_area(&h)
 }
 
 /// Goc (do, trong [0, 90)) can xoay da giac de hop bao truc toa do cua bao loi co dien tich nho nhat.

@@ -29,7 +29,21 @@ _(cập nhật cuối phiên)_
 
 ## Bước 0 (chuẩn bị phiên 3)
 
-_(điền khi làm)_
+Ngày 2026-12-15, nhánh `research/s3-hybrid` tạo từ `8a4e635` (đầu nhánh phiên 2, mã solver = E010).
+
+**Thiết kế giai đoạn 2** (`solver/src/sep.rs`, tự viết theo mô tả trong bài sparrow, không tải/chép mã sparrow hay jagua-rs):
+- Điểm xuất phát: bố cục tốt nhất của tile (danh sách đầy đủ trước khi cắt còn n bộ, mỗi loại giữ tối đa (n+1)·q mảnh, trái trước). Thêm từng mảnh còn thiếu của bộ n+1 (to trước) vào chỗ phạt nhỏ nhất trong 200 mẫu + coordinate descent, cho phép chồng.
+- Phạt một cặp: 0 nếu kernel chính xác `separated` (khe g = GAP = 1,0005 mm) nói tách; ngược lại = xấp xỉ độ xuyên sâu bằng **poles** (tối đa 12 hình tròn nội tiếp không chồng nhau mỗi loại), có đuôi suy giảm ε = 1 % kích thước, sàn ε, nhân √(√A_bao lồi,a · √A_bao lồi,b).
+- Mỗi lượt: mọi mảnh đang chồng (thứ tự ngẫu nhiên theo seed) dời tới mẫu có phạt có trọng số nhỏ nhất (50 mẫu toàn tấm + 25 quanh chỗ cũ, 8 hướng xoay sẵn có, coordinate descent trên 3 mẫu tốt nhất). GLS: cặp còn chồng ×(1,2 … 2,0), cặp hết chồng ×0,95 về 1. Dừng một lần "tách" sau 3 lần × 50 lượt không cải thiện (mỗi lần quay về trạng thái tốt nhất).
+- Hết chồng = mọi cặp cách ≥ 1,0005 mm theo kernel chính xác ⇒ `offer` kiểm lại toàn bộ ở GAP_CHECK = 1,0002 mm, ghi file, rồi thêm bộ n+2 từ chính trạng thái đó. Thất bại thì làm lại từ bố cục tốt nhất với seed khác cho tới hết ngân sách.
+- **Ngân sách riêng:** giai đoạn 1 giữ nguyên ngân sách E010 (effort × 7·10⁸ work, không bị cắt); giai đoạn 2 thêm effort × `WORK2_FULL` = effort × 1,2·10⁹ work. Lượng việc giai đoạn 2 cộng thêm na·nb/512 mỗi lần kiểm tra chính xác (vòng lọc cạnh trong kernel không được đếm, làm test 256 đỉnh chậm gấp 2–3 lần mỗi work).
+- **Hiệu chỉnh (đo, chạy một mình, commit làm việc trước S3_E001):** sau khi tính thêm na·nb/512: 0,019–0,031 µs/work trên 4 test (`extra_017_many_vertices_0`, `set_000943`, `set_000678`, `extra_036_needles_2`) ⇒ giai đoạn 2 ở effort 1.0 ≈ 23–37 s; cộng tile (tối đa 38,1 s) ⇒ dự kiến ≤ ~75 s một mình. Trước khi tính thêm, test 256 đỉnh chạy 0,074 µs/work và chạm hạn 100 s.
+- **Thăm dò (đo, effort 1.0 cho giai đoạn 1, ngân sách giai đoạn 2 1,2·10⁹ trước khi sửa cách đếm, seed 1):** `extra_036_needles_2` 22 → 37 bộ (n_ub 62); `extra_017_many_vertices_0` 2 → 3 (n_ub 4); `set_000678` 33 → 33; `extra_026_single_piece_0` 1648 → 1648. Với ngân sách 10⁹ từ tile effort 0.1, `set_000943` 15 → 16 (checker: VALID, khe nhỏ nhất 1,000501 mm, phủ 79,1 %), cần ~7,8·10⁸ work giai đoạn 2.
+
+**Luật 5b: vì sao bản đầu có thể yếu, và thí nghiệm nào dự kiến khắc phục**
+- (1) Ở effort 0.1 (dev) giai đoạn 2 chỉ có 1,2·10⁸ work (~3–4 s), trong khi `set_000943` cần ~7,8·10⁸ ⇒ dev có thể không thấy lợi ích. Đây là rủi ro "ý tưởng chỉ có lợi khi chạy lâu" của PROTOCOL mục 3; vì thêm giai đoạn lặp mới nên mốc giữa phiên (val e1.0 + hard + giờ thật) là bắt buộc ngay sau S3_E001 và VERDICT của val e1.0 (so E010) cũng được ghi. Nếu dev e0.1 và val e1.0 cho verdict trái nhau thì báo người dùng, không tự chọn.
+- (2) Tách hội tụ chậm và dao động mạnh (log `set_000943`: tổng phạt dao động 10³–10⁴ khi còn 2–6 mảnh chồng); lần thử đầu thường thất bại. Dự kiến khắc phục: tăng hiệu quả mỗi work (đánh giá rẻ hơn, chọn chỗ chèn bộ mới thông minh hơn, ví dụ chèn vào vùng trống lớn nhất), hoặc thêm góc xoay liên tục cho mảnh đang chồng.
+- (3) Test gần đặc (n/n_ub > 0,9, ví dụ `extra_026`) gần như không thể thêm bộ; ngân sách ở đó chỉ tốn giờ (không hại điểm).
 
 ## Mốc
 

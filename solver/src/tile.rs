@@ -12,6 +12,8 @@ pub struct Prob {
     pub circ: Vec<bool>,
     /// forms[t][r]: loai t o goc xoay thu r
     pub forms: Vec<Vec<Form>>,
+    /// da giac goc (None neu hinh tron), dung cho giai doan 2
+    pub orig: Vec<Option<Vec<crate::geom::P>>>,
 }
 
 impl Prob {
