@@ -27,6 +27,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E008, điểm 0
 | E008_hard | moc giua phien 2: hard | hard · 1 | ĐẠT | 0.6891 | +0.0006 [+0.0000, +0.0016] | 81/81 | 9f416de (dirty) |
 | E008_time | moc giua phien 2: gio that | last_slowest · 1 | KHÔNG ÁP DỤNG | 0.6268 | — | 10/10 | 9f416de (dirty) |
 | E008_val | moc giua phien 2: val | val · 1 | HOÀN TÁC | 0.7622 | +0.0004 [+0.0000, +0.0013] | 100/100 | 9f416de (dirty) |
+| E009 | lap khung ca hai cach, ngan sach moi | dev · 0.1 | HOÀN TÁC | 0.7518 | +0.0048 [+0.0000, +0.0134] | 40/40 | 05d2ca0 |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** E008 (`c8abd40`), dev 0,7470 ở effort mới (E004: 0,7452; B0: 0,7232).
@@ -107,6 +108,39 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 - Hình cố định đổi sang `set_000943` (`bench/config.json`: medoid trọng số lớn nhất ở dev, 87; tile còn yếu 14–15/20). Theo yêu cầu người dùng, chỉ vẽ hình cho thí nghiệm GIỮ.
 
 ---
+
+### E009 · Lấp khung bằng cả hai cách, trên ngân sách mới · HOÀN TÁC
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | 15 phút | `05d2ca0` (`E009`), gỡ bằng revert | dev · 0.1 · 1 | ~10 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: E007 ("bị bỏ đói ngân sách"); E008 tăng ngân sách dev 4·10⁷ → 7·10⁷ work.
+- Giả thuyết: với ngân sách mới, mã E007 (lấp từng bộ + lấp cùng lúc) giữ được cả các test thắng của E006 (943, 869, 376).
+- Phản biện: các test thắng của E006 có thể chỉ là dao động khi dời ngân sách.
+- Dự đoán và điều kiện hủy: ≥ 3 test tăng, 0 giảm; hủy nếu chỉ còn 1 test.
+
+**Thay đổi** (đúng một thứ): áp lại mã E007 lên nền E008.
+
+**Kết quả** (`experiments/E009/result_dev.json`)
+
+| Chỉ số | Mốc trước (E008) | Sau | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7470 | 0,7518 | +0,0048 |
+| Ghép cặp: tăng / bằng / giảm | | 1 / 39 / 0 | CI95 [+0,0000; +0,0134] |
+| Hợp lệ | 40/40 | 40/40 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 5,0 · 8,3 / CPU 4,5 · 7,6 | 3,8 · 6,4 / CPU 3,4 · 5,6 | |
+
+**Nhận xét**
+- ↑ chỉ `set_000943` (14 → 15, trọng số 87), giống hệt E007. 869 và 376 không tăng.
+- → Giả thuyết "bị bỏ đói" bị bác. Lấp cùng lúc chỉ giúp riêng 943; các test thắng khác ở E006 có lẽ là dao động.
+
+**Quyết định**
+- `VERDICT: HOÀN TÁC` (chưa đủ bằng chứng: +0,0048, 1 tăng / 0 giảm). Đã gỡ mã. Không thử lại hướng "thứ tự lấp khung".
+
+**Ý tưởng tiếp**
+- Góc xoay: thêm hướng hộp bao nhỏ nhất của từng mảnh (hard: `needles` 0,276, `concave` 0,452; phiên 1: "chỉ 4 góc vuông").
 
 ### E008 · Hiệu chỉnh lại effort: đếm đủ lượng việc, effort 1.0 = 7·10⁸ work · GIỮ
 
