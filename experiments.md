@@ -6,7 +6,7 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E004, điểm 0.7452
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E004, điểm 0.7452; val: E004_val, điểm 0.7618
 
 | Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
 |---|---|---|---|---|---|---|---|
@@ -17,6 +17,10 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E004, điểm 0
 | E002 | cap 180 do, khoi 2 bo | dev · 0.1 | HOÀN TÁC | 0.7349 | +0.0117 [-0.0027, +0.0261] | 40/40 | 16957ea |
 | E003 | ghep hai luoi theo chieu dai | dev · 0.1 | HOÀN TÁC | 0.7349 | +0.0117 [-0.0017, +0.0260] | 40/40 | d29e926 |
 | E004 | khung manh lon + manh nho lap khe | dev · 0.1 | GIỮ | 0.7452 | +0.0220 [+0.0104, +0.0347] | 40/40 | 0ae81b4 |
+| E004_hard | moc giua phien 1: hard | hard · 1 | ĐẠT | 0.6884 | — | 81/81 | 7a3bf7d (dirty) |
+| E004_time | moc giua phien 1: gio that | last_slowest · 1 | KHÔNG ÁP DỤNG | 0.6175 | — | 10/10 | 7a3bf7d (dirty) |
+| E004_val | moc giua phien 1: val | val · 1 | GIỮ | 0.7618 | — | 100/100 | 7a3bf7d (dirty) |
+| E005 | dem du luong viec (luoi, lat) | dev · 0.1 | HOÀN TÁC | 0.7436 | -0.0016 [-0.0044, +0.0000] | 40/40 | abdff7e |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** E004 (`0ae81b4`), dev 0,7452 (B0: 0,7232).
@@ -83,6 +87,41 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 - Nhóm yếu trên `hard`: `extra:needles` 0,276, `extra:concave` 0,452, `extra:many_vertices` 0,556, `extra:circles_only` 0,571.
 
 ---
+
+### E005 · Đếm đủ lượng việc (duyệt lưới, sinh mảnh khi lát) · HOÀN TÁC
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | 25 phút | `abdff7e` (`E005`), gỡ bằng revert | dev · 0.1 · 1 | ~25 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: mốc M1: `extra_026_single_piece_0` chạm hạn 100 s (105 s giờ thật khi chạy một mình), 1,8 µs/work so với ~0,04 ở test thường.
+- Giả thuyết: đếm thêm chi phí duyệt lưới (`collides`) và sinh mảnh khi lát (`best_tiling`) làm `work` tỉ lệ với CPU; test đó hết chạm hạn và không mất chất lượng ở dev.
+- Phản biện: đổi cách đếm làm dời ngân sách giữa các giai đoạn, nên n vài test dev có thể đổi ngẫu nhiên.
+- Dự đoán và điều kiện hủy: dev ≈ không đổi (±nhiễu); hủy nếu có test xấu mới.
+
+**Thay đổi** (đúng một thứ): cách đếm `work` (không đổi thuật toán).
+
+**Kết quả** (`experiments/E005/result_dev.json`)
+
+| Chỉ số | Mốc trước (E004) | Sau | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7452 | 0,7436 | −0,0016 |
+| Ghép cặp: tăng / bằng / giảm | | 0 / 38 / 2 | CI95 [−0,0044; +0,0000] |
+| Hợp lệ | 40/40 | 40/40 | |
+| CPU lớn nhất (s) | 3,3 | 4,1 | |
+
+Đo thêm (một mình, effort 1.0, ngoài bench): `extra_026_single_piece_0` 105 s → **12,1 s** CPU và n 1540 → **1590**; `set_000522` 16,5 → 25,1 s.
+
+**Nhận xét**
+- ↓ `set_000711`, `set_000681` (−1 mỗi test): ngân sách dời giữa các giai đoạn; mức này nằm trong nhiễu hai seed (8/40 test đổi n), **chưa phân biệt được với nhiễu**.
+- ⚠ Mâu thuẫn luật: một bản sửa an toàn thời gian trung tính về chất lượng không bao giờ qua được tiêu chí GIỮ (cần Δ > 0). PROTOCOL mục 3 lại yêu cầu sửa khi có test chạm hạn. Đề xuất cho người dùng: với thay đổi chỉ nhằm an toàn thời gian, dùng tiêu chí "không kém hơn" (không test xấu mới và cận dưới CI ≥ −noise_margin). **Chưa áp dụng**, chờ người dùng.
+
+**Quyết định**
+- `VERDICT: HOÀN TÁC` (độ lệch trung bình −0,0016 không dương). Đã gỡ mã. Rủi ro còn lại: test 1 mảnh/bộ n_ub ~1800 chạm hạn 100 s (vẫn ghi lời giải hợp lệ, 105 s < 120 s).
+
+**Ý tưởng tiếp**
+- Gộp cách đếm đủ vào lần hiệu chỉnh lại effort 1.0 ở mốc sau (nếu người dùng đồng ý quy tắc "không kém hơn").
 
 ### E004 · Khung mảnh lớn lát lưới + mảnh nhỏ lấp khe bằng greedy · GIỮ
 
