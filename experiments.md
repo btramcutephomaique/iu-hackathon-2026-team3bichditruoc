@@ -15,6 +15,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: B0, điểm 0.7
 | E001_s1 | E001 do nhieu seed 1 | dev · 0.1 | HOÀN TÁC | 0.7097 | -0.0135 [-0.0273, -0.0020] | 40/40 | 4e29064 (dirty) |
 | E001_s2 | E001 do nhieu seed 2 | dev · 0.1 | HOÀN TÁC | 0.7078 | -0.0154 [-0.0273, -0.0057] | 40/40 | 4e29064 (dirty) |
 | E002 | cap 180 do, khoi 2 bo | dev · 0.1 | HOÀN TÁC | 0.7349 | +0.0117 [-0.0027, +0.0261] | 40/40 | 16957ea |
+| E003 | ghep hai luoi theo chieu dai | dev · 0.1 | HOÀN TÁC | 0.7349 | +0.0117 [-0.0017, +0.0260] | 40/40 | d29e926 |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** _(chưa có; B0 Python phiên 1 là mốc so sánh, xem `research/session1_findings.md`)_
@@ -65,6 +66,39 @@ Ngày 2026-12-15. Mọi số dưới đây đo trên máy 8 CPU, Windows 10.
 **Diễn giải HOÀN TÁC cho hướng tile (cần người dùng xác nhận):** E001 là toàn bộ nền tile. Nếu HOÀN TÁC nghĩa là xóa mã thì mọi thí nghiệm tile sau phải viết lại T0 cộng một thay đổi (hai thứ cùng lúc). Vì vậy: HOÀN TÁC = **không thay mốc** (mốc vẫn là B0) và không coi là bản tốt nhất; mã T0 được giữ làm nền nghiên cứu; mỗi thí nghiệm sau đổi đúng một thứ so với nền tile gần nhất, verdict vẫn so với mốc đã lưu (B0 cho đến khi một bản tile thắng), và in thêm so ghép cặp với nền tile (`--compare`) để quy nguyên nhân. Mã của thay đổi bị HOÀN TÁC thì bị gỡ bằng `git revert` như PROTOCOL.
 
 ---
+
+### E003 · Ghép hai lưới theo chiều dài (đuôi tấm lát bằng cách lát khác) · HOÀN TÁC
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | 30 phút | `d29e926` (`E003`), gỡ bằng `f7eda31` | dev · 0.1 · 1 | ~30 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: E002, đuôi tấm ~350 mm bỏ trống ở `set_000900`.
+- Giả thuyết: lấy k cột đầu của một cách lát tốt, phần đuôi [s, L] (s = max_x + g) lát bằng cách lát gom được nhiều nhất trong mọi ứng viên, sẽ thêm bộ ở các test bị lượng tử hóa.
+- Phản biện: nếu mật độ khối mới là giới hạn thì đuôi không chứa nổi thêm một bộ dù lát kiểu gì.
+- Dự đoán và điều kiện hủy: +1 bộ ở vài test có đuôi trống; hủy nếu Δ = 0.
+
+**Thay đổi** (đúng một thứ): thêm bước ghép (k cột của 4 cách lát tốt nhất × mọi ứng viên cho đuôi, 4 độ lệch x) trước bước lấp rìa. Bản đầu dịch đuôi sát trái bằng chia đôi; gỡ lỗi cho thấy các khối tốt nhất có ax = bề rộng khối + g (cột không đan nhau) nên bỏ bước dịch.
+
+**Kết quả** (`experiments/E003/result_dev.json`)
+
+| Chỉ số | Mốc B0 | Nền tile E002 | E003 | Δ so B0 / so E002 |
+|---|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7232 | 0,7349 | 0,7349 | +0,0117 / **0,0000** |
+| Ghép cặp: tăng / bằng / giảm | | | 14/22/4 (so B0); 0/40/0 (so E002) | CI95 [−0,0017; +0,0260] |
+| CPU lớn nhất (s) | | 3,6 | 3,7 | |
+
+![bố cục E003 trên set_000000](experiments/E003/layout_set_000000.png)
+
+**Nhận xét**
+- → Không test nào đổi n. Gỡ lỗi trên `set_000900`: sau 4 cột (x = 4742) có 11 bộ; lên 15 bộ (bằng B0) thì đuôi 1257 × 1500 mm phải chứa 4 bộ, tức mật độ ~96 %: không thể. **Giới hạn là mật độ khối (~68 % so với ~75 % của B0), không phải đuôi.**
+
+**Quyết định**
+- `VERDICT: HOÀN TÁC` (chưa đủ bằng chứng: +0,0117 so B0, CI95 [−0,0017; +0,0260]). So nền tile: Δ = 0, không đạt → gỡ mã (`git revert`).
+
+**Ý tưởng tiếp**
+- Tăng mật độ: chỉ lát "khung" mảnh lớn, mảnh nhỏ đặt greedy vào khe trên toàn tấm (điểm mạnh của B0). Bằng chứng: mảnh < 0,2 × mảnh lớn nhất chiếm 33 % diện tích ở `set_000678`, 21 % ở `set_000869` (hai test tile thua B0), 3 % ở `set_000000` (tile thắng).
 
 ### E002 · Khối 2 bộ từ cặp mảnh xoay 180° · HOÀN TÁC (so B0) · vào nền tile
 
