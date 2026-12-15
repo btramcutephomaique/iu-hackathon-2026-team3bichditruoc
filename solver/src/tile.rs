@@ -1,7 +1,7 @@
 //! Lat gach: dung khoi (greedy), tim vector lat nho nhat giu khe, lat len tam, gom manh, lap ria.
 
 use crate::geom::{separated, Form, BB};
-use crate::layout::{bisect, place_piece, Ctx, Item, Layout};
+use crate::layout::{bisect, place_piece, place_unit, Ctx, Item, Layout, Unit};
 
 pub struct Prob {
     pub l: f64,
@@ -65,6 +65,93 @@ pub fn build_block(pr: &Prob, order: &[usize], h: f64, ny: usize, ctx: &mut Ctx)
         it.bb = it.bb.shift(-bb.x0, -bb.y0);
     }
     Some(items)
+}
+
+/// Dung khoi tu cac nhom bien the don vi (moi phan tu cua `units` la cac bien the cua mot don vi).
+pub fn build_block_units(pr: &Prob, units: &[Vec<Unit>], h: f64, ny: usize, ctx: &mut Ctx) -> Option<Vec<Item>> {
+    let big: f64 = units.iter().map(|v| v[0].w.max(v[0].h)).sum::<f64>() + 10.0;
+    let cont = BB { x0: 0.0, y0: 0.0, x1: big, y1: h };
+    let n_items: usize = units.iter().map(|v| v[0].mem.len()).sum();
+    let mut lay = Layout::new(BB { x0: 0.0, y0: 0.0, x1: big.min(4.0 * h + 4000.0), y1: h }, n_items);
+    for vars in units {
+        let (vi, x, y) = place_unit(&mut lay, &pr.forms, vars, &cont, ny, ctx)?;
+        for it in vars[vi].items(&pr.forms, x, y) {
+            lay.add(it);
+        }
+        if ctx.stop() {
+            return None;
+        }
+    }
+    let mut items: Vec<Item> = lay.alive_items().copied().collect();
+    let bb = items.iter().fold(items[0].bb, |a, it| a.union(&it.bb));
+    for it in items.iter_mut() {
+        it.x -= bb.x0;
+        it.y -= bb.y0;
+        it.bb = it.bb.shift(-bb.x0, -bb.y0);
+    }
+    Some(items)
+}
+
+/// Cap manh loai t (goc r) voi ban xoay 180 do cua chinh no, dat sat nhau (khe g) sao cho
+/// hop bao chung co dien tich nho nhat. Thu B ben phai A (quet dy) va B phia tren A (quet dx).
+pub fn make_pair(pr: &Prob, t: usize, r: usize, ctx: &mut Ctx) -> Unit {
+    let g = ctx.g;
+    let nf = pr.forms[t].len();
+    let r2 = (r + nf / 2) % nf; // hinh tron: nf = 1 -> r2 = r
+    let a = &pr.forms[t][r];
+    let b = &pr.forms[t][r2];
+    let ok = |dx: f64, dy: f64, ctx: &mut Ctx| crate::geom::separated(a, 0.0, 0.0, b, dx, dy, g, &mut ctx.sc, &mut ctx.work);
+    let mut best: Option<(f64, f64, f64)> = None; // (dien tich, dx, dy)
+    let mut consider = |dx: f64, dy: f64, best: &mut Option<(f64, f64, f64)>| {
+        let w = a.w.max(dx + b.w) - 0f64.min(dx);
+        let h = a.h.max(dy + b.h) - 0f64.min(dy);
+        let area = w * h;
+        if best.is_none_or(|(ba, _, _)| area < ba) {
+            *best = Some((area, dx, dy));
+        }
+    };
+    const NS: usize = 40;
+    // B ben phai A
+    let stx = (a.w / 40.0).max(0.5);
+    for k in 0..=NS {
+        let dy = -b.h + (a.h + b.h) * k as f64 / NS as f64;
+        let lim = a.w + g + 1e-6;
+        let mut prev = 0.0;
+        let mut dx = 0.0;
+        if !ok(0.0, dy, ctx) {
+            dx = stx;
+            while dx < lim && !ok(dx, dy, ctx) {
+                prev = dx;
+                dx += stx;
+            }
+            dx = bisect(prev, dx.min(lim), |v| ok(v, dy, ctx), 0.05);
+        }
+        consider(dx, dy, &mut best);
+    }
+    // B phia tren A
+    let sty = (a.h / 40.0).max(0.5);
+    for k in 0..=NS {
+        let dx = -b.w + (a.w + b.w) * k as f64 / NS as f64;
+        let lim = a.h + g + 1e-6;
+        let mut prev = 0.0;
+        let mut dy = 0.0;
+        if !ok(dx, 0.0, ctx) {
+            dy = sty;
+            while dy < lim && !ok(dx, dy, ctx) {
+                prev = dy;
+                dy += sty;
+            }
+            dy = bisect(prev, dy.min(lim), |v| ok(dx, v, ctx), 0.05);
+        }
+        consider(dx, dy, &mut best);
+    }
+    let (_, dx, dy) = best.unwrap();
+    let (mx, my) = (0f64.min(dx), 0f64.min(dy));
+    Unit {
+        mem: vec![(t, r, -mx, -my), (t, r2, dx - mx, dy - my)],
+        w: a.w.max(dx + b.w) - mx,
+        h: a.h.max(dy + b.h) - my,
+    }
 }
 
 pub fn block_bb(blk: &[Item]) -> BB {

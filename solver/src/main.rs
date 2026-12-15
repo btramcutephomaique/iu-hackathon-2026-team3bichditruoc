@@ -16,7 +16,7 @@ mod tile;
 
 use cpu_time::ProcessTime;
 use geom::{poly_area, Form, P};
-use layout::{Ctx, Item, Layout};
+use layout::{Ctx, Item, Layout, Unit};
 use std::{env, fs, process};
 use tile::Prob;
 
@@ -226,6 +226,12 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
 
     let ny = 24;
     let nb = 8;
+    // E002: khoi 2 bo, moi manh ghep cap voi ban xoay 180 do cua no (q cap moi loai).
+    let pair_vars: Vec<Vec<Unit>> = (0..pr.qty.len()).map(|t| (0..pr.forms[t].len()).map(|r| tile::make_pair(pr, t, r, ctx)).collect()).collect();
+    let mut pair_units: Vec<Vec<Unit>> = Vec::new();
+    for &t in &order {
+        pair_units.push(pair_vars[t].clone());
+    }
     let limit1 = (ctx.limit as f64 * 0.35) as u64;
     let mut cands: Vec<((usize, usize), Vec<Item>)> = Vec::new();
     for &h in &hd {
@@ -235,11 +241,14 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
         if ctx.stop() {
             break;
         }
-        let Some(blk) = tile::build_block(pr, &order, h, ny, ctx) else { continue };
-        let Some((pool, _lat)) = tile::best_tiling(pr, &blk, nb, ctx) else { continue };
-        let k = pr.key(&pool);
-        offer(args, pr, best, &pool, ctx.work);
-        cands.push((k, pool));
+        for kind in 0..2 {
+            let blk = if kind == 0 { tile::build_block(pr, &order, h, ny, ctx) } else { tile::build_block_units(pr, &pair_units, h, ny, ctx) };
+            let Some(blk) = blk else { continue };
+            let Some((pool, _lat)) = tile::best_tiling(pr, &blk, nb, ctx) else { continue };
+            let k = pr.key(&pool);
+            offer(args, pr, best, &pool, ctx.work);
+            cands.push((k, pool));
+        }
     }
     // Khoi dong lai ngau nhien (theo seed) khi con ngan sach giai doan 1: xao nhe thu tu, doi h va ny.
     let mut rng = Rng(args.seed.wrapping_mul(0x9E3779B97F4A7C15) ^ 0xD1B54A32D192ED03);
@@ -252,7 +261,13 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
         }
         let h = hd[rng.below(hd.len())];
         let nyr = [12, 16, 24, 32][rng.below(4)];
-        let Some(blk) = tile::build_block(pr, &ord, h, nyr, ctx) else { continue };
+        let blk = if rng.below(2) == 0 {
+            tile::build_block(pr, &ord, h, nyr, ctx)
+        } else {
+            let pu: Vec<Vec<Unit>> = ord.iter().map(|&t| pair_vars[t].clone()).collect();
+            tile::build_block_units(pr, &pu, h, nyr, ctx)
+        };
+        let Some(blk) = blk else { continue };
         let Some((pool, _lat)) = tile::best_tiling(pr, &blk, nb, ctx) else { continue };
         let k = pr.key(&pool);
         offer(args, pr, best, &pool, ctx.work);

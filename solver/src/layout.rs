@@ -11,6 +11,25 @@ pub struct Item {
     pub bb: BB,
 }
 
+/// Don vi dat cung: mot hay nhieu manh voi do lech co dinh (vd. cap manh + ban xoay 180 do).
+#[derive(Clone, Debug)]
+pub struct Unit {
+    /// (loai, goc, dx, dy)
+    pub mem: Vec<(usize, usize, f64, f64)>,
+    pub w: f64,
+    pub h: f64,
+}
+
+impl Unit {
+    pub fn single(forms: &[Vec<Form>], t: usize, r: usize) -> Unit {
+        let f = &forms[t][r];
+        Unit { mem: vec![(t, r, 0.0, 0.0)], w: f.w, h: f.h }
+    }
+    pub fn items(&self, forms: &[Vec<Form>], x: f64, y: f64) -> Vec<Item> {
+        self.mem.iter().map(|&(t, r, dx, dy)| Item { t, r, x: x + dx, y: y + dy, bb: forms[t][r].bb_at(x + dx, y + dy) }).collect()
+    }
+}
+
 /// Ngu canh chung: dem luong viec, ngan sach, han dong ho.
 pub struct Ctx {
     pub work: u64,
@@ -138,52 +157,68 @@ impl Layout {
         None
     }
 
+    /// Va cham cua don vi tai (x, y): tra ve (manh bi cham, dx cua thanh vien gay cham).
+    pub fn collides_unit(&mut self, forms: &[Vec<Form>], u: &Unit, x: f64, y: f64, ctx: &mut Ctx) -> Option<(usize, f64)> {
+        for &(t, r, dx, dy) in &u.mem {
+            if let Some(o) = self.collides(forms, &forms[t][r], x + dx, y + dy, ctx) {
+                return Some((o, dx));
+            }
+        }
+        None
+    }
+
     pub fn alive_items(&self) -> impl Iterator<Item = &Item> {
         self.items.iter().zip(self.alive.iter()).filter(|(_, a)| **a).map(|(it, _)| it)
     }
 }
 
-/// Tim vi tri cho mot manh loai t: thu cac goc xoay trong `rots`, `ny` muc do cao;
+/// Tim vi tri cho mot manh loai t (moi goc xoay trong `rots` la mot bien the don vi 1 manh).
+pub fn place_piece(lay: &mut Layout, forms: &[Vec<Form>], t: usize, rots: &[usize], cont: &BB, ny: usize, ctx: &mut Ctx) -> Option<Item> {
+    let vars: Vec<Unit> = rots.iter().map(|&r| Unit::single(forms, t, r)).collect();
+    let (v, x, y) = place_unit(lay, forms, &vars, cont, ny, ctx)?;
+    Some(vars[v].items(forms, x, y)[0])
+}
+
+/// Tim vi tri cho mot don vi: thu moi bien the (goc xoay), `ny` muc do cao;
 /// moi muc quet x tu trai (nhay qua hop bao manh bi cham roi chia doi lui vao cho lom).
 /// Tieu chi: mep phai (x + w) nho nhat, hoa thi y thap hon. Sau do nen xuong roi sang trai.
-pub fn place_piece(lay: &mut Layout, forms: &[Vec<Form>], t: usize, rots: &[usize], cont: &BB, ny: usize, ctx: &mut Ctx) -> Option<Item> {
+pub fn place_unit(lay: &mut Layout, forms: &[Vec<Form>], vars: &[Unit], cont: &BB, ny: usize, ctx: &mut Ctx) -> Option<(usize, f64, f64)> {
     let g = ctx.g;
-    let mut best: Option<(f64, f64, usize, f64)> = None; // (score, y, r, x)
-    for &r in rots {
-        let f = &forms[t][r];
-        if f.w > cont.w() + 1e-9 || f.h > cont.h() + 1e-9 {
+    let mut best: Option<(f64, f64, usize, f64)> = None; // (score, y, bien the, x)
+    'vars: for (vi, u) in vars.iter().enumerate() {
+        if u.w > cont.w() + 1e-9 || u.h > cont.h() + 1e-9 {
             continue;
         }
-        let levels = if ny <= 1 || cont.h() - f.h <= 1e-9 { 1 } else { ny };
+        let levels = if ny <= 1 || cont.h() - u.h <= 1e-9 { 1 } else { ny };
         for yi in 0..levels {
             if ctx.stop() {
-                return finish(lay, forms, t, best, cont, ctx);
+                break 'vars;
             }
-            let y = if levels == 1 { cont.y0 } else { cont.y0 + (cont.h() - f.h) * yi as f64 / (levels - 1) as f64 };
+            let y = if levels == 1 { cont.y0 } else { cont.y0 + (cont.h() - u.h) * yi as f64 / (levels - 1) as f64 };
             let mut x = cont.x0;
             let mut bad: Option<f64> = None;
             loop {
-                if x + f.w > cont.x1 + 1e-9 {
+                if x + u.w > cont.x1 + 1e-9 {
                     break;
                 }
                 if let Some((bs, by, _, _)) = best {
-                    if x + f.w > bs || (x + f.w == bs && y >= by) {
+                    if x + u.w > bs || (x + u.w == bs && y >= by) {
                         break;
                     }
                 }
-                match lay.collides(forms, f, x, y, ctx) {
-                    Some(o) => {
+                match lay.collides_unit(forms, u, x, y, ctx) {
+                    Some((o, dx)) => {
                         bad = Some(x);
-                        let nx = lay.items[o].bb.x1 + g + 1e-6;
+                        let nx = lay.items[o].bb.x1 + g + 1e-6 - dx;
                         x = if nx > x + 0.25 { nx } else { x + 0.25 };
                     }
                     None => {
                         if let Some(b) = bad {
-                            x = bisect(b, x, |v| lay.collides(forms, f, v, y, ctx).is_none(), 0.1);
+                            x = bisect(b, x, |v| lay.collides_unit(forms, u, v, y, ctx).is_none(), 0.1);
                         }
-                        let s = x + f.w;
+                        let s = x + u.w;
                         if best.is_none_or(|(bs, by, _, _)| s < bs || (s == bs && y < by)) {
-                            best = Some((s, y, r, x));
+                            best = Some((s, y, vi, x));
                         }
                         break;
                     }
@@ -191,31 +226,27 @@ pub fn place_piece(lay: &mut Layout, forms: &[Vec<Form>], t: usize, rots: &[usiz
             }
         }
     }
-    finish(lay, forms, t, best, cont, ctx)
-}
-
-fn finish(lay: &mut Layout, forms: &[Vec<Form>], t: usize, best: Option<(f64, f64, usize, f64)>, cont: &BB, ctx: &mut Ctx) -> Option<Item> {
-    let (_, mut y, r, mut x) = best?;
-    let f = &forms[t][r];
+    let (_, mut y, vi, mut x) = best?;
+    let u = &vars[vi];
     for _ in 0..2 {
         // nen xuong
         if y > cont.y0 {
-            if lay.collides(forms, f, x, cont.y0, ctx).is_none() {
+            if lay.collides_unit(forms, u, x, cont.y0, ctx).is_none() {
                 y = cont.y0;
             } else {
-                y = bisect(cont.y0, y, |v| lay.collides(forms, f, x, v, ctx).is_none(), 0.1);
+                y = bisect(cont.y0, y, |v| lay.collides_unit(forms, u, x, v, ctx).is_none(), 0.1);
             }
         }
         // nen trai
         if x > cont.x0 {
-            if lay.collides(forms, f, cont.x0, y, ctx).is_none() {
+            if lay.collides_unit(forms, u, cont.x0, y, ctx).is_none() {
                 x = cont.x0;
             } else {
-                x = bisect(cont.x0, x, |v| lay.collides(forms, f, v, y, ctx).is_none(), 0.1);
+                x = bisect(cont.x0, x, |v| lay.collides_unit(forms, u, v, y, ctx).is_none(), 0.1);
             }
         }
     }
-    Some(Item { t, r, x, y, bb: f.bb_at(x, y) })
+    Some((vi, x, y))
 }
 
 /// Chia doi giua `bad` (khong kha thi) va `good` (kha thi); tra ve diem kha thi gan `bad` nhat tim duoc.
