@@ -1,0 +1,14 @@
+Solver: solver/target/release/tile_solver.exe | tang last_slowest (report, 10 test) | effort 1 | seed 1 | jobs 1 | gioi han 120 s
+  ... 10/10
+
+=== TOM TAT (last_slowest, 10 test, 258 s) ===
+diem n/n_ub    : TB 0.6175   TB co trong so 0.6175
+tong n / WA    : 1793  /  37093882.34 mm^2
+test hop le    : 10 / 10
+thoi gian      : dong ho TB 24.5 s, lon nhat 105.2 s; cpu TB 24.5 s, lon nhat 105.2 s
+CANH BAO GIO   : 1 test dung > 80 s CPU o effort 1.0 (vd extra_026_single_piece_0): do lai bang --jobs 1, nguy co vuot 120 s
+CHAM HAN CUNG  : 1 test cham han dong ho cua solver (ket qua bi cat, khong thuan theo luong viec)
+5 test cham nhat: extra_026_single_piece_0 105.2s, extra_029_types_30_1 18.2s, set_000522 17.0s, extra_017_many_vertices_0 16.4s, extra_018_many_vertices_1 16.3s
+ket qua        : experiments/E004_time/result_last_slowest.json
+Ly do: tang chi de bao cao, khong dung de quyet dinh
+VERDICT: KHÔNG ÁP DỤNG

@@ -20,7 +20,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E004, điểm 0
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** E004 (`0ae81b4`), dev 0,7452 (B0: 0,7232).
-- **Mốc đã chạy (val / hard / giờ thật / holdout):** _(chưa có)_
+- **Mốc đã chạy (val / hard / giờ thật / holdout):** M1 sau E004: val e1.0 0,7618; hard ĐẠT 81/81 (0,6884); giờ thật lớn nhất 105,2 s (`extra_026_single_piece_0`, chạm hạn, sửa ở E005).
 - **Mức nhiễu đo được (hai seed):** _(chưa đo; việc của bước 0)_
 - **Lượng việc để tile hội tụ / hiệu chỉnh effort 1.0:** _(chưa đo)_
 
@@ -65,6 +65,22 @@ Ngày 2026-12-15. Mọi số dưới đây đo trên máy 8 CPU, Windows 10.
 **Tập gỡ lỗi riêng:** `bench/manifests/tune.json` (12 file official không thuộc tầng nào, seed 7), chỉ dùng để gỡ lỗi, không ra quyết định. Không chạy lại `make_manifests.py`.
 
 **Diễn giải HOÀN TÁC cho hướng tile (cần người dùng xác nhận):** E001 là toàn bộ nền tile. Nếu HOÀN TÁC nghĩa là xóa mã thì mọi thí nghiệm tile sau phải viết lại T0 cộng một thay đổi (hai thứ cùng lúc). Vì vậy: HOÀN TÁC = **không thay mốc** (mốc vẫn là B0) và không coi là bản tốt nhất; mã T0 được giữ làm nền nghiên cứu; mỗi thí nghiệm sau đổi đúng một thứ so với nền tile gần nhất, verdict vẫn so với mốc đã lưu (B0 cho đến khi một bản tile thắng), và in thêm so ghép cặp với nền tile (`--compare`) để quy nguyên nhân. Mã của thay đổi bị HOÀN TÁC thì bị gỡ bằng `git revert` như PROTOCOL.
+
+## Mốc
+
+### M1 · giữa phiên, sau E004 (GIỮ đầu tiên, thêm giai đoạn lặp mới) · commit `7a3bf7d`
+
+Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được viết dở (chưa build): file chạy đúng là bản E004.
+
+| Tầng | Effort | Jobs | Điểm TB có trọng số | Tổng n | Hợp lệ | Giờ thật lớn nhất | CPU lớn nhất | Chạm hạn |
+|---|---|---|---|---|---|---|---|---|
+| val (`experiments/E004_val`) | 1.0 | 7 | 0,7618 | 1846 | 100/100 | 61,4 s | 57,1 s | 0 |
+| hard (`experiments/E004_hard`) | 1.0 | 7 | 0,6884 (ĐẠT) | 2373 | 81/81 | 102,1 s | 98,0 s | 1 |
+| 10 test chậm nhất (`experiments/E004_time`) | 1.0 | **1** | — | 1793 | 10/10 | **105,2 s** | 105,2 s | 1 |
+
+- `extra_026_single_piece_0` (1 tam giác/bộ, n_ub 1806) chạm hạn 100 s, kể cả khi chạy một mình (105 s giờ thật): **lỗi thật** chứ không do máy ngủ (CPU ≈ giờ thật). Nguyên nhân: chi phí sinh mảnh khi lát (`tile()`: ~1600 mảnh × 128 lần mỗi ứng viên) và duyệt lưới không gian không được đếm vào `work`; tỉ lệ 1,8 µs/work so với ~0,04 µs/work ở test thường. Sửa ở E005.
+- Mọi test khác ≤ 18,2 s giờ thật khi chạy một mình ở effort 1.0 (đo song song 7 luồng thì chậm hơn 2–3 lần do tranh CPU). Hệ quả: effort 1.0 hiện mới dùng ~15–20 % của 120 s; sau khi sửa đếm việc nên hiệu chỉnh lại (nếu thêm ngân sách có ích).
+- Nhóm yếu trên `hard`: `extra:needles` 0,276, `extra:concave` 0,452, `extra:many_vertices` 0,556, `extra:circles_only` 0,571.
 
 ---
 
