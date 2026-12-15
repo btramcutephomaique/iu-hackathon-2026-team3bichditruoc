@@ -97,7 +97,7 @@ Ngày 2026-12-15. Mọi số dưới đây đo trên máy 8 CPU, Windows 10.
 
 **Sự cố đo:** ở lần chạy dev E001 đầu tiên, `set_000250` dùng 1,9 s CPU nhưng 914 s giờ thật và chạm hạn đồng hồ: tiến trình bị treo ngoài ý muốn (nhiều khả năng máy ngủ). Đã bật giữ máy thức; lần chạy đầy đủ sau đó không còn chạm hạn.
 
-**Quy tắc nền tile (bổ sung từ E002, cần người dùng xác nhận):** sau E002 thấy rõ luật verdict không khớp với hướng tile: E002 hơn hẳn nền tile E001 (CI95 [+0,012; +0,039]) nhưng VERDICT so với B0 là HOÀN TÁC vì CI chạm 0. Nếu gỡ mã E002 thì hướng tile không thể tiến từng bước. Vì vậy: (1) dòng `VERDICT:` của bench (so với mốc B0) ghi nguyên văn và quyết định **mốc / bản tốt nhất**; (2) **nền tile** chỉ tiến lên khi thay đổi đạt đúng tiêu chí GIỮ của PROTOCOL mục 5 khi so ghép cặp với nền tile hiện tại bằng `bench.py --compare` (cận dưới CI > noise_margin, hoặc ≥ 3 thắng và 0 thua, không test xấu mới); không đạt thì `git revert` mã đó. Khi một bản tile được GIỮ so với B0, mốc chuyển sang tile và luật trở lại như PROTOCOL.
+**Quy tắc nền tile (bổ sung từ E002; người dùng xác nhận 2026-12-15, kèm giới hạn 3 thí nghiệm cho mỗi hướng mới, xem "Kết luận phiên"):** sau E002 thấy rõ luật verdict không khớp với hướng tile: E002 hơn hẳn nền tile E001 (CI95 [+0,012; +0,039]) nhưng VERDICT so với B0 là HOÀN TÁC vì CI chạm 0. Nếu gỡ mã E002 thì hướng tile không thể tiến từng bước. Vì vậy: (1) dòng `VERDICT:` của bench (so với mốc B0) ghi nguyên văn và quyết định **mốc / bản tốt nhất**; (2) **nền tile** chỉ tiến lên khi thay đổi đạt đúng tiêu chí GIỮ của PROTOCOL mục 5 khi so ghép cặp với nền tile hiện tại bằng `bench.py --compare` (cận dưới CI > noise_margin, hoặc ≥ 3 thắng và 0 thua, không test xấu mới); không đạt thì `git revert` mã đó. Khi một bản tile được GIỮ so với B0, mốc chuyển sang tile và luật trở lại như PROTOCOL.
 
 **Tập gỡ lỗi riêng:** `bench/manifests/tune.json` (12 file official không thuộc tầng nào, seed 7), chỉ dùng để gỡ lỗi, không ra quyết định. Không chạy lại `make_manifests.py`.
 
@@ -169,7 +169,7 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
   3. Thêm hướng xoay cho mảnh nhỏ khi lấp khe.
   4. Nhiều ứng viên ngưỡng "mảnh lớn" cho khung.
   Nhóm yếu trên hard (`concave`, `needles`) chưa có ý tưởng có bằng chứng.
-- **Cần người dùng xác nhận:** (1) quy tắc "nền tile" (Bước 0, từ E002); (3) tiêu chí "không kém hơn" cho thay đổi chỉ nhằm an toàn thời gian (E005): **người dùng đồng ý (2026-12-15)**: nhận nếu cận dưới CI95 ≥ −noise_margin và không có test xấu mới. Điểm (2), giữ E008 dù VERDICT val là HOÀN TÁC: người dùng để agent tự quyết (2026-12-15) → giữ, lý do ở mục M2.
+- **Đã xác nhận với người dùng (2026-12-15):** (1) quy tắc "nền tile" (Bước 0, từ E002), **kèm giới hạn**: (a) một hướng mới được tối đa 3 thí nghiệm trên nền riêng; nếu sau 3 lần chưa có VERDICT GIỮ so với bản tốt nhất chính thức thì bỏ hướng, quay về bản chính thức; (b) trước khi mở nền mới phải ghi vì sao bản đầu yếu và thí nghiệm nào dự kiến khắc phục; (c) bản tốt nhất chính thức không bao giờ bị thay bằng bản kém hơn. (3) tiêu chí "không kém hơn" cho thay đổi chỉ nhằm an toàn thời gian (E005): **người dùng đồng ý (2026-12-15)**: nhận nếu cận dưới CI95 ≥ −noise_margin và không có test xấu mới. Điểm (2), giữ E008 dù VERDICT val là HOÀN TÁC: người dùng để agent tự quyết (2026-12-15) → giữ, lý do ở mục M2.
 
 ---
 
