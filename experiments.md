@@ -30,6 +30,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E010, điểm 0
 | E009 | lap khung ca hai cach, ngan sach moi | dev · 0.1 | HOÀN TÁC | 0.7518 | +0.0048 [+0.0000, +0.0134] | 40/40 | 05d2ca0 |
 | E010 | them huong hop bao nho nhat | dev · 0.1 | GIỮ | 0.7648 | +0.0178 [+0.0052, +0.0297] | 40/40 | eb38ec7 |
 | E011 | huong hop bao nho nhat cua cap | dev · 0.1 | HOÀN TÁC | 0.7624 | -0.0024 [-0.0066, -0.0001] | 40/40 | d6d186d |
+| E012 | nen khoi: don vi nho ra phai len dau | dev · 0.1 | HOÀN TÁC | 0.7679 | +0.0031 [-0.0039, +0.0115] | 40/40 | 2e3b414 |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** E010 (`eb38ec7`), dev 0,7648 (E008: 0,7470; E004: 0,7452; B0: 0,7232).
@@ -110,6 +111,40 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 - Hình cố định đổi sang `set_000943` (`bench/config.json`: medoid trọng số lớn nhất ở dev, 87; tile còn yếu 14–15/20). Theo yêu cầu người dùng, chỉ vẽ hình cho thí nghiệm GIỮ.
 
 ---
+
+### E012 · Nén khối: đưa đơn vị chạm mép phải lên đầu thứ tự rồi dựng lại · HOÀN TÁC
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | 30 phút | `2e3b414` (`E012`), gỡ bằng revert | dev · 0.1 · 1 | ~20 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: phiên 1 ("greedy không sửa sai"); với lưới, ax = bề rộng khối + g nên khối hẹp đi được nhân theo số cột.
+- Giả thuyết: sau khi dựng khối cặp/khung, đưa đơn vị chạm mép phải lên đầu thứ tự rồi dựng lại (tối đa 4 vòng, giữ nếu hẹp hơn ≥ 0,1 mm) cho khối hẹp hơn, nhiều bộ hơn.
+- Phản biện: dựng lại tốn gấp nhiều lần, ít ứng viên hơn; hẹp hơn vài mm có thể không đổi số cột.
+- Dự đoán và điều kiện hủy: +0,003; hủy nếu có test xấu mới.
+
+**Thay đổi** (đúng một thứ): `build_block_units` lặp dựng lại theo thứ tự mới. Bản đầu (gỡ đơn vị nhô ra rồi đặt lại tại chỗ) đo ngoài bench thấy **không bao giờ** làm khối hẹp (0/51 khối trên `set_000943`): đơn vị đó vốn đã ở vị trí tốt nhất lúc đặt. Bản này không tốn lượt bench.
+
+**Kết quả** (`experiments/E012/result_dev.json`)
+
+| Chỉ số | Mốc trước (E010) | Sau | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7648 | 0,7679 | +0,0031 |
+| Ghép cặp: tăng / bằng / giảm | | 3 / 35 / 2 | CI95 [−0,0039; +0,0115] |
+| Hợp lệ | 40/40 | 40/40 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 4,0 · 6,3 / CPU 3,5 · 5,6 | 4,1 · 6,5 / CPU 3,6 · 6,0 | |
+
+**Nhận xét**
+- ↑ `set_000753` 20 → 22 (trọng số 40), `set_000284`, `set_000869` (+1).
+- ↓ `set_000912` 10 → 9, `set_000400` 30 → 29.
+- → Thắng và thua cùng cỡ: kiểu dao động khi dời ngân sách, **chưa phân biệt được với nhiễu**.
+
+**Quyết định**
+- `VERDICT: HOÀN TÁC` (chưa đủ bằng chứng: +0,0031, CI95 [−0,0039; +0,0115], 3 tăng / 2 giảm). Đã gỡ mã.
+
+**Ý tưởng tiếp**
+- Đo xem effort 1.0 so với 0.1 thêm được bao nhiêu trên dev, trước khi chọn các thí nghiệm cuối.
 
 ### E011 · Thêm nhóm hướng theo hộp bao nhỏ nhất của cả cặp 180° · HOÀN TÁC
 
