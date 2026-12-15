@@ -233,7 +233,19 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
         pair_units.push(pair_vars[t].clone());
     }
     let limit1 = (ctx.limit as f64 * 0.35) as u64;
-    let mut cands: Vec<((usize, usize), Vec<Item>)> = Vec::new();
+    // E004: khung = khoi cap 180 do chi gom manh lon (dien tich >= 0.2 x manh lon nhat); manh nho do buoc lap ria dat vao khe.
+    let amax = pr.area.iter().cloned().fold(0.0, f64::max);
+    let big: Vec<bool> = pr.area.iter().map(|&a| a >= 0.2 * amax).collect();
+    let has_small = big.iter().any(|b| !b);
+    let skel_order: Vec<usize> = order.iter().copied().filter(|&t| big[t]).collect();
+    let key_big = |items: &[Item]| -> (usize, usize) {
+        let c = pr.counts(items);
+        let n = (0..pr.qty.len()).filter(|&t| big[t]).map(|t| c[t] / pr.qty[t]).min().unwrap_or(0);
+        let prog = (0..pr.qty.len()).filter(|&t| big[t]).map(|t| c[t].min((n + 1) * pr.qty[t])).sum();
+        (n, prog)
+    };
+    let nkinds = if has_small { 3 } else { 2 };
+    let mut cands: Vec<((usize, usize), usize, Vec<Item>)> = Vec::new();
     for &h in &hd {
         if ctx.work > limit1 && !cands.is_empty() {
             break;
@@ -241,13 +253,20 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
         if ctx.stop() {
             break;
         }
-        for kind in 0..2 {
-            let blk = if kind == 0 { tile::build_block(pr, &order, h, ny, ctx) } else { tile::build_block_units(pr, &pair_units, h, ny, ctx) };
+        for kind in 0..nkinds {
+            let blk = match kind {
+                0 => tile::build_block(pr, &order, h, ny, ctx),
+                1 => tile::build_block_units(pr, &pair_units, h, ny, ctx),
+                _ => {
+                    let su: Vec<Vec<Unit>> = skel_order.iter().map(|&t| pair_vars[t].clone()).collect();
+                    tile::build_block_units(pr, &su, h, ny, ctx)
+                }
+            };
             let Some(blk) = blk else { continue };
             let Some((pool, _lat)) = tile::best_tiling(pr, &blk, nb, ctx) else { continue };
-            let k = pr.key(&pool);
+            let k = if kind == 2 { key_big(&pool) } else { pr.key(&pool) };
             offer(args, pr, best, &pool, ctx.work);
-            cands.push((k, pool));
+            cands.push((k, kind, pool));
         }
     }
     // Khoi dong lai ngau nhien (theo seed) khi con ngan sach giai doan 1: xao nhe thu tu, doi h va ny.
@@ -261,28 +280,54 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
         }
         let h = hd[rng.below(hd.len())];
         let nyr = [12, 16, 24, 32][rng.below(4)];
-        let blk = if rng.below(2) == 0 {
-            tile::build_block(pr, &ord, h, nyr, ctx)
-        } else {
-            let pu: Vec<Vec<Unit>> = ord.iter().map(|&t| pair_vars[t].clone()).collect();
-            tile::build_block_units(pr, &pu, h, nyr, ctx)
+        let kind = rng.below(nkinds);
+        let blk = match kind {
+            0 => tile::build_block(pr, &ord, h, nyr, ctx),
+            1 => {
+                let pu: Vec<Vec<Unit>> = ord.iter().map(|&t| pair_vars[t].clone()).collect();
+                tile::build_block_units(pr, &pu, h, nyr, ctx)
+            }
+            _ => {
+                let pu: Vec<Vec<Unit>> = ord.iter().filter(|&&t| big[t]).map(|&t| pair_vars[t].clone()).collect();
+                tile::build_block_units(pr, &pu, h, nyr, ctx)
+            }
         };
         let Some(blk) = blk else { continue };
         let Some((pool, _lat)) = tile::best_tiling(pr, &blk, nb, ctx) else { continue };
-        let k = pr.key(&pool);
+        let k = if kind == 2 { key_big(&pool) } else { pr.key(&pool) };
         offer(args, pr, best, &pool, ctx.work);
-        cands.push((k, pool));
+        cands.push((k, kind, pool));
     }
     eprintln!("stage1: cands={} work={} t={:.2}s best={}", cands.len(), ctx.work, ctx.t0.elapsed().as_secs_f64(), best.n);
     cands.sort_by(|a, b| b.0.cmp(&a.0));
-    for (_, pool) in &cands {
+    for (k0, kind, pool) in &cands {
         if ctx.stop() {
             break;
         }
-        let items = tile::rim_fill(pr, pool, ny, ctx);
-        offer(args, pr, best, &items, ctx.work);
-        eprintln!("rim: n={} work={} t={:.2}s", pr.n_sets(&pr.counts(&items)), ctx.work, ctx.t0.elapsed().as_secs_f64());
+        if *kind == 2 {
+            // khung: chi giu manh lon cua N bo trai nhat (N = n tot nhat + 1, + 2) de nhuong cho cho manh nho
+            for target in best.n + 1..=(best.n + 2).min(k0.0) {
+                if ctx.stop() {
+                    break;
+                }
+                let mut by_t: Vec<Vec<Item>> = vec![vec![]; pr.qty.len()];
+                for it in pool {
+                    by_t[it.t].push(*it);
+                }
+                let mut trunc = Vec::new();
+                for (t, v) in by_t.iter_mut().enumerate() {
+                    v.sort_by(|a, b| (a.x, a.y).partial_cmp(&(b.x, b.y)).unwrap());
+                    trunc.extend(v.iter().take(target * pr.qty[t]).copied());
+                }
+                let items = tile::rim_fill(pr, &trunc, ny, ctx);
+                offer(args, pr, best, &items, ctx.work);
+            }
+        } else {
+            let items = tile::rim_fill(pr, pool, ny, ctx);
+            offer(args, pr, best, &items, ctx.work);
+        }
     }
+    eprintln!("rim: work={} t={:.2}s best={}", ctx.work, ctx.t0.elapsed().as_secs_f64(), best.n);
 }
 
 /// splitmix64: bo sinh so ngau nhien tat dinh theo seed.
