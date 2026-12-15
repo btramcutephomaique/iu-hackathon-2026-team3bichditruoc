@@ -1,0 +1,20 @@
+CANH BAO: cay git chua commit. Hay commit truoc khi chay thi nghiem de ket qua gan duoc voi commit.
+Luu y: chay song song 4 tien trinh; thoi gian dong ho KHONG dang tin, dung cpu_s. Do gio that: --jobs 1.
+Solver: python archive/session1/solve_b0.py | tang dev (decision, 40 test) | effort 0.1 | seed 1 | jobs 4 | gioi han 120 s
+  ... 10/40
+  ... 20/40
+  ... 30/40
+  ... 40/40
+
+=== TOM TAT (dev, 40 test, 800 s) ===
+diem n/n_ub    : TB 0.7302   TB co trong so 0.7232   nhom duoi (tail) 0.7476
+tong n / WA    : 742  /  103876680.77 mm^2
+test hop le    : 40 / 40
+thoi gian      : dong ho TB 75.4 s, lon nhat 86.7 s
+theo nhom      : duoi:max log_n_ub 0.750; duoi:max log_reflex 0.700; duoi:max max_piece_frac 0.767; duoi:max pieces 0.750; duoi:max types 0.765; duoi:min log_n_ub 0.714; duoi:min log_reflex 0.800; duoi:min pieces 0.711; duoi:min types 0.771
+5 test cham nhat: set_000746 86.7s, set_000376 85.5s, set_000260 85.4s, set_000158 83.1s, set_000791 83.1s
+hinh layout    : experiments/B0/layout_set_000000.png
+ket qua        : experiments/B0/result_dev.json
+Da ghi moc: bench/baseline/dev_e0.1.json
+Ly do: chua co moc: lan chay nay la moc co so
+VERDICT: GIỮ

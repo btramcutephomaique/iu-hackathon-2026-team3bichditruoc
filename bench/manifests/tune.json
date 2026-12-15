@@ -1,0 +1,78 @@
+{
+ "note": "tap phat trien rieng (khong thuoc tang nao), chi dung de go loi",
+ "seed": 7,
+ "tests": [
+  {
+   "path": "dataset/official/train/set_000447.json",
+   "weight": 1,
+   "tail": false,
+   "group": "tune"
+  },
+  {
+   "path": "dataset/official/train/set_000203.json",
+   "weight": 1,
+   "tail": false,
+   "group": "tune"
+  },
+  {
+   "path": "dataset/official/train/set_000542.json",
+   "weight": 1,
+   "tail": false,
+   "group": "tune"
+  },
+  {
+   "path": "dataset/official/train/set_000890.json",
+   "weight": 1,
+   "tail": false,
+   "group": "tune"
+  },
+  {
+   "path": "dataset/official/train/set_000064.json",
+   "weight": 1,
+   "tail": false,
+   "group": "tune"
+  },
+  {
+   "path": "dataset/official/train/set_000092.json",
+   "weight": 1,
+   "tail": false,
+   "group": "tune"
+  },
+  {
+   "path": "dataset/official/train/set_000735.json",
+   "weight": 1,
+   "tail": false,
+   "group": "tune"
+  },
+  {
+   "path": "dataset/official/train/set_000124.json",
+   "weight": 1,
+   "tail": false,
+   "group": "tune"
+  },
+  {
+   "path": "dataset/official/train/set_000503.json",
+   "weight": 1,
+   "tail": false,
+   "group": "tune"
+  },
+  {
+   "path": "dataset/official/train/set_000795.json",
+   "weight": 1,
+   "tail": false,
+   "group": "tune"
+  },
+  {
+   "path": "dataset/official/train/set_000074.json",
+   "weight": 1,
+   "tail": false,
+   "group": "tune"
+  },
+  {
+   "path": "dataset/official/train/set_000693.json",
+   "weight": 1,
+   "tail": false,
+   "group": "tune"
+  }
+ ]
+}
