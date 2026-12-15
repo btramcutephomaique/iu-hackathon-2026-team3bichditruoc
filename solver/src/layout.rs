@@ -134,13 +134,9 @@ impl Layout {
             self.stamp.iter_mut().for_each(|s| *s = 0);
             self.cur = 1;
         }
-        // E005: dem ca chi phi duyet luoi (1 don vi moi lan goi + 1 moi 4 lan xet manh trong o)
-        ctx.work += 1;
-        let mut visits: u64 = 0;
         for j in j0..=j1 {
             for i in i0..=i1 {
                 let cell = j * self.nx + i;
-                visits += self.cells[cell].len() as u64;
                 for k in 0..self.cells[cell].len() {
                     let id = self.cells[cell][k] as usize;
                     if self.stamp[id] == self.cur {
@@ -153,13 +149,11 @@ impl Layout {
                     }
                     let fo = &forms[it.t][it.r];
                     if !separated(f, x, y, fo, it.x, it.y, g, &mut ctx.sc, &mut ctx.work) {
-                        ctx.work += visits / 4;
                         return Some(id);
                     }
                 }
             }
         }
-        ctx.work += visits / 4;
         None
     }
 

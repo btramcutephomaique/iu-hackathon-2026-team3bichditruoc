@@ -279,8 +279,6 @@ pub fn best_tiling(pr: &Prob, blk: &[Item], nb: usize, ctx: &mut Ctx) -> Option<
         for fx in [0.0, 0.25, 0.5, 0.75] {
             for fy in [0.0, 0.25, 0.5, 0.75] {
                 let pool = tile(pr, blk, &lat, -fx * ax, -fy * by);
-                // E005: chi phi sinh va dem manh khi lat (1 don vi moi 4 manh)
-                ctx.work += (pool.len() / 4) as u64 + 1;
                 let k = pr.key(&pool);
                 if best.as_ref().is_none_or(|(bk, _, _)| k > *bk) {
                     best = Some((k, pool, lat));
