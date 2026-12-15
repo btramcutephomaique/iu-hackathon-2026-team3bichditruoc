@@ -22,6 +22,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E004, điểm 0
 | E004_val | moc giua phien 1: val | val · 1 | GIỮ | 0.7618 | — | 100/100 | 7a3bf7d (dirty) |
 | E005 | dem du luong viec (luoi, lat) | dev · 0.1 | HOÀN TÁC | 0.7436 | -0.0016 [-0.0044, +0.0000] | 40/40 | abdff7e |
 | E006 | lap khung cung luc theo dien tich | dev · 0.1 | HOÀN TÁC | 0.7508 | +0.0055 [-0.0012, +0.0150] | 40/40 | 92039de |
+| E007 | lap khung ca hai cach | dev · 0.1 | HOÀN TÁC | 0.7500 | +0.0048 [+0.0000, +0.0142] | 40/40 | d75cf3a |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** E004 (`0ae81b4`), dev 0,7452 (B0: 0,7232).
@@ -88,6 +89,40 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 - Nhóm yếu trên `hard`: `extra:needles` 0,276, `extra:concave` 0,452, `extra:many_vertices` 0,556, `extra:circles_only` 0,571.
 
 ---
+
+### E007 · Lấp khung bằng cả hai cách (từng bộ + cùng lúc) · HOÀN TÁC
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | 15 phút | `d75cf3a` (`E007`), gỡ bằng revert | dev · 0.1 · 1 | ~10 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: E006, tập test thắng của hai cách lấp rời nhau (943/869/376 so với 330/678/352).
+- Giả thuyết: với ứng viên khung chạy cả lấp từng bộ (N = n+1, n+2) rồi lấp cùng lúc (N tăng dần) sẽ giữ được cả hai nhóm thắng.
+- Phản biện: ngân sách dev (4·10⁷ work) đang thắt; làm hai việc thì mỗi ứng viên tốn gấp đôi, ít ứng viên khung được lấp hơn.
+- Dự đoán và điều kiện hủy: ≥ +0,005, không thua test nào; hủy nếu có test xấu mới.
+
+**Thay đổi** (đúng một thứ): ứng viên khung chạy cả hai cách lấp.
+
+**Kết quả** (`experiments/E007/result_dev.json`)
+
+| Chỉ số | Mốc trước (E004) | Sau | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7452 | 0,7500 | +0,0048 |
+| Ghép cặp: tăng / bằng / giảm | | 1 / 39 / 0 | CI95 [+0,0000; +0,0142] |
+| Hợp lệ | 40/40 | 40/40 | |
+
+![bố cục E007 trên set_000000](experiments/E007/layout_set_000000.png)
+
+**Nhận xét**
+- ↑ `set_000943` (14 → 15, trọng số 87). Các test thắng khác của E006 (869, 376) không còn: thử ở ngoài bench cho thấy cách lấp thứ hai chạy sau khi đã tiêu ngân sách cho cách thứ nhất.
+- → Ở dev, ngân sách là nút thắt: ý tưởng tốn thêm việc bị "bỏ đói".
+
+**Quyết định**
+- `VERDICT: HOÀN TÁC` (chưa đủ bằng chứng: +0,0048, 1 tăng / 0 giảm, cần ≥ 3 tăng). Đã gỡ mã.
+
+**Ý tưởng tiếp**
+- Hiệu chỉnh lại effort: đếm đủ lượng việc (mã E005) và nâng effort 1.0 (mốc M1: chạy một mình chỉ dùng ≤ 18 s trên 120 s). Bằng chứng: các ứng viên khung đạt tốt nhất muộn (best_work 28–34 M trên 40 M ở dev).
 
 ### E006 · Lấp khung cùng lúc theo diện tích (thay cho từng bộ) · HOÀN TÁC
 
