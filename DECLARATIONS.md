@@ -15,5 +15,7 @@ Thể lệ yêu cầu khai báo trung thực. Agent ghi vào đây **mỗi** cô
 ## Mã nguồn mở / mã có sẵn được dùng lại
 _(Chưa có. Ghi tên, giấy phép, nguồn, phần nào được dùng.)_
 
+Ghi chú 2026-12-15 (phiên 2, bước 0): đã **đọc** mã nguồn jagua-rs (MPL-2.0) và README sparrow (MIT) trên GitHub để đánh giá; **không** tải, không dùng, không chép mã nào. Kernel hình học trong `solver/src/geom.rs` do Claude viết (khoảng cách đoạn-đoạn, điểm trong đa giác bằng đếm giao: thuật toán giáo khoa).
+
 ## AI đã dùng
 Claude (Claude Code): xây hạ tầng đánh giá (`bench.py`, tập test, nhật ký), baseline và các thí nghiệm theo `CLAUDE.md`; phiên 2: bộ đo v2, tầng test, ca test cho tile (`dataset/tools/gen_tile_cases.py`), khung solver Rust, tài liệu giao thức. Người dùng điền chi tiết theo mẫu BTC.

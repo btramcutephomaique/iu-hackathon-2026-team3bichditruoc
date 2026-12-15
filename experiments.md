@@ -6,7 +6,14 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Chưa có thí nghiệm nào (chưa có file `experiments/*/result_*.json`).
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: B0, điểm 0.7232
+
+| Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
+|---|---|---|---|---|---|---|---|
+| B0 | B0 Python phiên 1 | dev · 0.1 | GIỮ | 0.7232 | — | 40/40 | cdc2666 (dirty) |
+| E001 | tile T0 | dev · 0.1 | HOÀN TÁC | 0.7078 | -0.0230 [-0.0443, -0.0062] | 19/19 | 4e29064 (dirty) |
+| E001_s1 | E001 do nhieu seed 1 | dev · 0.1 | HOÀN TÁC | 0.7097 | -0.0135 [-0.0273, -0.0020] | 40/40 | 4e29064 (dirty) |
+| E001_s2 | E001 do nhieu seed 2 | dev · 0.1 | HOÀN TÁC | 0.7078 | -0.0154 [-0.0273, -0.0057] | 40/40 | 4e29064 (dirty) |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** _(chưa có; B0 Python phiên 1 là mốc so sánh, xem `research/session1_findings.md`)_
@@ -31,9 +38,73 @@ _(Chưa có.)_
 
 ## Bước 0 (chuẩn bị, trước E001)
 
-_(Điền: mốc B0 Python trên `dev`, thăm dò jagua-rs, lượng việc để tile hội tụ, đo nhiễu hai seed. Xem PROTOCOL mục 7b.)_
+Ngày 2026-12-15. Mọi số dưới đây đo trên máy 8 CPU, Windows 10.
+
+**a. Mốc B0 Python trên `dev`** (`archive/session1/solve_b0.py`, `--legacy`, `--jobs 4`, đồng hồ 90 s của B0; commit đo `cdc2666`, kết quả `experiments/B0/result_dev.json`): điểm TB có trọng số **0,7232** (TB thường 0,7302, nhóm đuôi 0,7476), tổng n = 742, 40/40 hợp lệ, giờ thật TB 75 s, lớn nhất 87 s. Lần chạy này là mốc `bench/baseline/dev_e0.1.json`. B0 chạy 4 luồng nên hơi thiệt so với chạy một mình (suy luận, chưa đo).
+
+**b. Thăm dò jagua-rs / sparrow** (đọc mã nguồn trên GitHub, nhánh main, 2026-12-15; không tải mã về máy):
+- `min_item_separation` = phồng mỗi mảnh s/2 bằng `geo::Buffer` với **round join xấp xỉ bằng dây cung** (`shape_modification.rs`), rồi chuyển sang **f32**. Dây cung nằm trong cung tròn thật nên ở góc lồi khe thực có thể nhỏ hơn s một chút: **không bảo đảm chính xác ≥ 1 mm**, phải cộng biên an toàn và kiểm lại.
+- Đơn giản hóa đa giác là bảo thủ (mảnh chỉ to ra), không làm khe nhỏ đi. Kiểm va chạm là hình học cạnh-cạnh + chứa điểm (`narrow_phase.rs`), nhưng số học f32.
+- Định dạng: `demand` cho số bản sao, `orientation.rotation` ∈ {discrete, stepped, continuous}. **Không có hình tròn** (phải xấp xỉ bằng đa giác ngoại tiếp).
+- `CDEngine` là API công khai, dùng làm kernel va chạm độc lập được. Giấy phép: jagua-rs MPL-2.0, sparrow MIT; cần Rust ≥ 1.90.
+- **Quyết định: tự viết kernel hình học f64** (`solver/src/geom.rs`: khoảng cách cạnh-cạnh, điểm trong đa giác, hình tròn chính xác). Lý do: (1) tile cần nhiều phép "khoảng cách ≥ g?" với dịch chuyển tùy ý, không cần cấu trúc dữ liệu động của CDE; (2) f64 + khe đặt 1,0005 mm + kiểm lại toàn bộ ở 1,0002 mm trước khi ghi cho biên an toàn rõ ràng; (3) hình tròn xử lý chính xác; (4) không thêm phụ thuộc. Không dùng thư viện nào mới, nên `DECLARATIONS.md` chỉ ghi quyết định này.
+
+**c. Lượng việc và hiệu chỉnh effort.** Đơn vị lượng việc (`work`) = số phép tính khoảng cách cạnh-cạnh + 1 cho mỗi cặp hình qua lọc hộp bao + chi phí lọc cạnh ((na+nb)/8) + kiểm hộp bao trong tìm vector lát (m²/16). Lần đầu chỉ đếm phép cạnh-cạnh thì tỉ lệ CPU/work dao động 0,36–1,2 µs và test 256 đỉnh tốn 14,5 s CPU ở effort 0.1; sau khi đếm đủ, tỉ lệ ổn hơn: **0,04–0,09 µs/work (test thường), 0,2 µs/work (256 đỉnh)** (đo trên `smoke`, effort 1.0, 4 luồng, commit E001).
+- **Tile hội tụ rất sớm:** lượng việc lúc tìm được bố cục tốt nhất (`best_work`) trên 12 test dev và 8 test smoke: phần lớn < 1 M, lớn nhất 14 M (`set_000004`). Phần ngân sách còn lại (khởi động lại ngẫu nhiên theo seed) gần như không cải thiện gì.
+- **Hiệu chỉnh: effort 1.0 = 4·10⁸ work** (`WORK_FULL` trong `main.rs`): test chậm nhất (256 đỉnh) ≈ 0,2 µs × 4·10⁸ ≈ 80 s CPU khi chạy một mình; test thường 15–35 s. dev/smoke (effort 0.1) = 4·10⁷ work, ~2–4 s CPU/test. Cần đo lại giờ thật ở mốc (tầng `hard` có test to hơn).
+
+**d. Nhiễu hai seed** (E001, dev, effort 0.1, `--no-early-stop --no-save`, `experiments/E001_s1`, `experiments/E001_s2`): điểm TB có trọng số 0,7097 (seed 1) và 0,7078 (seed 2); ghép cặp seed1 − seed2 = **+0,0019, CI95 [−0,0058; +0,0099]**, 3 tăng / 32 bằng / 5 giảm. Đặt `noise_margin = 0,002` trong `bench/config.json`. Hệ quả: một thay đổi cần cận dưới CI > 0,002, hoặc thắng ≥ 3 test mà không thua test nào. Với cùng seed solver tất định (đã chạy lại cùng lệnh, cùng n).
+
+**Sự cố đo:** ở lần chạy dev E001 đầu tiên, `set_000250` dùng 1,9 s CPU nhưng 914 s giờ thật và chạm hạn đồng hồ: tiến trình bị treo ngoài ý muốn (nhiều khả năng máy ngủ). Đã bật giữ máy thức; lần chạy đầy đủ sau đó không còn chạm hạn.
+
+**Tập gỡ lỗi riêng:** `bench/manifests/tune.json` (12 file official không thuộc tầng nào, seed 7), chỉ dùng để gỡ lỗi, không ra quyết định. Không chạy lại `make_manifests.py`.
+
+**Diễn giải HOÀN TÁC cho hướng tile (cần người dùng xác nhận):** E001 là toàn bộ nền tile. Nếu HOÀN TÁC nghĩa là xóa mã thì mọi thí nghiệm tile sau phải viết lại T0 cộng một thay đổi (hai thứ cùng lúc). Vì vậy: HOÀN TÁC = **không thay mốc** (mốc vẫn là B0) và không coi là bản tốt nhất; mã T0 được giữ làm nền nghiên cứu; mỗi thí nghiệm sau đổi đúng một thứ so với nền tile gần nhất, verdict vẫn so với mốc đã lưu (B0 cho đến khi một bản tile thắng), và in thêm so ghép cặp với nền tile (`--compare`) để quy nguyên nhân. Mã của thay đổi bị HOÀN TÁC thì bị gỡ bằng `git revert` như PROTOCOL.
 
 ---
+
+### E001 · Tile T0 bằng Rust (khối 1 bộ greedy, vector lát chia đôi, gom mảnh, lấp rìa) · HOÀN TÁC
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | ~2 giờ (gồm bước 0) | `4e29064` (`E001`) | dev · 0.1 · 1 (và seed 2) | ~120 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: PROTOCOL mục 1; `research/nesting_sota_2026.md` (tiling, nhận xét §12 của sparrow về tập lặp).
+- Giả thuyết: lặp một khối 1 bộ theo lưới 2 vector nhỏ nhất (gom cả mảnh của khối bị cắt ở biên) cho n ≥ B0 trên dev.
+- Phản biện: khối 1 bộ dựng bằng greedy không đặc hơn B0; với bộ to (n_ub nhỏ), phần đuôi tấm hẹp hơn một khối bị bỏ phí (tối đa ~1 cột).
+- Dự đoán và điều kiện hủy: dự đoán ngang B0 (±0,01); hủy nếu có test xấu mới.
+
+**Thay đổi**
+- `solver/src/geom.rs` (kernel khoảng cách f64), `layout.rs` (lưới không gian + greedy quét trái-dưới như B0: 4 góc, 24 mức y, nhảy qua hộp bao rồi chia đôi, nén xuống/trái), `tile.rs` (khối trong dải cao h ∈ {1500/k, k=1..8} ∪ {1; 1,3; 1,7}·√A_bộ; a = (ax, 0) nhỏ nhất bằng quét + chia đôi, kiểm mọi bội; b = (bx, by) với 8 giá trị bx; 16 độ lệch gốc; gom mọi mảnh nằm trọn trong tấm; lấp rìa greedy cho bộ n+1, n+2...), `main.rs` (hợp đồng CLI, khởi động lại ngẫu nhiên theo seed trong 35 % ngân sách, lấp rìa phần còn lại; kiểm lại toàn bộ ở khe 1,0002 trước khi ghi).
+
+**Kết quả** (`experiments/E001/result_dev.json`, dừng sớm sau 19/40 test; bản đủ 40 test: `experiments/E001_s1`)
+
+| Chỉ số | Mốc trước (B0) | Sau (E001) | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7232 | 0,7078 (19 test) / 0,7097 (40 test) | −0,0135 (40 test) |
+| Ghép cặp: tăng / bằng / giảm | | 1 / 9 / 9 (19 test); 4 / 18 / 18 (40 test) | CI95 [−0,0443; −0,0062] (19 test) |
+| Hợp lệ | 40/40 | 19/19 (40/40 ở bản đủ) | |
+| CPU lớn nhất (s) | ~87 (giờ thật) | 4,4 | |
+
+![bố cục E001 trên set_000000](experiments/E001/layout_set_000000.png)
+
+![bố cục T0 trên set_000968](experiments/E001/layout_set_000968_T0.png)
+
+**Nhận xét**
+- ↑ `set_000664` (+1, n_ub 16), `set_000746` (+2): bộ có nhiều mảnh cùng cỡ, lưới đều thắng greedy.
+- ↓ `set_000968` (7 → 6, trọng số 41), `set_000900`, `set_000297` (−1, trọng số 35–47): khối 1 bộ có khe tam giác giữa các ống quần cùng chiều (hình trên), và đuôi tấm ~600 mm bỏ trống vì không đủ chỗ cho cả một bộ.
+- ⚠ `git_dirty` = true vì `bench/baseline/smoke_e0.1.json` chưa được commit lúc chạy (mã solver đã commit).
+- → T0 nhanh (≤ 4,4 s CPU ở effort 0.1) nhưng chưa đặc bằng B0; tile hội tụ sau < 1 M work ở đa số test.
+
+**Quyết định**
+- `VERDICT: HOÀN TÁC` (dừng sớm: cận trên khoảng tin cậy < 0).
+- Mốc vẫn là B0. Mã T0 giữ làm nền cho hướng tile (xem "Diễn giải HOÀN TÁC" ở Bước 0).
+
+**Ý tưởng tiếp**
+- Khối 2 bộ, mỗi mảnh ghép cặp với bản xoay 180° của nó (ống quần thon xoay ngược đan thành gần chữ nhật): bằng chứng là khe tam giác trong hình `set_000968`.
+- Làm chặt khối sau khi dựng (gỡ và đặt lại từng mảnh), vì khối được lặp hàng chục lần nên mỗi mm bớt được nhân lên.
+
 
 ## Mẫu một mục thí nghiệm (sao chép, điền, đặt mục mới nhất lên trên cùng, ngay dưới đường kẻ này)
 
