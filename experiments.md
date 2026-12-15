@@ -29,6 +29,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E010, điểm 0
 | E008_val | moc giua phien 2: val | val · 1 | HOÀN TÁC | 0.7622 | +0.0004 [+0.0000, +0.0013] | 100/100 | 9f416de (dirty) |
 | E009 | lap khung ca hai cach, ngan sach moi | dev · 0.1 | HOÀN TÁC | 0.7518 | +0.0048 [+0.0000, +0.0134] | 40/40 | 05d2ca0 |
 | E010 | them huong hop bao nho nhat | dev · 0.1 | GIỮ | 0.7648 | +0.0178 [+0.0052, +0.0297] | 40/40 | eb38ec7 |
+| E011 | huong hop bao nho nhat cua cap | dev · 0.1 | HOÀN TÁC | 0.7624 | -0.0024 [-0.0066, -0.0001] | 40/40 | d6d186d |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** E010 (`eb38ec7`), dev 0,7648 (E008: 0,7470; E004: 0,7452; B0: 0,7232).
@@ -109,6 +110,39 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 - Hình cố định đổi sang `set_000943` (`bench/config.json`: medoid trọng số lớn nhất ở dev, 87; tile còn yếu 14–15/20). Theo yêu cầu người dùng, chỉ vẽ hình cho thí nghiệm GIỮ.
 
 ---
+
+### E011 · Thêm nhóm hướng theo hộp bao nhỏ nhất của cả cặp 180° · HOÀN TÁC
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | 20 phút | `d6d186d` (`E011`), gỡ bằng revert | dev · 0.1 · 1 | ~15 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: E010 (hướng theo hộp bao nhỏ nhất giúp nhiều); cặp 180° của ống quần thon là hình bình hành nghiêng nên góc tốt của cặp khác góc của từng mảnh.
+- Giả thuyết: thêm nhóm 4 hướng ψ + k·90° (ψ = góc hộp bao nhỏ nhất của cặp ở hướng 0°), chỉ dùng cho ghép cặp, làm khung đặc hơn.
+- Phản biện: thêm biến thể cặp làm mỗi lần đặt đơn vị tốn hơn, ít ứng viên hơn.
+- Dự đoán và điều kiện hủy: +0,003; hủy nếu có test giảm mà không test nào tăng.
+
+**Thay đổi** (đúng một thứ): thêm nhóm hướng ψ cho ghép cặp (đặt từng mảnh vẫn dùng các hướng cũ).
+
+**Kết quả** (`experiments/E011/result_dev.json`)
+
+| Chỉ số | Mốc trước (E010) | Sau | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7648 | 0,7624 | −0,0024 |
+| Ghép cặp: tăng / bằng / giảm | | 0 / 36 / 4 | CI95 [−0,0066; −0,0001] |
+| Hợp lệ | 40/40 | 40/40 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 4,0 · 6,3 / CPU 3,5 · 5,6 | 4,0 · 5,9 / CPU 3,5 · 5,2 | |
+
+**Nhận xét**
+- ↓ `set_000341` 8 → 7, `set_000912`, `set_000004`, `set_000681` (−1); không test nào tăng.
+- → Góc của cặp không thêm gì so với góc của từng mảnh (E010), chỉ làm loãng ngân sách.
+
+**Quyết định**
+- `VERDICT: HOÀN TÁC` (cận trên khoảng tin cậy < 0). Đã gỡ mã. Không thử thêm hướng cho cặp.
+
+**Ý tưởng tiếp**
+- Nén khối: gỡ đơn vị nhô ra phải nhất rồi đặt lại (greedy không sửa sai, phiên 1; ax = bề rộng khối + g nên mỗi mm hẹp đi được nhân theo số cột).
 
 ### E010 · Thêm 4 hướng theo góc hộp bao nhỏ nhất của từng mảnh · GIỮ
 
