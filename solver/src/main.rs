@@ -305,10 +305,11 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
             break;
         }
         if *kind == 2 {
-            // khung: chi giu manh lon cua N bo trai nhat, roi lap cung luc moi manh con thieu cho N bo
-            // (E005: theo dien tich giam dan, thay cho lap tung bo); N tang dan tu n tot nhat + 1 toi khi that bai.
-            let mut target = best.n + 1;
-            while target <= k0.0 && !ctx.stop() {
+            // khung: chi giu manh lon cua N bo trai nhat (N = n tot nhat + 1, + 2) de nhuong cho cho manh nho
+            for target in best.n + 1..=(best.n + 2).min(k0.0) {
+                if ctx.stop() {
+                    break;
+                }
                 let mut by_t: Vec<Vec<Item>> = vec![vec![]; pr.qty.len()];
                 for it in pool {
                     by_t[it.t].push(*it);
@@ -318,13 +319,8 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
                     v.sort_by(|a, b| (a.x, a.y).partial_cmp(&(b.x, b.y)).unwrap());
                     trunc.extend(v.iter().take(target * pr.qty[t]).copied());
                 }
-                match tile::fill_target(pr, &trunc, target, ny, ctx) {
-                    Some(items) => {
-                        offer(args, pr, best, &items, ctx.work);
-                        target += 1;
-                    }
-                    None => break,
-                }
+                let items = tile::rim_fill(pr, &trunc, ny, ctx);
+                offer(args, pr, best, &items, ctx.work);
             }
         } else {
             let items = tile::rim_fill(pr, pool, ny, ctx);
