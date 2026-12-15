@@ -6,7 +6,7 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E008, điểm 0.7470; val: E004_val, điểm 0.7618
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E010, điểm 0.7648; val: E004_val, điểm 0.7618
 
 | Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
 |---|---|---|---|---|---|---|---|
@@ -28,6 +28,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E008, điểm 0
 | E008_time | moc giua phien 2: gio that | last_slowest · 1 | KHÔNG ÁP DỤNG | 0.6268 | — | 10/10 | 9f416de (dirty) |
 | E008_val | moc giua phien 2: val | val · 1 | HOÀN TÁC | 0.7622 | +0.0004 [+0.0000, +0.0013] | 100/100 | 9f416de (dirty) |
 | E009 | lap khung ca hai cach, ngan sach moi | dev · 0.1 | HOÀN TÁC | 0.7518 | +0.0048 [+0.0000, +0.0134] | 40/40 | 05d2ca0 |
+| E010 | them huong hop bao nho nhat | dev · 0.1 | GIỮ | 0.7648 | +0.0178 [+0.0052, +0.0297] | 40/40 | eb38ec7 |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** E008 (`c8abd40`), dev 0,7470 ở effort mới (E004: 0,7452; B0: 0,7232).
@@ -108,6 +109,46 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 - Hình cố định đổi sang `set_000943` (`bench/config.json`: medoid trọng số lớn nhất ở dev, 87; tile còn yếu 14–15/20). Theo yêu cầu người dùng, chỉ vẽ hình cho thí nghiệm GIỮ.
 
 ---
+
+### E010 · Thêm 4 hướng theo góc hộp bao nhỏ nhất của từng mảnh · GIỮ
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | 25 phút | `eb38ec7` (`E010`) | dev · 0.1 · 1 | ~20 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: mốc M1/M2: nhóm `extra:needles` 0,276, `extra:concave` 0,452 trên hard; phiên 1: "chỉ 4 góc vuông, cạnh cong của rập quần không ăn khớp"; hình E008 `set_000943`: khe hình nêm giữa các cặp ống quần nghiêng.
+- Giả thuyết: thêm 4 hướng φ + k·90° (φ = góc làm hộp bao của bao lồi nhỏ nhất, tính bằng duyệt mọi cạnh bao lồi; chỉ thêm khi φ lệch góc vuông > 0,5°) cho cả ghép cặp 180° và đặt greedy sẽ làm khung đặc hơn.
+- Phản biện: rập quần thật thường đã đặt thẳng (φ ≈ 0) nên ít mảnh được thêm hướng; gấp đôi số hướng thì mỗi lần đặt tốn gấp đôi, ít ứng viên hơn trong cùng ngân sách.
+- Dự đoán và điều kiện hủy: +0,005 ở dev, lợi lớn ở `needles`; hủy nếu có test xấu mới.
+
+**Thay đổi** (đúng một thứ): danh sách hướng của mỗi loại đa giác: 4 → 8 (khi φ lệch góc vuông). Bản xoay 180° của hướng r giờ tính theo nhóm 4.
+
+**Kết quả** (`experiments/E010/result_dev.json`)
+
+| Chỉ số | Mốc trước (E008) | Sau | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7470 | **0,7648** | +0,0178 |
+| Ghép cặp: tăng / bằng / giảm | | 14 / 25 / 1 | CI95 [+0,0052; +0,0297] |
+| Hợp lệ | 40/40 | 40/40 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 5,0 · 8,3 / CPU 4,5 · 7,6 | 4,0 · 6,3 / CPU 3,5 · 5,6 | |
+
+![E010 trên set_000943: 15 bộ (E008: 14), ống quần nghiêng theo hộp bao nhỏ nhất](experiments/E010/layout_set_000943.png)
+
+![E010 trên set_000015 (đổi nhiều nhất cùng set_000350: +0,083): 10 bộ (E008: 9)](experiments/E010/layout_set_000015.png)
+
+**Nhận xét**
+- ↑ 14 test, đáng kể: `set_000943` 14 → 15 (trọng số 87), `set_000900` 15 → 16 (trọng số 47, nay hơn B0), `set_000139` 12 → 13 (43), `set_000350` 8 → 9 (34), `set_000869` 21 → 22 (33, nay bằng B0), `set_000400` 28 → 30, `set_000107` 28 → 30.
+- ↓ `set_000753` 21 → 20 (trọng số 40): nghi do ngân sách chia cho gấp đôi số hướng; chưa kiểm.
+- Ngoài bench (effort 0.1): `extra_034_needles_0` 22 → 27 (E008 ở effort 1.0: 22).
+- → Góc xoay theo hộp bao nhỏ nhất là bước tăng lớn nhất sau E004; rập quần trong dữ liệu **không** nằm thẳng như giả định ở phần phản biện.
+
+**Quyết định**
+- `VERDICT: GIỮ` (cận dưới khoảng tin cậy +0,0052 > ngưỡng 0,0020).
+
+**Ý tưởng tiếp**
+- Nhiều hướng hơn cho cặp: chọn góc làm hộp bao **của cả cặp** nhỏ nhất (cặp 180° là hình bình hành nghiêng).
+- `set_000753` giảm: kiểm xem có do ngân sách không (chạy effort 0.3).
 
 ### E009 · Lấp khung bằng cả hai cách, trên ngân sách mới · HOÀN TÁC
 
