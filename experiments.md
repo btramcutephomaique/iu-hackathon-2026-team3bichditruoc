@@ -74,6 +74,22 @@ File chạy là bản build của `bb8c63b` (commit kết quả `4815777` / `66d
 - Nhóm trên hard (so M3 phiên 2): needles 0,347 → **0,558**, concave 0,452 → 0,501, many_vertices 0,556 → 0,639, circles_only 0,571 → 0,643, tiny_huge 0,625 → 0,625.
 - Mốc `val_e1.json`, `hard_e1.json` chuyển sang S3_E001.
 
+## Sàng lọc sau S3_E002 (không phải thí nghiệm, không dùng suất)
+
+Để không tốn suất thí nghiệm cho ý thiếu bằng chứng, các biến thể được bật bằng biến môi trường trong một bản build riêng (`out/target_dbg`, mã không commit; bản lưu ở scratchpad) và chạy trên **40 file official không thuộc tầng nào** (chọn ngẫu nhiên seed 31 trong 738 file chưa dùng; danh sách ở scratchpad, không thêm manifest, không chạy lại `make_manifests.py`), effort 0.1, seed 1. Thước đo: tổng n (tile riêng được 685).
+
+| Biến thể | Tổng n · bộ thêm so với tile (gs2 = 1,2·10⁸ work) | Ở gs2 = 6·10⁸ |
+|---|---|---|
+| Bản hiện tại (S3_E002) | 712 · +27 | 719 · +34 |
+| Thu dần dải kiểu sparrow (đặt bộ n+1 bằng greedy trên dải dài, thu 12 mm/bước) | 708 · +23 | — |
+| Kiểm poles trước, bỏ kiểm tra chính xác khi poles đã chồng | 713 · +28 | 719 · +34 |
+| Lần tách ngắn hơn (20 lượt không cải thiện thay vì 50) | 710 · +25 | — |
+| Lấp rìa giữ cả mảnh đã đặt của bộ dở (giai đoạn 2 chèn ít mảnh hơn) | 713 · +28 | 719 · +34 |
+
+Trước đó, trên tập `tune` (12 file, effort 0.1): CD trên 1 mẫu thay vì 3: 213 → 212; thêm 16 góc xoay đều: 213 → 209; thu dải: 213 → 211. Với ngân sách tương đương effort 1.0, thu dải và bản hiện tại cho cùng n trên `set_000074`, `set_000503`, `set_000447`, `set_000735`; thu dải dừng ở 6075 mm trên `set_000074` (thiếu 1,25 % chiều dài).
+
+**Kết luận sàng lọc (đo được):** mọi biến thể nằm trong ±2 bộ trên 40 test, không phân biệt được với nhiễu. Tăng ngân sách giai đoạn 2 gấp 5 lần chỉ thêm 7 bộ (+27 → +34): giai đoạn 2 chạm giới hạn mật độ của cách tách hiện tại, không phải giới hạn tốc độ. Không còn ý tưởng có bằng chứng ⇒ dừng phiên theo PROTOCOL mục 8 và chạy mốc cuối phiên.
+
 ## Kết luận phiên
 
 _(điền cuối phiên)_
