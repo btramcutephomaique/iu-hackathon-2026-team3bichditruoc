@@ -7,17 +7,20 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S3_E001, điểm 0.7809
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S3_E001, điểm 0.7809; val: S3_E001_val, điểm 0.8079
 
 | Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
 |---|---|---|---|---|---|---|---|
 | S3_E001 | giai doan 2 tach chong lan kieu sparrow | dev · 0.1 | GIỮ | 0.7809 | +0.0161 [+0.0072, +0.0264] | 40/40 | bb8c63b (dirty) |
+| S3_E001_hard | M1 phien 3: hard | hard · 1 | ĐẠT | 0.7588 | +0.0473 [+0.0302, +0.0668] | 81/81 | 66d4a0f (dirty) |
+| S3_E001_time | M1 phien 3: gio that | last_slowest · 1 | KHÔNG ÁP DỤNG | 0.6263 | — | 10/10 | 66d4a0f (dirty) |
+| S3_E001_val | M1 phien 3: val | val · 1 | GIỮ | 0.8079 | +0.0223 [+0.0159, +0.0287] | 100/100 | 4815777 |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất chính thức:** E010 của phiên 2 (tag `E010`), dev e0.1 0,7648 · dev e1.0 0,7777 · val e1.0 0,7856 · hard e1.0 0,7115 (ĐẠT) · holdout 0,7729 · giờ thật lớn nhất một mình 38,1 s.
-- **Bản tốt nhất phiên 3:** S3_E001 (`bb8c63b`), dev e0.1 **0,7809** (val/hard đang chạy).
-- **Mốc so sánh:** `bench/baseline/dev_e0.1.json` = S3_E001; `val_e1.json`, `hard_e1.json` = E010.
-- **Mốc đã chạy trong phiên 3:** chưa có.
+- **Bản tốt nhất phiên 3:** S3_E001 (`bb8c63b`), dev e0.1 **0,7809**, val e1.0 **0,8079**, hard **0,7588**.
+- **Mốc so sánh:** `bench/baseline/dev_e0.1.json`, `val_e1.json`, `hard_e1.json` = S3_E001.
+- **Mốc đã chạy trong phiên 3:** M1 sau S3_E001: val e1.0 **0,8079** (GIỮ, +0,0223); hard ĐẠT **0,7588**; giờ thật một mình: 9/10 test ≤ 85,2 s, 1 test chạm hạn 100 s do lỗi (sửa ở S3_E002).
 
 ### Các hướng đã thử
 
@@ -53,7 +56,21 @@ Ngày 2026-12-15, nhánh `research/s3-hybrid` tạo từ `8a4e635` (đầu nhán
 
 ## Mốc
 
-_(chưa có)_
+### M1 (phiên 3) · giữa phiên, sau S3_E001 (thêm giai đoạn lặp mới) · mã `bb8c63b`
+
+File chạy là bản build của `bb8c63b` (commit kết quả `4815777` / `66d4a0f`). `git_dirty` của hard/giờ thật = true chỉ vì file kết quả val chưa commit và mã nháp S3_E002 (thu dải) đang sửa trong cây, chưa build vào `solver/target`.
+
+| Tầng | Effort | Jobs | Điểm TB có trọng số | Tổng n | Hợp lệ | Giờ thật TB · lớn nhất | CPU TB · lớn nhất | Chạm hạn | So với mốc E010 |
+|---|---|---|---|---|---|---|---|---|---|
+| val (`experiments/S3_E001_val`) | 1.0 | 4 | **0,8079** | 1951 (E010: 1896) | 100/100 | 94,2 · 100,3 s | 93,3 · 100,0 s | **47** (song song) | **+0,0223**, CI95 [+0,0159; +0,0287], 51/49/0 → **VERDICT: GIỮ** |
+| hard (`experiments/S3_E001_hard`) | 1.0 | 4 | **0,7588 (ĐẠT)** | 2607 (E010: 2521) | 81/81 | 79,5 · 100,0 s | 78,5 · 100,0 s | 10 (song song) | +0,0473, CI95 [+0,0302; +0,0668], 31/50/0 |
+| 10 test chậm nhất của hard (`experiments/S3_E001_time`) | 1.0 | **1** | — | 167 | 10/10 | 68,8 · **100,0 s** | 68,1 · 98,5 s | **1** (một mình) | M3 phiên 2: lớn nhất 38,1 s |
+
+- Không có dấu hiệu máy ngủ (giờ thật ≈ CPU ở mọi test).
+- **Chạm hạn khi chạy song song (47/100 val, 10/81 hard):** 4 luồng làm mỗi tiến trình chậm ~1,3–1,5 lần, tile + giai đoạn 2 vượt 100 s. Kết quả các test đó bị cắt (vẫn hợp lệ) và phụ thuộc tải máy, nên điểm val/hard ở trên là **cận dưới hơi bi quan** của bản nộp (suy luận: chạy một mình thì giai đoạn 2 có đủ ngân sách).
+- **Chạy một mình:** 9/10 test chậm nhất trong 55–85 s (lớn nhất `extra_017_many_vertices_0` 85,2 s, so với 38,1 s của E010). `extra_015_tiny_huge_2` **chạm hạn 100 s kể cả khi chạy một mình**: lỗi thật (mảnh cao > 1500 mm ở hướng 0° được chèn ra ngoài tấm với phạt 0, vòng tách báo thành công, kiểm tra cuối thất bại, lặp lại tới hạn). n = 0 giống E010 (n_ub 1), nên không mất điểm ở đây, nhưng lỗi có thể làm hỏng giai đoạn 2 ở mọi test có mảnh dài hơn 1500 mm ở hướng gốc. Sửa ở S3_E002.
+- Nhóm trên hard (so M3 phiên 2): needles 0,347 → **0,558**, concave 0,452 → 0,501, many_vertices 0,556 → 0,639, circles_only 0,571 → 0,643, tiny_huge 0,625 → 0,625.
+- Mốc `val_e1.json`, `hard_e1.json` chuyển sang S3_E001.
 
 ## Kết luận phiên
 
@@ -61,7 +78,7 @@ _(điền cuối phiên)_
 
 ---
 
-### S3_E001 · Giai đoạn 2: tách chồng lấn kiểu sparrow trên nền tile E010 · GIỮ (dev) · mốc val/hard đang chạy
+### S3_E001 · Giai đoạn 2: tách chồng lấn kiểu sparrow trên nền tile E010 · GIỮ (dev và val e1.0)
 
 | Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
 |---|---|---|---|---|
@@ -98,7 +115,7 @@ So sánh thêm: E010 ở effort 1.0 trên dev được 0,7777; S3_E001 ở effor
 
 **Quyết định**
 - `VERDICT: GIỮ` (lý do do bench in ra: cận dưới khoảng tin cậy +0,0072 > ngưỡng 0,0020). Mốc `dev_e0.1` chuyển sang S3_E001.
-- Thêm giai đoạn lặp mới ⇒ mốc giữa phiên (val + hard effort 1.0, giờ thật) đang chạy; kết quả ghi ở mục "Mốc".
+- Thêm giai đoạn lặp mới ⇒ mốc giữa phiên M1: val e1.0 **VERDICT: GIỮ** (0,7856 → 0,8079), hard ĐẠT (0,7115 → 0,7588); dev và val cùng GIỮ nên không có xung đột verdict. Chi tiết và lỗi chạm hạn ở mục "Mốc".
 
 **Ý tưởng tiếp**
 - Thu dần dải (kiểu sparrow strip): đặt bộ n+1 bên phải tấm trên dải dài hơn, rồi thu từng bước nhỏ về 6000 mm; bằng chứng: lần thử thất bại kết thúc với 100+ mảnh chồng khi chèn cả bộ một lần (tune `set_000447`, `set_000503`, `set_000074`).
