@@ -24,7 +24,7 @@ use tile::Prob;
 const GAP: f64 = 1.0005;
 const GAP_CHECK: f64 = 1.0002;
 /// Luong viec ung voi effort 1.0 (hieu chinh o buoc 0).
-const WORK_FULL: f64 = 1.2e8;
+const WORK_FULL: f64 = 4.0e8;
 
 struct Args {
     input: String,

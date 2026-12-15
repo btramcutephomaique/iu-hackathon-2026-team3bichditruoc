@@ -202,6 +202,8 @@ pub fn separated(a: &Form, ax: f64, ay: f64, b: &Form, bx: f64, by: f64, g: f64,
             let mut eb = std::mem::take(&mut sc.eb);
             filter_edges(pa, ax, ay, &ra, &mut ea);
             filter_edges(pb, bx, by, &rb, &mut eb);
+            // chi phi loc canh O(na + nb): 1 don vi moi 8 canh
+            *work += ((pa.len() + pb.len()) / 8) as u64;
             let na = pa.len();
             let nb = pb.len();
             let mut ok = true;
