@@ -7,4 +7,4 @@ Nguồn đầy đủ: `experiments.md`. Số đo: tầng dev, effort 0.1, seed 1
 - **Không giúp:** ghép hai lưới theo chiều dài (giới hạn là mật độ khối, không phải đuôi tấm), thứ tự lấp khung, hướng theo hộp bao của cặp, nén khối bằng dựng lại.
 - **Thời gian:** effort 1.0 = 7·10⁸ work (đếm cả duyệt lưới và sinh mảnh khi lát). E010 chạy một mình: CPU lớn nhất 50,9 s. Effort 1.0 so với 0.1 trên dev: +0,0129 (8/0), nên còn chỗ dùng thêm thời gian.
 - **Nhiễu:** hai seed trên dev: |Δ| 0,0019, 8/40 test đổi n; noise_margin 0,002.
-- **Chưa làm:** mốc cuối phiên của E010 (val e1.0, hard, giờ thật, holdout). Holdout chưa chạy lần nào.
+- **Mốc cuối M3 (E010, effort 1.0, seed 1, `1be74ff`):** val 0,7856 (100/100); hard 0,7115 ĐẠT 81/81; holdout 0,7729 (100/100, chạy một lần duy nhất); giờ thật lớn nhất khi chạy một mình 38,1 s. Nhóm yếu: concave 0,452, needles 0,347, many_vertices 0,556.

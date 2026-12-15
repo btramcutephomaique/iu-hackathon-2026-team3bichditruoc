@@ -6,7 +6,7 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E010_dev_e1, điểm 0.7777; val: E004_val, điểm 0.7618
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E010_dev_e1, điểm 0.7777; val: E010_val, điểm 0.7856
 
 | Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
 |---|---|---|---|---|---|---|---|
@@ -30,12 +30,16 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E010_dev_e1, đ
 | E009 | lap khung ca hai cach, ngan sach moi | dev · 0.1 | HOÀN TÁC | 0.7518 | +0.0048 [+0.0000, +0.0134] | 40/40 | 05d2ca0 |
 | E010 | them huong hop bao nho nhat | dev · 0.1 | GIỮ | 0.7648 | +0.0178 [+0.0052, +0.0297] | 40/40 | eb38ec7 |
 | E010_dev_e1 | E010 dev effort 1.0 (do) | dev · 1 | GIỮ | 0.7777 | — | 40/40 | b35cee0 |
+| E010_hard | M3 hard E010 | hard · 1 | ĐẠT | 0.7115 | +0.0224 [+0.0129, +0.0333] | 81/81 | 1be74ff (dirty) |
+| E010_holdout | M3 holdout E010 | holdout · 1 | KHÔNG ÁP DỤNG | 0.7729 | — | 100/100 | 1be74ff (dirty) |
+| E010_time | M3 time E010 | last_slowest · 1 | KHÔNG ÁP DỤNG | 0.6513 | — | 10/10 | 1be74ff (dirty) |
+| E010_val | M3 val E010 | val · 1 | GIỮ | 0.7856 | +0.0238 [+0.0169, +0.0311] | 100/100 | 1be74ff (dirty) |
 | E011 | huong hop bao nho nhat cua cap | dev · 0.1 | HOÀN TÁC | 0.7624 | -0.0024 [-0.0066, -0.0001] | 40/40 | d6d186d |
 | E012 | nen khoi: don vi nho ra phai len dau | dev · 0.1 | HOÀN TÁC | 0.7679 | +0.0031 [-0.0039, +0.0115] | 40/40 | 2e3b414 |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** E010 (`eb38ec7`), dev 0,7648 (E008: 0,7470; E004: 0,7452; B0: 0,7232).
-- **Mốc đã chạy (val / hard / giờ thật / holdout):** M2 sau E008: val e1.0 0,7622; hard ĐẠT; giờ thật lớn nhất 34,4 s (một mình). M1 sau E004: val e1.0 0,7618; hard ĐẠT 81/81 (0,6884); giờ thật lớn nhất 105,2 s (`extra_026_single_piece_0`, chạm hạn, sửa ở E005).
+- **Mốc đã chạy (val / hard / giờ thật / holdout):** **M3 sau E010: val e1.0 0,7856; hard ĐẠT 0,7115; giờ thật lớn nhất 38,1 s (một mình); holdout 0,7729 (lần duy nhất).** M2 sau E008: val e1.0 0,7622; hard ĐẠT; giờ thật lớn nhất 34,4 s (một mình). M1 sau E004: val e1.0 0,7618; hard ĐẠT 81/81 (0,6884); giờ thật lớn nhất 105,2 s (`extra_026_single_piece_0`, chạm hạn, sửa ở E005).
 - **Mức nhiễu đo được (hai seed):** dev, E001: +0,0019, CI95 [−0,0058; +0,0099], 8/40 test đổi n → `noise_margin` = 0,002.
 - **Lượng việc để tile hội tụ / hiệu chỉnh effort 1.0:** bước 0: 4·10⁸ work; E008: đếm đủ, effort 1.0 = 7·10⁸ work (xấu nhất ≈ 76 s chạy một mình).
 
@@ -129,13 +133,43 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 - **Lệch luật (cần người dùng xác nhận):** VERDICT của val là HOÀN TÁC, nhưng E008 **được giữ**, vì: (1) dev GIỮ; (2) val không có test nào kém đi (0 giảm); (3) PROTOCOL mục 3 bắt buộc sửa khi có test chạm hạn, và bản E004 chạm hạn 105 s khi chạy một mình. Mốc `val_e1` vẫn là E004 (bench không ghi đè).
 - Hình cố định đổi sang `set_000943` (`bench/config.json`: medoid trọng số lớn nhất ở dev, 87; tile còn yếu 14–15/20). Theo yêu cầu người dùng, chỉ vẽ hình cho thí nghiệm GIỮ.
 
-## Kết luận phiên (tạm, dừng theo yêu cầu người dùng sau E012)
+### M3 · cuối phiên, bản tốt nhất E010 · commit `1be74ff` (mã E010; cờ dirty chỉ do file log M3 được tạo trước khi chạy)
 
-- **Bản tốt nhất: E010** (mã: tag `E010` = `eb38ec7`; HEAD hiện tại có cùng mã solver sau các revert). dev (effort 0.1, seed 1): **0,7648** so với B0 0,7232 (+0,0416 điểm n/n_ub; tổng n 742 → xem `experiments/E010/result_dev.json`). dev ở effort 1.0: 0,7777 (đo, `--no-save`).
-- **Mốc đã có:** M1 (sau E004) và M2 (sau E008): val e1.0 0,7618 / 0,7622; hard ĐẠT 81/81; giờ thật lớn nhất một mình 105,2 s (M1, đã sửa ở E008) → 34,4 s (M2). E010 đo một mình ngoài bench: CPU lớn nhất 50,9 s (`extra_026_single_piece_0`), test 256 đỉnh 35–39 s.
-- **Mốc cuối phiên CHƯA chạy xong:** đã bắt đầu val e1.0 cho E010 rồi **dừng chủ động** vì người dùng cần cho máy ngủ (máy ngủ giữa chừng sẽ làm hỏng số đo, và holdout chỉ được chạy một lần). **Holdout chưa chạy lần nào** (`bench/holdout_log.json` chưa tồn tại). Việc đầu tiên của phiên sau: chạy M3 cho E010 (val e1.0, hard, giờ thật `--jobs 1`, holdout `--confirm-holdout`).
-- Ngân sách: 12/15 thí nghiệm; 3 GIỮ (E004, E008, E010). Không chạm điều kiện dừng 5 HOÀN TÁC liên tiếp (tối đa 3).
-- **Cần người dùng xác nhận:** (1) quy tắc "nền tile" (Bước 0, từ E002); (2) giữ E008 dù VERDICT val là HOÀN TÁC (mục M2); (3) đề xuất tiêu chí "không kém hơn" cho thay đổi chỉ nhằm an toàn thời gian (E005).
+| Tầng | Effort | Jobs | Điểm TB có trọng số | Tổng n | Hợp lệ | Giờ thật TB · lớn nhất | CPU lớn nhất | Chạm hạn | So với mốc trước |
+|---|---|---|---|---|---|---|---|---|---|
+| val (`experiments/E010_val`) | 1.0 | 7 | **0,7856** | 1896 | 100/100 | 51,7 · 74,3 s | 73,5 s | 0 | M1 (E004) 0,7618: **+0,0238**, CI95 [+0,0169; +0,0311], 42/57/1 → **VERDICT: GIỮ** |
+| hard (`experiments/E010_hard`) | 1.0 | 7 | **0,7115 (ĐẠT)** | 2521 | 81/81 | 35,2 · 100,0 s | 99,7 s | 1 (song song) | M2 (E008) 0,6891: +0,0224, CI95 [+0,0129; +0,0333], 21/59/1 |
+| 10 test chậm nhất của hard (`experiments/E010_time`) | 1.0 | **1** | — | 1802 | 10/10 | 25,0 · **38,1 s** | 38,1 s | 0 | M2: lớn nhất 34,4 s |
+| **holdout** (`experiments/E010_holdout`, lần chạy duy nhất) | 1.0 | 7 | **0,7729** (TB không trọng số 0,7769) | 2030 | 100/100 | 56,5 · 96,6 s | 96,1 s | 0 | chỉ báo cáo |
+
+- Kiểm tra máy ngủ: không test nào có giờ thật ≫ CPU; khe nhỏ nhất 1,0005 mm ở cả bốn lần chạy.
+- Chạm hạn duy nhất là `extra_017_many_vertices_0` trên hard khi chạy **song song 7 luồng** (100,0 s); chạy một mình chỉ 38,1 s. Do tranh CPU, giống M2.
+- Giờ thật khi chạy một mình: lớn nhất 38,1 s (`extra_017_many_vertices_0`), cách hạn 120 s rất xa. Trên holdout có 8 test vượt 80 s CPU khi chạy song song (lớn nhất `set_000545` 96,1 s). **Suy luận, không đo:** theo tỉ lệ song song/một mình trên hard (99,7 → 38,1 s, ≈ 2,6 lần), các test này chạy một mình khoảng 35–40 s. Không đo lại vì holdout chỉ được chạy một lần.
+- Nhóm yếu trên hard: `extra:concave` 0,452 · `extra:needles` 0,347 · `extra:many_vertices` 0,556 · `extra:circles_only` 0,571 · `extra:tiny_huge` 0,625.
+- Holdout gần với val (0,7729 so với 0,7856). Dev ở effort 1.0 là 0,7777. Không thấy dấu hiệu quá khớp với dev/val.
+
+## Kết luận phiên
+
+- **Bản tốt nhất: E010** (tag `E010` = `eb38ec7`; HEAD `1be74ff` có cùng mã solver sau các revert). Gồm: lõi Rust tile, khối 2 bộ từ cặp xoay 180°, khung mảnh lớn + mảnh nhỏ lấp khe, thêm 4 hướng theo hộp bao nhỏ nhất.
+- **Điểm (effort 1.0, seed 1, trừ dòng dev đầu):**
+
+| Tầng | B0 (phiên 1) | E010 |
+|---|---|---|
+| dev · effort 0.1 | 0,7232 | 0,7648 |
+| dev · effort 1.0 | — | 0,7777 |
+| val | — (M1 E004: 0,7618) | **0,7856** |
+| hard | — (M1 E004: 0,6884) | **0,7115**, ĐẠT 81/81 |
+| holdout (một lần) | — | **0,7729**, 100/100 |
+| Giờ thật lớn nhất khi chạy một mình | — | 38,1 s |
+
+- Ngân sách: 12/15 thí nghiệm; 3 GIỮ (E004, E008, E010). Không chạm điều kiện dừng 5 HOÀN TÁC liên tiếp (tối đa 3). Dừng theo yêu cầu người dùng (hết token).
+- **Hướng tiếp theo:** xem bảng "Hướng đáng thử tiếp" ở đầu file. Thứ tự đề xuất:
+  1. Nâng effort 1.0: chạy một mình mới tốn tối đa 38,1 s trên 120 s, và effort 1.0 so với 0.1 tăng dev +0,013 (8 thắng / 0 thua).
+  2. Khởi động lại mạnh hơn thay cho xáo nhẹ.
+  3. Thêm hướng xoay cho mảnh nhỏ khi lấp khe.
+  4. Nhiều ứng viên ngưỡng "mảnh lớn" cho khung.
+  Nhóm yếu trên hard (`concave`, `needles`) chưa có ý tưởng có bằng chứng.
+- **Cần người dùng xác nhận:** (1) quy tắc "nền tile" (Bước 0, từ E002); (2) giữ E008 dù VERDICT val là HOÀN TÁC (mục M2); (3) tiêu chí "không kém hơn" cho thay đổi chỉ nhằm an toàn thời gian (E005).
 
 ---
 

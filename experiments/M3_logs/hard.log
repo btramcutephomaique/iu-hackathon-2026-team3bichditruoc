@@ -1,0 +1,29 @@
+Luu y: chay song song 7 tien trinh; thoi gian dong ho KHONG dang tin, dung cpu_s. Do gio that: --jobs 1.
+Solver: solver/target/release/tile_solver.exe | tang hard (gate, 81 test) | effort 1 | seed 1 | jobs 7 | gioi han 120 s
+  ... 10/81
+  ... 20/81
+  ... 30/81
+  ... 40/81
+  ... 50/81
+  ... 60/81
+  ... 70/81
+  ... 80/81
+
+=== TOM TAT (hard, 81 test, 444 s) ===
+diem n/n_ub    : TB 0.7115   TB co trong so 0.7115
+tong n / WA    : 2521  /  248697049.01 mm^2
+test hop le    : 81 / 81
+thoi gian      : dong ho TB 35.2 s, lon nhat 100.0 s; cpu TB 34.9 s, lon nhat 99.7 s
+CANH BAO GIO   : 2 test dung > 80 s CPU o effort 1.0 (vd extra_017_many_vertices_0): do lai bang --jobs 1, nguy co vuot 120 s
+CHAM HAN CUNG  : 1 test cham han dong ho cua solver (ket qua bi cat, khong thuan theo luong viec)
+theo nhom      : extra:circles_only 0.571; extra:collinear 0.709; extra:concave 0.452; extra:many_vertices 0.556; extra:mirror_pairs 0.679; extra:mixed_circles 0.820; extra:near_rect 0.859; extra:needles 0.347; extra:one_type_40 0.739; extra:random_mix 0.723; extra:single_piece 0.744; extra:tiny_huge 0.625; extra:types_30 0.748; official:bo_to 0.821; official:manh_khong_lo 0.792; official:nhieu_manh_lom 0.751; tile:all_distinct 0.665; tile:identical_many 0.753; tile:near_sheet_half 0.875; tile:perfect_tile 0.955; tile:thin_long 0.721
+5 test cham nhat: extra_017_many_vertices_0 99.7s, extra_018_many_vertices_1 86.9s, extra_019_many_vertices_2 79.3s, extra_027_single_piece_1 72.8s, set_000678 71.1s
+moc truoc do   : diem TB co trong so 0.6891 (commit 9f416de, 2026-12-15 19:12:56)
+so ghep cap    : +0.0224  CI95 [+0.0129, +0.0333]   21 tang / 59 bang / 1 giam / 0 xau moi
+tang nhieu nhat: extra_007_mixed_circles_3 +0.200, extra_006_mixed_circles_2 +0.167, tile_003_identical_many_3 +0.158, extra_028_types_30_0 +0.143, extra_034_needles_0 +0.129
+giam nhieu nhat: set_000843 -0.024
+ket qua        : experiments/E010_hard/result_hard.json
+Da ghi moc: bench/baseline/hard_e1.json
+Ly do: moi test hop le va dung gio (81/81)
+VERDICT: ĐẠT
+HARD_EXIT 0

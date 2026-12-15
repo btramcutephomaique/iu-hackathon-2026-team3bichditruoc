@@ -1,0 +1,25 @@
+Luu y: chay song song 7 tien trinh; thoi gian dong ho KHONG dang tin, dung cpu_s. Do gio that: --jobs 1.
+Solver: solver/target/release/tile_solver.exe | tang holdout (report, 100 test) | effort 1 | seed 1 | jobs 7 | gioi han 120 s
+  ... 10/100
+  ... 20/100
+  ... 30/100
+  ... 40/100
+  ... 50/100
+  ... 60/100
+  ... 70/100
+  ... 80/100
+  ... 90/100
+  ... 100/100
+
+=== TOM TAT (holdout, 100 test, 926 s) ===
+diem n/n_ub    : TB 0.7769   TB co trong so 0.7729
+tong n / WA    : 2030  /  217340552.76 mm^2
+test hop le    : 100 / 100
+thoi gian      : dong ho TB 56.5 s, lon nhat 96.6 s; cpu TB 56.1 s, lon nhat 96.1 s
+CANH BAO GIO   : 8 test dung > 80 s CPU o effort 1.0 (vd set_000370): do lai bang --jobs 1, nguy co vuot 120 s
+5 test cham nhat: set_000545 96.1s, set_000172 91.3s, set_000009 87.7s, set_000215 86.7s, set_000370 84.9s
+ket qua        : experiments/E010_holdout/result_holdout.json
+holdout da chay 0 lan truoc do (xem bench/holdout_log.json)
+Ly do: tang chi de bao cao, khong dung de quyet dinh
+VERDICT: KHÔNG ÁP DỤNG
+HOLDOUT_EXIT 0
