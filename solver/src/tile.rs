@@ -97,7 +97,8 @@ pub fn build_block_units(pr: &Prob, units: &[Vec<Unit>], h: f64, ny: usize, ctx:
 pub fn make_pair(pr: &Prob, t: usize, r: usize, ctx: &mut Ctx) -> Unit {
     let g = ctx.g;
     let nf = pr.forms[t].len();
-    let r2 = (r + nf / 2) % nf; // hinh tron: nf = 1 -> r2 = r
+    // ban xoay 180 do: forms nhom 4 huong (0, 90, 180, 270 [, phi + ...]); hinh tron: nf = 1 -> r2 = r
+    let r2 = if nf == 1 { r } else { (r / 4) * 4 + (r % 4 + 2) % 4 };
     let a = &pr.forms[t][r];
     let b = &pr.forms[t][r2];
     let ok = |dx: f64, dy: f64, ctx: &mut Ctx| crate::geom::separated(a, 0.0, 0.0, b, dx, dy, g, &mut ctx.sc, &mut ctx.work);
