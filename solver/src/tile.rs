@@ -289,6 +289,33 @@ pub fn best_tiling(pr: &Prob, blk: &[Item], nb: usize, ctx: &mut Ctx) -> Option<
     best.map(|(_, p, l)| (p, l))
 }
 
+/// E005: lap cung luc moi manh con thieu cho `target` bo, theo dien tich giam dan (manh vua cua moi bo
+/// truoc, manh nho lap khe sau). Mot manh khong vua thi that bai (tra ve None).
+pub fn fill_target(pr: &Prob, pool: &[Item], target: usize, ny: usize, ctx: &mut Ctx) -> Option<Vec<Item>> {
+    let sheet = pr.sheet();
+    let mut lay = Layout::new(sheet, pool.len() * 2 + 64);
+    for it in pool {
+        lay.add(*it);
+    }
+    let cnt = pr.counts(pool);
+    let mut need: Vec<usize> = Vec::new();
+    for t in 0..pr.qty.len() {
+        for _ in cnt[t]..(target * pr.qty[t]).max(cnt[t]) {
+            need.push(t);
+        }
+    }
+    need.sort_by(|a, b| pr.area[*b].partial_cmp(&pr.area[*a]).unwrap());
+    for &t in &need {
+        if ctx.stop() {
+            return None;
+        }
+        let rots = pr.rots(t);
+        let it = place_piece(&mut lay, &pr.forms, t, &rots, &sheet, ny, ctx)?;
+        lay.add(it);
+    }
+    Some(lay.alive_items().copied().collect())
+}
+
 /// Lap ria: tu bo cuc goc, them lan luot cac manh con thieu cho bo n+1, n+2, ...
 pub fn rim_fill(pr: &Prob, pool: &[Item], ny: usize, ctx: &mut Ctx) -> Vec<Item> {
     let sheet = pr.sheet();
