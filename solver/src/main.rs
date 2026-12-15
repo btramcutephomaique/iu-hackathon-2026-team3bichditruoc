@@ -233,7 +233,8 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
         pair_units.push(pair_vars[t].clone());
     }
     let limit1 = (ctx.limit as f64 * 0.35) as u64;
-    let mut cands: Vec<((usize, usize), Vec<Item>)> = Vec::new();
+    // ung vien: (khoa, loai khoi 0 = 1 bo / 1 = cap 180, cach lat)
+    let mut cands: Vec<((usize, usize), usize, tile::Tiling)> = Vec::new();
     for &h in &hd {
         if ctx.work > limit1 && !cands.is_empty() {
             break;
@@ -244,10 +245,10 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
         for kind in 0..2 {
             let blk = if kind == 0 { tile::build_block(pr, &order, h, ny, ctx) } else { tile::build_block_units(pr, &pair_units, h, ny, ctx) };
             let Some(blk) = blk else { continue };
-            let Some((pool, _lat)) = tile::best_tiling(pr, &blk, nb, ctx) else { continue };
-            let k = pr.key(&pool);
-            offer(args, pr, best, &pool, ctx.work);
-            cands.push((k, pool));
+            let Some(til) = tile::best_tiling(pr, &blk, nb, ctx) else { continue };
+            let k = pr.key(&til.pool);
+            offer(args, pr, best, &til.pool, ctx.work);
+            cands.push((k, kind, til));
         }
     }
     // Khoi dong lai ngau nhien (theo seed) khi con ngan sach giai doan 1: xao nhe thu tu, doi h va ny.
@@ -261,27 +262,57 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
         }
         let h = hd[rng.below(hd.len())];
         let nyr = [12, 16, 24, 32][rng.below(4)];
-        let blk = if rng.below(2) == 0 {
+        let kind = rng.below(2);
+        let blk = if kind == 0 {
             tile::build_block(pr, &ord, h, nyr, ctx)
         } else {
             let pu: Vec<Vec<Unit>> = ord.iter().map(|&t| pair_vars[t].clone()).collect();
             tile::build_block_units(pr, &pu, h, nyr, ctx)
         };
         let Some(blk) = blk else { continue };
-        let Some((pool, _lat)) = tile::best_tiling(pr, &blk, nb, ctx) else { continue };
-        let k = pr.key(&pool);
-        offer(args, pr, best, &pool, ctx.work);
-        cands.push((k, pool));
+        let Some(til) = tile::best_tiling(pr, &blk, nb, ctx) else { continue };
+        let k = pr.key(&til.pool);
+        offer(args, pr, best, &til.pool, ctx.work);
+        cands.push((k, kind, til));
     }
     eprintln!("stage1: cands={} work={} t={:.2}s best={}", cands.len(), ctx.work, ctx.t0.elapsed().as_secs_f64(), best.n);
     cands.sort_by(|a, b| b.0.cmp(&a.0));
-    for (_, pool) in &cands {
+    let mut rim_cands: Vec<((usize, usize), Vec<Item>)> = cands.iter().map(|(k, _, t)| (*k, t.pool.clone())).collect();
+
+    // E003: ghep hai luoi theo chieu dai giua cac cach lat tot nhat (tot nhat moi loai khoi + tot nhat chung, toi da 4).
+    let mut top: Vec<usize> = Vec::new();
+    for kind in 0..2 {
+        if let Some(i) = cands.iter().position(|c| c.1 == kind) {
+            top.push(i);
+        }
+    }
+    for i in 0..cands.len() {
+        if top.len() >= 4 {
+            break;
+        }
+        if !top.contains(&i) {
+            top.push(i);
+        }
+    }
+    let limit2 = (ctx.limit as f64 * 0.5) as u64;
+    let others: Vec<&tile::Tiling> = cands.iter().map(|c| &c.2).collect();
+    for &i in &top {
+        if ctx.work > limit2 || ctx.stop() {
+            break;
+        }
+        if let Some((items, k)) = tile::compose(pr, &cands[i].2, &others, ctx) {
+            offer(args, pr, best, &items, ctx.work);
+            rim_cands.push((k, items));
+        }
+    }
+    eprintln!("compose: work={} t={:.2}s best={}", ctx.work, ctx.t0.elapsed().as_secs_f64(), best.n);
+    rim_cands.sort_by(|a, b| b.0.cmp(&a.0));
+    for (_, pool) in &rim_cands {
         if ctx.stop() {
             break;
         }
         let items = tile::rim_fill(pr, pool, ny, ctx);
         offer(args, pr, best, &items, ctx.work);
-        eprintln!("rim: n={} work={} t={:.2}s", pr.n_sets(&pr.counts(&items)), ctx.work, ctx.t0.elapsed().as_secs_f64());
     }
 }
 

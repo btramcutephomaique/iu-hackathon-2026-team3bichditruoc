@@ -102,7 +102,7 @@ pub fn make_pair(pr: &Prob, t: usize, r: usize, ctx: &mut Ctx) -> Unit {
     let b = &pr.forms[t][r2];
     let ok = |dx: f64, dy: f64, ctx: &mut Ctx| crate::geom::separated(a, 0.0, 0.0, b, dx, dy, g, &mut ctx.sc, &mut ctx.work);
     let mut best: Option<(f64, f64, f64)> = None; // (dien tich, dx, dy)
-    let mut consider = |dx: f64, dy: f64, best: &mut Option<(f64, f64, f64)>| {
+    let consider = |dx: f64, dy: f64, best: &mut Option<(f64, f64, f64)>| {
         let w = a.w.max(dx + b.w) - 0f64.min(dx);
         let h = a.h.max(dy + b.h) - 0f64.min(dy);
         let area = w * h;
@@ -242,6 +242,12 @@ pub fn find_by(pr: &Prob, blk: &[Item], ax: f64, bx: f64, ctx: &mut Ctx) -> f64 
 
 /// Lat khoi len tam theo luoi, lay moi manh nam tron trong tam.
 pub fn tile(pr: &Prob, blk: &[Item], lat: &Lattice, ox: f64, oy: f64) -> Vec<Item> {
+    tile_x(pr, blk, lat, ox, oy, 0.0, pr.l)
+}
+
+/// Nhu `tile` nhung chi lay manh nam tron trong dai x thuoc [xa, xb].
+#[allow(clippy::too_many_arguments)]
+pub fn tile_x(pr: &Prob, blk: &[Item], lat: &Lattice, ox: f64, oy: f64, xa: f64, xb: f64) -> Vec<Item> {
     let bb = block_bb(blk);
     let eps = 1e-7;
     let mut out = Vec::new();
@@ -250,13 +256,13 @@ pub fn tile(pr: &Prob, blk: &[Item], lat: &Lattice, ox: f64, oy: f64) -> Vec<Ite
     for j in j0..=j1 {
         let y = oy + j as f64 * lat.by;
         let rowx = ox + j as f64 * lat.bx;
-        let i0 = ((-bb.w() - rowx) / lat.ax).floor() as i64;
-        let i1 = ((pr.l - rowx) / lat.ax).ceil() as i64;
+        let i0 = ((xa - bb.w() - rowx) / lat.ax).floor() as i64;
+        let i1 = ((xb - rowx) / lat.ax).ceil() as i64;
         for i in i0..=i1 {
             let x = rowx + i as f64 * lat.ax;
             for it in blk {
                 let b = it.bb.shift(x, y);
-                if b.x0 >= -eps && b.y0 >= -eps && b.x1 <= pr.l + eps && b.y1 <= pr.w + eps {
+                if b.x0 >= xa - eps && b.y0 >= -eps && b.x1 <= xb + eps && b.y1 <= pr.w + eps {
                     out.push(Item { t: it.t, r: it.r, x: it.x + x, y: it.y + y, bb: b });
                 }
             }
@@ -265,10 +271,20 @@ pub fn tile(pr: &Prob, blk: &[Item], lat: &Lattice, ox: f64, oy: f64) -> Vec<Ite
     out
 }
 
+/// Mot cach lat: khoi, luoi, do lech goc va tap manh gom duoc tren tam.
+#[derive(Clone)]
+pub struct Tiling {
+    pub pool: Vec<Item>,
+    pub blk: Vec<Item>,
+    pub lat: Lattice,
+    pub ox: f64,
+    pub oy: f64,
+}
+
 /// Tim luoi tot nhat cho khoi: ax nho nhat, thu nb gia tri bx, chon theo so bo gom duoc tren tam.
-pub fn best_tiling(pr: &Prob, blk: &[Item], nb: usize, ctx: &mut Ctx) -> Option<(Vec<Item>, Lattice)> {
+pub fn best_tiling(pr: &Prob, blk: &[Item], nb: usize, ctx: &mut Ctx) -> Option<Tiling> {
     let ax = find_ax(pr, blk, ctx);
-    let mut best: Option<((usize, usize), Vec<Item>, Lattice)> = None;
+    let mut best: Option<((usize, usize), Tiling)> = None;
     for jb in 0..nb {
         if ctx.stop() {
             break;
@@ -278,15 +294,70 @@ pub fn best_tiling(pr: &Prob, blk: &[Item], nb: usize, ctx: &mut Ctx) -> Option<
         let lat = Lattice { ax, bx, by };
         for fx in [0.0, 0.25, 0.5, 0.75] {
             for fy in [0.0, 0.25, 0.5, 0.75] {
-                let pool = tile(pr, blk, &lat, -fx * ax, -fy * by);
+                let (ox, oy) = (-fx * ax, -fy * by);
+                let pool = tile(pr, blk, &lat, ox, oy);
                 let k = pr.key(&pool);
-                if best.as_ref().is_none_or(|(bk, _, _)| k > *bk) {
-                    best = Some((k, pool, lat));
+                if best.as_ref().is_none_or(|(bk, _)| k > *bk) {
+                    best = Some((k, Tiling { pool, blk: blk.to_vec(), lat, ox, oy }));
                 }
             }
         }
     }
-    best.map(|(_, p, l)| (p, l))
+    best.map(|(_, t)| t)
+}
+
+/// E003: ghep hai luoi theo chieu dai. Lay k cot dau cua luoi `a` (manh nam tron trong [0, X]),
+/// phan duoi [s, L] voi s = max_x(phan a) + g lat bang cach lat tot nhat trong `others`
+/// (moi cach lat thu 4 do lech goc theo x). Hai phan cach nhau >= g theo hop bao nen khong can kiem va cham.
+pub fn compose(pr: &Prob, a: &Tiling, others: &[&Tiling], ctx: &mut Ctx) -> Option<(Vec<Item>, (usize, usize))> {
+    let g = ctx.g;
+    let bba = block_bb(&a.blk);
+    let mut best: Option<((usize, usize), Vec<Item>)> = None;
+    let mut k = 1;
+    loop {
+        if ctx.stop() {
+            break;
+        }
+        let x_cut = a.ox + bba.w() + (k - 1) as f64 * a.lat.ax;
+        if x_cut >= pr.l {
+            break;
+        }
+        k += 1;
+        if x_cut <= 0.0 {
+            continue;
+        }
+        let pa = tile_x(pr, &a.blk, &a.lat, a.ox, a.oy, 0.0, x_cut);
+        if pa.is_empty() {
+            continue;
+        }
+        let s0 = pa.iter().map(|it| it.bb.x1).fold(0.0, f64::max) + g + 1e-6;
+        let ca = pr.counts(&pa);
+        let mut kbest: Option<((usize, usize), Vec<Item>)> = None;
+        for b in others {
+            for f in [0.0, 0.25, 0.5, 0.75] {
+                let pb = tile_x(pr, &b.blk, &b.lat, s0 - f * b.lat.ax, b.oy, s0, pr.l);
+                ctx.work += (pb.len() / 16) as u64 + 1;
+                let mut c = ca.clone();
+                for it in &pb {
+                    c[it.t] += 1;
+                }
+                let n = pr.n_sets(&c);
+                let prog: usize = (0..pr.qty.len()).map(|t| c[t].min((n + 1) * pr.qty[t])).sum();
+                let key = (n, prog);
+                if kbest.as_ref().is_none_or(|(bk, _)| key > *bk) {
+                    kbest = Some((key, pb));
+                }
+            }
+        }
+        if let Some((key, pb)) = kbest {
+            if best.as_ref().is_none_or(|(bk, _)| key > *bk) {
+                let mut all = pa.clone();
+                all.extend(pb);
+                best = Some((key, all));
+            }
+        }
+    }
+    best.map(|(k, v)| (v, k))
 }
 
 /// Lap ria: tu bo cuc goc, them lan luot cac manh con thieu cho bo n+1, n+2, ...
