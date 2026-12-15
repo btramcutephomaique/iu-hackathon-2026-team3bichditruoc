@@ -1,28 +1,56 @@
-# IT Hackathon 2026 – Repo chung của team
+# IT Hackathon 2026 – Repo nền cho bài toán nesting (xếp rập vải)
 
-Bài toán: **nesting 2D / lập sơ đồ cắt vải** (tấm vải 6000 × 1500 mm, xếp nhiều bộ mảnh rập nhất có thể, xoay tự do, không lật, khe cắt ≥ 1 mm).
+Nhánh `main` là **điểm xuất phát sạch**: chỉ có đề bài, checker và dữ liệu, chưa có solver nào. Clone về để bắt đầu một đợt thí nghiệm mới.
+
+Bài toán: tấm vải 6000 × 1500 mm, xếp nhiều **bộ** mảnh rập hoàn chỉnh nhất có thể, xoay tự do, không lật, khe cắt ≥ 1 mm, mỗi test tối đa 2 phút.
+
+## Cấu trúc
 
 | Thư mục | Nội dung |
 |---|---|
-| [`checker/`](checker/README_checker.md) | Checker dùng chung (bản tự dựng, mô phỏng checker của BTC) + test + script audit dataset. **Đã đóng băng**, không sửa nếu chưa báo cả nhóm. |
-| [`dataset/official/`](dataset/README.md) | 1000 file huấn luyện của BTC (`train/set_000000.json` … `set_000999.json`). |
-| [`dataset/extra/`](dataset/README.md) | 45 file do team tự sinh để phủ các trường hợp BTC không có (hình tròn, mảnh lõm, 256 đỉnh…). |
-| `solver/solve.py` | Solver Python (bản E006, 566 bộ trên tập `fast`). **Đọc [`docs/BAO_CAO_THI_NGHIEM.pdf`](docs/BAO_CAO_THI_NGHIEM.pdf) trước** (báo cáo có hình minh họa), rồi `experiments.md`. |
-| `dataset/tools/gen_extra.py` | Script sinh `dataset/extra` (seed cố định, tái lập được). |
+| [`docs/`](docs/) | Đề thi gốc của BTC (`De_thi_IT_Hackathon_2026.docx`) và [`CONTEXT.md`](docs/CONTEXT.md): bản tóm tắt đề, đọc trước. |
+| [`dataset/`](dataset/README.md) | `official/`: 1000 file huấn luyện của BTC. `extra/`: 45 ca biên tự sinh (hình tròn, mảnh lõm, 256 đỉnh, mảnh siêu nhỏ/lớn…) để thử độ bền. `tools/gen_extra.py` sinh lại `extra` (seed cố định). |
+| [`checker/`](checker/README_checker.md) | Checker dùng chung (bản tự dựng mô phỏng checker của BTC), test và script audit dataset. Chỉ cần Python 3, không cần `pip install`. **Đã đóng băng**, không sửa nếu chưa báo cả nhóm. |
 
 ## Bắt đầu nhanh
 
 ```powershell
-git clone <link-repo>
-cd <thu-muc-repo>
+git clone https://github.com/btramcutephomaique/iu-hackathon-2026-team3doithong.git
+cd iu-hackathon-2026-team3doithong
 python checker/checker.py checker/examples/example_input.json checker/examples/example_output_ok.json
 python -m unittest discover -s checker -v
 ```
 
-Chỉ cần Python 3 (chuẩn thư viện, không cần `pip install`). Chi tiết: [`checker/README_checker.md`](checker/README_checker.md).
+## Nối solver của bạn với checker
 
-## Quy ước chung
+Mỗi solver là một chương trình dòng lệnh, ngôn ngữ tùy chọn:
 
-- Mỗi solver là CLI `solve input.json output.json`; so sánh bằng cùng một checker.
-- Khi xuất kết quả: in tọa độ ≥ 9 chữ số thập phân và chừa khe ~1.001 mm.
-- Không commit file kết quả lớn hay tài liệu riêng (đã có trong `.gitignore`).
+```
+<lệnh solver> input.json output.json
+```
+
+Định dạng input/output nằm trong [`docs/CONTEXT.md`](docs/CONTEXT.md) và [`checker/README_checker.md`](checker/README_checker.md). Chấm một kết quả:
+
+```powershell
+python checker/checker.py dataset/official/train/set_000000.json output.json --strict
+```
+
+Để so sánh nhiều solver cho công bằng: cùng dataset, cùng checker, giới hạn 120 s mỗi test, solver có hạn chót nội bộ khoảng 90 s, và chỉ so sánh tổng số bộ n trên cùng một tập test. Gợi ý chạy thử: vài chục file `official` trải đều các cỡ, thêm toàn bộ `extra` để kiểm tra không crash và không xuất bố cục sai.
+
+## Quy ước
+
+- In tọa độ ≥ 9 chữ số thập phân và chừa khe ~1,001 mm.
+- Solver chạy offline; không nhận diện test theo tên file/hash để trả bố cục dựng sẵn.
+- Khai báo mọi thư viện, công cụ, đoạn mã mượn và AI đã dùng (thể lệ yêu cầu trung thực).
+
+## Cách đưa một đợt thí nghiệm lên repo
+
+**Không merge nhánh thí nghiệm vào `main`.** `main` luôn giữ sạch như hiện tại để người khác bắt đầu lại từ đầu.
+
+1. Tách nhánh từ `main`: `git checkout -b experiment/<ten-doi-hoac-nguoi>-<huong-di>`.
+2. Thêm vào nhánh đó chỉ những thứ cần để người khác chạy lại và hiểu: mã solver, script chạy thử/so sánh, dữ liệu phụ nếu có, các file kết quả đo tốt nhất, một README nói cách chạy, và **một tài liệu tổng hợp quá trình nghiên cứu** (PDF hoặc Markdown: hướng đi, số đo, điểm yếu).
+3. Không đưa lên: file cấu hình hay ghi chú riêng của công cụ AI, thư mục kết quả chạy (`out/`), cache, ảnh tạm, tài liệu nội bộ.
+4. Commit thường xuyên với thông điệp rõ (làm gì, số đo trước và sau), rồi `git push -u origin <ten-nhanh>`.
+5. Nếu mở PR thì để so sánh/review, **không bấm merge vào `main`**.
+
+Ví dụ một nhánh đã làm theo cách này: `research/e001-e006-target-blf` (solver Python tham lam kiểu Bottom-Left Fill, kèm báo cáo PDF).

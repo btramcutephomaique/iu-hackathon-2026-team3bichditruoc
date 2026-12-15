@@ -6,12 +6,9 @@ __pycache__/
 .claude/
 # tai lieu goc / ghi chu rieng, khong dua len repo
 archived docs/
-CONTEXT.md
+/CONTEXT.md
 # ban clone tam cua dataset BTC (da co ban sach o dataset/official)
 dataset/ITHackathon/
 # ket qua chay solver
 out/
 *.out.json
-
-# bench
-bench/last_*.json
