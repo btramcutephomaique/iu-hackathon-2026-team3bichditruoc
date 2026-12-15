@@ -3,6 +3,7 @@
 
     python tools/exp_summary.py          # ghi de noi dung giua <!-- SUMMARY:START --> va <!-- SUMMARY:END -->
     python tools/exp_summary.py --print  # chi in ra
+    python tools/exp_summary.py --all    # moi thu muc (mac dinh chi tien to cua phien hien tai, PREFIX)
 
 Khong sua phan nao khac cua experiments.md. Cac so trong bang lay thang tu file ket qua cua bench.py (khong go tay).
 """
@@ -13,11 +14,14 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 START, END = "<!-- SUMMARY:START -->", "<!-- SUMMARY:END -->"
+# Phien 3: chi tom tat thu muc experiments/S3_* (phien 2 nam o research/session2_experiments.md).
+PREFIX = "S3_"
 
 
 def build():
+    pat = "*" if "--all" in sys.argv else PREFIX + "*"
     rows = [json.load(open(p, encoding="utf-8"))
-            for p in sorted(glob.glob(os.path.join(ROOT, "experiments", "*", "result_*.json")))]
+            for p in sorted(glob.glob(os.path.join(ROOT, "experiments", pat, "result_*.json")))]
     if not rows:
         return "Chưa có thí nghiệm nào (chưa có file `experiments/*/result_*.json`)."
     lines = ["| Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |",

@@ -1,4 +1,4 @@
-# Giao thức nghiên cứu (phiên 2, nhánh `research/s2-rust-tile`)
+# Giao thức nghiên cứu (phiên 3, nhánh `research/s3-hybrid`; luật đo giữ nguyên từ phiên 2)
 
 Tài liệu này là **nguồn sự thật** về cách đo và cách quyết định. Mọi con số và quy tắc ở đây khớp với `bench.py`, `tools/benchlib.py`, `bench/config.json` (nếu có). Muốn đổi quy tắc: sửa code **và** tài liệu này trong cùng một commit, ghi lý do vào `experiments.md`.
 
@@ -6,7 +6,7 @@ Tài liệu này là **nguồn sự thật** về cách đo và cách quyết đ
 
 Tấm vải 6000 × 1500 mm; một "bộ" là danh sách mảnh (đa giác, có thể lõm, hoặc hình tròn) kèm `quantity`. Xếp được nhiều bộ hoàn chỉnh nhất. Xoay tự do, không lật, khe giữa mọi cặp mảnh ≥ 1 mm, tối đa 2 phút mỗi test. Xếp hạng theo `WA = L·W − n·A_bộ` (nhỏ hơn là tốt), hòa thì chạy nhanh hơn thắng. Chi tiết đề: `docs/CONTEXT.md`.
 
-Hướng nghiên cứu của phiên này: **lát gạch (tile)**. Dựng một khối gọn (1 bộ, hoặc 2 bộ xoay 180° đan nhau), tìm vector tịnh tiến nhỏ nhất giữ khe ≥ 1 mm, lát khối lên tấm rồi lấp phần rìa bằng greedy. Lõi viết bằng **Rust** (`solver/`), công cụ đo bằng Python. Phiên 1 (Python, bottom-left fill) nằm ở `archive/session1/`, tóm tắt ở `research/session1_findings.md`.
+Hướng phiên 3: **lai**: giữ tile E010 làm giai đoạn 1, giai đoạn 2 dùng thời gian còn lại để tối ưu chồng lấn kiểu sparrow (thêm bộ n+1 cho chồng tạm, tách bằng dời/xoay từng mảnh, phạt GLS), nhận bộ mới khi hết chồng và khe ≥ 1 mm. Mã thí nghiệm `S3_Exxx`. Hướng phiên 2 (tham khảo): **lát gạch (tile)**. Dựng một khối gọn (1 bộ, hoặc 2 bộ xoay 180° đan nhau), tìm vector tịnh tiến nhỏ nhất giữ khe ≥ 1 mm, lát khối lên tấm rồi lấp phần rìa bằng greedy. Lõi viết bằng **Rust** (`solver/`), công cụ đo bằng Python. Phiên 1 (Python, bottom-left fill) nằm ở `archive/session1/`, tóm tắt ở `research/session1_findings.md`.
 
 ## 2. Hợp đồng CLI của solver
 
@@ -70,6 +70,11 @@ Test nào cũng chấm bằng `checker/checker.py` (đóng băng, **không sửa
 - `bench.py` luôn in dòng cuối `VERDICT: ...`; không tự diễn giải khác. Khi GIỮ/ĐẠT, mốc được ghi đè (trừ `--no-save`).
 - **Đo nhiễu:** chạy bản baseline với `--seed 1` (lập mốc), rồi chạy lại cùng solver với `--seed 2 --no-save`. Chênh lệch trung bình và khoảng tin cậy in ra là mức nhiễu của seed; nếu |Δ| đáng kể hãy đặt `noise_margin` trong `bench/config.json` bằng mức đó. Với solver tất định theo seed, hai lần chạy cùng seed phải giống hệt nhau.
 - Đổi tập test hoặc đổi cách chấm (hiếm): phải dùng `--reset-baseline`, ghi lý do vào `experiments.md`.
+
+## 5b. Luật bổ sung (người dùng chốt 15/12/2026, áp dụng từ phiên 3)
+
+- **Hướng mới trên nền riêng:** tối đa 3 thí nghiệm; sau 3 lần chưa có VERDICT GIỮ so với bản tốt nhất chính thức thì bỏ hướng, quay về bản chính thức. Trước khi mở nền phải ghi vì sao bản đầu có thể yếu và thí nghiệm nào dự kiến khắc phục. Bản tốt nhất chính thức không bao giờ bị thay bằng bản kém hơn.
+- **Thay đổi chỉ nhằm an toàn thời gian:** nhận nếu cận dưới CI95 ≥ −noise_margin và không có test xấu mới.
 
 ## 6. Mốc kiểm tra (milestone)
 

@@ -1,27 +1,21 @@
-# Prompt khởi động phiên nghiên cứu 2
+# Prompt khởi động phiên nghiên cứu 3 (lai tile + sparrow)
 
-Dán nguyên khối dưới đây vào một phiên Claude Code mới, mở ở thư mục gốc repo, đang ở nhánh `research/s2-rust-tile`. Có thể sửa con số ngân sách trước khi dán.
+Dán nguyên khối dưới đây vào một phiên Claude Code mới, mở ở thư mục gốc repo, đang ở nhánh `research/s3-hybrid`. Prompt phiên 2 lưu ở `research/session2_kickstart_prompt.md`.
 
 ```
-Bạn là agent nghiên cứu của đội IT Hackathon 2026 (bài toán xếp rập vải, tấm 6000×1500 mm, khe ≥ 1 mm, tối đa 2 phút mỗi test). Hãy chạy phiên nghiên cứu 2 trên nhánh research/s2-rust-tile, trả lời tôi bằng tiếng Việt.
+Bạn là agent nghiên cứu của đội IT Hackathon 2026 (bài toán xếp rập vải, tấm 6000×1500 mm, khe ≥ 1 mm, tối đa 2 phút mỗi test). Hãy chạy phiên nghiên cứu 3 trên nhánh research/s3-hybrid, trả lời tôi bằng tiếng Việt.
 
-Mục tiêu: xây solver bằng Rust theo hướng lát gạch (tile): dựng một khối gọn (1 bộ, hoặc 2 bộ xoay 180° đan nhau), tìm vector lát nhỏ nhất giữ khe ≥ 1 mm, lát lên tấm, lấp rìa; rồi cải tiến bằng vòng lặp thí nghiệm. Điểm xếp hạng là WA = L·W − n·A_bộ nên chất lượng đứng trước tốc độ.
+Bối cảnh: solver Rust tile E010 (phiên 2) đạt dev 0,7648 (effort 0.1) / 0,7777 (effort 1.0), val 0,7856, hard ĐẠT 0,7115, holdout 0,7729, giờ thật lớn nhất 38,1 s khi chạy một mình. Độ phủ tấm của tile (~77 % trên val) còn xa 80–88 %; tinh chỉnh khối cuối phiên 2 (E011, E012) thất bại.
 
-Bắt đầu bằng việc đọc, theo thứ tự: CLAUDE.md, docs/PROTOCOL.md, experiments.md, research/session1_findings.md, research/nesting_sota_2026.md, docs/CONTEXT.md. Mọi luật đo, tầng test, verdict, mốc và điều kiện dừng nằm trong docs/PROTOCOL.md; hãy làm theo, đừng tự đổi. Muốn đổi luật thì nói với tôi và ghi lý do vào experiments.md.
+Mục tiêu: hướng lai. Giai đoạn 1 giữ nguyên tile (ghi ngay lời giải hợp lệ). Giai đoạn 2 dùng thời gian còn lại để tối ưu chồng lấn kiểu sparrow trên tấm cố định 6000×1500: thêm bộ n+1 (mảnh được chồng tạm), giảm phạt chồng lấn bằng dời/xoay từng mảnh (lấy mẫu + coordinate descent, trọng số kiểu GLS); khi hết chồng và mọi khe ≥ 1 mm (kernel chính xác hiện có) thì nhận bộ mới và thử n+2. Luôn giữ lời giải tốt nhất nên không bao giờ kém tile, trừ khi tile bị cắt ngân sách (nói rõ nếu có).
 
-Làm tuần tự:
-1. Chạy `python tools/check_env.py` (thêm %USERPROFILE%\.cargo\bin vào PATH nếu cần). Sửa nếu có dòng [LOI].
-2. Bước 0 (PROTOCOL mục 7b), ghi kết quả vào mục "Bước 0" của experiments.md:
-   a. mốc B0 Python trên tầng dev (lệnh trong mục 7b, --legacy, --jobs 4);
-   b. thăm dò jagua-rs/sparrow (khe 1 mm có chính xác không, định dạng nhiều bản sao, có làm kernel va chạm được không) rồi quyết định dùng thư viện hay tự viết kernel hình học; mọi thư viện dùng phải ghi vào DECLARATIONS.md cùng giấy phép;
-   c. đo lượng việc để tile hội tụ, hiệu chỉnh "effort 1.0" (mục 3), và đo nhiễu bằng chạy hai seed (mục 5), đặt noise_margin trong bench/config.json nếu cần.
-3. E001 = baseline tile T0 bằng Rust (dựng khối bằng greedy, tìm vector lát bằng chia đôi, lát, lấp rìa). Solver phải theo hợp đồng CLI ở mục 2 (effort theo lượng việc, seed cố định, STATS, deadline). So với mốc B0 trên dev; không thắng B0 thì HOÀN TÁC theo VERDICT.
-4. Các thí nghiệm tiếp: mỗi lần đổi đúng một thứ, theo vòng lặp ở mục 7, viết mục trong experiments.md đúng mẫu (kèm hình layout do bench.py --exp sinh), chạy tools/exp_summary.py, commit và gắn tag Exxx. Verdict lấy từ dòng VERDICT: của bench.py.
-5. Mốc giữa phiên (mục 6): sau 3 lần GIỮ hoặc 10 thí nghiệm kể từ mốc trước, hoặc khi đổi cấu trúc thời gian. Mốc cuối phiên là bắt buộc: val + hard ở effort 1.0, đo giờ thật các test chậm nhất (--jobs 1), holdout đúng một lần (--confirm-holdout), không dùng holdout để chọn ý tưởng.
+Đọc theo thứ tự: CLAUDE.md, docs/PROTOCOL.md (nguồn sự thật, gồm luật bổ sung mục 5b), research/session2_findings.md, các mục "Kết luận phiên", "Hướng đáng thử tiếp", "Không nên thử lại" của research/session2_experiments.md, research/nesting_sota_2026.md (mục 2.1 sparrow), research/session1_findings.md, docs/CONTEXT.md.
 
-Ngân sách: tối đa 15 thí nghiệm (không tính bước 0). Dừng sớm và chạy mốc cuối phiên nếu có 5 lần HOÀN TÁC liên tiếp thuộc ít nhất 2 hướng khác nhau, hoặc không còn ý tưởng có bằng chứng.
+Luật: vòng lặp, tầng test, verdict, mốc, điều kiện dừng theo PROTOCOL; verdict lấy từ dòng VERDICT: của bench.py; mốc là E010. Hướng lai tối đa 3 thí nghiệm trên nền riêng (PROTOCOL 5b). Thay đổi chỉ nhằm an toàn thời gian: nhận nếu cận dưới CI95 ≥ −noise_margin và không có test xấu mới. Ngân sách tối đa 15 thí nghiệm, mã S3_E001…; dừng sớm khi 5 HOÀN TÁC liên tiếp thuộc ≥ 2 hướng hoặc hết ý tưởng có bằng chứng. Mốc cuối phiên bắt buộc: val + hard effort 1.0, giờ thật --jobs 1 các test chậm nhất, holdout đúng một lần (--confirm-holdout).
 
-Quy tắc cứng: không sửa checker/ và dataset/official/; không chạy lại tools/make_manifests.py; không merge vào main, không push; chỉ commit trên nhánh này; khai báo mọi công cụ/thư viện/mã nguồn mở vào DECLARATIONS.md. Mỗi số đo ghi kèm tầng, effort, seed, commit; phân biệt đo được với suy luận; cải thiện nằm trong mức nhiễu thì nói rõ là chưa phân biệt được.
+Thói quen: chạy bench với --no-figure, chỉ vẽ hình cho thí nghiệm GIỮ (set_000943 + test đổi n nhiều nhất); mỗi bảng kết quả có dòng giờ chạy mỗi test (giờ thật TB · lớn nhất / CPU TB · lớn nhất; số luồng); test có giờ thật ≫ CPU là do máy ngủ → chạy lại; trong bash export PATH="$HOME/.cargo/bin:$PATH" trước cargo.
 
-Khi kết thúc: cập nhật khối tóm tắt và mục "Kết luận phiên" trong experiments.md, cập nhật research/, rồi báo cáo tôi ngắn gọn: bản tốt nhất, điểm trên dev/val/hard/holdout, giờ thật lớn nhất, và hướng nên làm tiếp. Chưa viết báo cáo PDF; việc đó tôi sẽ yêu cầu riêng theo docs/REPORT_GUIDE.md.
+Quy tắc cứng: không sửa checker/ và dataset/official/; không chạy lại tools/make_manifests.py; không merge vào main, không push; khai báo mọi thư viện/mã nguồn mở vào DECLARATIONS.md (kể cả nếu tham khảo sparrow/jagua-rs). Mỗi số đo kèm tầng, effort, seed, commit; phân biệt đo được với suy luận.
+
+Khi kết thúc: cập nhật experiments.md (khối tóm tắt, "Kết luận phiên"), tạo research/session3_findings.md, báo tôi ngắn gọn: bản tốt nhất, điểm dev/val/hard/holdout, giờ thật lớn nhất, hướng tiếp. Không viết báo cáo PDF.
 ```
