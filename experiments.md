@@ -6,7 +6,7 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E010, điểm 0.7648; val: E004_val, điểm 0.7618
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E010_dev_e1, điểm 0.7777; val: E004_val, điểm 0.7618
 
 | Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
 |---|---|---|---|---|---|---|---|
@@ -29,6 +29,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E010, điểm 0
 | E008_val | moc giua phien 2: val | val · 1 | HOÀN TÁC | 0.7622 | +0.0004 [+0.0000, +0.0013] | 100/100 | 9f416de (dirty) |
 | E009 | lap khung ca hai cach, ngan sach moi | dev · 0.1 | HOÀN TÁC | 0.7518 | +0.0048 [+0.0000, +0.0134] | 40/40 | 05d2ca0 |
 | E010 | them huong hop bao nho nhat | dev · 0.1 | GIỮ | 0.7648 | +0.0178 [+0.0052, +0.0297] | 40/40 | eb38ec7 |
+| E010_dev_e1 | E010 dev effort 1.0 (do) | dev · 1 | GIỮ | 0.7777 | — | 40/40 | b35cee0 |
 | E011 | huong hop bao nho nhat cua cap | dev · 0.1 | HOÀN TÁC | 0.7624 | -0.0024 [-0.0066, -0.0001] | 40/40 | d6d186d |
 | E012 | nen khoi: don vi nho ra phai len dau | dev · 0.1 | HOÀN TÁC | 0.7679 | +0.0031 [-0.0039, +0.0115] | 40/40 | 2e3b414 |
 <!-- SUMMARY:END -->
@@ -40,18 +41,36 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E010, điểm 0
 
 ### Các hướng đã thử
 
-| Mã | Tên | Verdict | Điểm TB trước → sau | Ghi chú 1 dòng |
+| Mã | Tên | Verdict | Điểm TB dev trước → sau | Ghi chú 1 dòng |
 |---|---|---|---|---|
+| E001 | Tile T0 (khối 1 bộ, lưới, gom mảnh, lấp rìa) | HOÀN TÁC (nền tile) | B0 0,7232 → 0,7097 | khối greedy chưa đặc bằng B0 |
+| E002 | Khối 2 bộ từ cặp xoay 180° | HOÀN TÁC (vào nền tile) | 0,7097 → 0,7349 | +0,025 so nền tile; CI so B0 chạm 0 |
+| E003 | Ghép hai lưới theo chiều dài | HOÀN TÁC | 0,7349 → 0,7349 | giới hạn là mật độ khối, không phải đuôi |
+| E004 | Khung mảnh lớn + mảnh nhỏ lấp khe | **GIỮ** | 0,7232 → 0,7452 | lần đầu thắng B0 |
+| E005 | Đếm đủ lượng việc | HOÀN TÁC | 0,7452 → 0,7436 | sửa an toàn giờ, trung tính |
+| E006 | Lấp khung cùng lúc theo diện tích | HOÀN TÁC | 0,7452 → 0,7507 | 3 tăng / 3 giảm |
+| E007 | Lấp khung cả hai cách | HOÀN TÁC | 0,7452 → 0,7500 | 1 tăng / 0 giảm |
+| E008 | Hiệu chỉnh lại effort (đếm đủ, 7·10⁸) | **GIỮ** | 0,7452 → 0,7470 | hết chạm hạn 105 s; val không đổi |
+| E009 | Lấp cả hai cách trên ngân sách mới | HOÀN TÁC | 0,7470 → 0,7518 | vẫn chỉ 1 test |
+| E010 | Thêm hướng theo hộp bao nhỏ nhất | **GIỮ** | 0,7470 → **0,7648** | bước tăng lớn thứ hai |
+| E011 | Hướng theo hộp bao của cặp | HOÀN TÁC | 0,7648 → 0,7624 | 0 tăng / 4 giảm |
+| E012 | Nén khối bằng dựng lại | HOÀN TÁC | 0,7648 → 0,7679 | 3 tăng / 2 giảm, nhiễu |
 
 ### Không nên thử lại
 
-_(Chưa có.)_
+- Ghép hai lưới theo chiều dài (E003): Δ = 0 trên cả 40 test.
+- Thứ tự lấp khung (cùng lúc / từng bộ / cả hai, E006, E007, E009): chỉ đổi được `set_000943`.
+- Thêm hướng cho cặp theo hộp bao của cặp (E011): chỉ làm loãng ngân sách.
+- Gỡ rồi đặt lại tại chỗ đơn vị nhô ra phải (bản đầu E012): không bao giờ làm khối hẹp (0/51).
 
 ### Hướng đáng thử tiếp
 
 | Ý tưởng | Bằng chứng ủng hộ | Rủi ro | Từ mục |
 |---|---|---|---|
-| Kết quả bước 0 và E001 quyết định | | | |
+| Nâng effort 1.0 (dùng ~80 s thay vì ~50 s khi chạy một mình) | E010 trên dev: effort 1.0 so với 0.1 +0,0129, 8 thắng / 0 thua; CPU lớn nhất một mình 50,9 s | máy chấm chậm hơn; cần đo lại giờ thật | phép đo sau E012 |
+| Khởi động lại mạnh hơn (thay đổi lớn hơn thứ tự / h / ngưỡng khung) thay cho xáo nhẹ | ngân sách có ích (dòng trên) nhưng xáo nhẹ ít tạo ứng viên mới | tốn việc | E004, E010 |
+| Hướng xoay thêm cho mảnh nhỏ khi lấp khe (vd. 8–16 góc) | E010: thêm hướng là bước tăng lớn; mảnh nhỏ xếp thưa ở hình E010 `set_000943` | tốn việc gấp bội | E010 |
+| Ngưỡng "mảnh lớn" của khung (0,2) thành nhiều ứng viên | ngưỡng chọn tay; `set_000678` có mảnh 0,10–0,13 | loãng ngân sách | E004 |
 
 ## Bước 0 (chuẩn bị, trước E001)
 
@@ -109,6 +128,14 @@ Các lần chạy có `git_dirty` = true vì lúc đó mã E006 đang được v
 - **val: thêm ngân sách gần như không thêm bộ** (+0,0004). Phần lợi của E008 ở dev là do dev có nhiều ngân sách hơn (7·10⁷ so với 4·10⁷ work). Effort 1.0 mới dùng ~30 % của 120 s nhưng chưa có bằng chứng tăng thêm có ích.
 - **Lệch luật (cần người dùng xác nhận):** VERDICT của val là HOÀN TÁC, nhưng E008 **được giữ**, vì: (1) dev GIỮ; (2) val không có test nào kém đi (0 giảm); (3) PROTOCOL mục 3 bắt buộc sửa khi có test chạm hạn, và bản E004 chạm hạn 105 s khi chạy một mình. Mốc `val_e1` vẫn là E004 (bench không ghi đè).
 - Hình cố định đổi sang `set_000943` (`bench/config.json`: medoid trọng số lớn nhất ở dev, 87; tile còn yếu 14–15/20). Theo yêu cầu người dùng, chỉ vẽ hình cho thí nghiệm GIỮ.
+
+## Kết luận phiên (tạm, dừng theo yêu cầu người dùng sau E012)
+
+- **Bản tốt nhất: E010** (mã: tag `E010` = `eb38ec7`; HEAD hiện tại có cùng mã solver sau các revert). dev (effort 0.1, seed 1): **0,7648** so với B0 0,7232 (+0,0416 điểm n/n_ub; tổng n 742 → xem `experiments/E010/result_dev.json`). dev ở effort 1.0: 0,7777 (đo, `--no-save`).
+- **Mốc đã có:** M1 (sau E004) và M2 (sau E008): val e1.0 0,7618 / 0,7622; hard ĐẠT 81/81; giờ thật lớn nhất một mình 105,2 s (M1, đã sửa ở E008) → 34,4 s (M2). E010 đo một mình ngoài bench: CPU lớn nhất 50,9 s (`extra_026_single_piece_0`), test 256 đỉnh 35–39 s.
+- **Mốc cuối phiên CHƯA chạy xong:** đã bắt đầu val e1.0 cho E010 rồi **dừng chủ động** vì người dùng cần cho máy ngủ (máy ngủ giữa chừng sẽ làm hỏng số đo, và holdout chỉ được chạy một lần). **Holdout chưa chạy lần nào** (`bench/holdout_log.json` chưa tồn tại). Việc đầu tiên của phiên sau: chạy M3 cho E010 (val e1.0, hard, giờ thật `--jobs 1`, holdout `--confirm-holdout`).
+- Ngân sách: 12/15 thí nghiệm; 3 GIỮ (E004, E008, E010). Không chạm điều kiện dừng 5 HOÀN TÁC liên tiếp (tối đa 3).
+- **Cần người dùng xác nhận:** (1) quy tắc "nền tile" (Bước 0, từ E002); (2) giữ E008 dù VERDICT val là HOÀN TÁC (mục M2); (3) đề xuất tiêu chí "không kém hơn" cho thay đổi chỉ nhằm an toàn thời gian (E005).
 
 ---
 
