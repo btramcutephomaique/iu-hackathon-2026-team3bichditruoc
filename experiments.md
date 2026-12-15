@@ -6,7 +6,7 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: B0, điểm 0.7232
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: E004, điểm 0.7452
 
 | Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
 |---|---|---|---|---|---|---|---|
@@ -16,9 +16,10 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: B0, điểm 0.7
 | E001_s2 | E001 do nhieu seed 2 | dev · 0.1 | HOÀN TÁC | 0.7078 | -0.0154 [-0.0273, -0.0057] | 40/40 | 4e29064 (dirty) |
 | E002 | cap 180 do, khoi 2 bo | dev · 0.1 | HOÀN TÁC | 0.7349 | +0.0117 [-0.0027, +0.0261] | 40/40 | 16957ea |
 | E003 | ghep hai luoi theo chieu dai | dev · 0.1 | HOÀN TÁC | 0.7349 | +0.0117 [-0.0017, +0.0260] | 40/40 | d29e926 |
+| E004 | khung manh lon + manh nho lap khe | dev · 0.1 | GIỮ | 0.7452 | +0.0220 [+0.0104, +0.0347] | 40/40 | 0ae81b4 |
 <!-- SUMMARY:END -->
 
-- **Bản tốt nhất hiện tại:** _(chưa có; B0 Python phiên 1 là mốc so sánh, xem `research/session1_findings.md`)_
+- **Bản tốt nhất hiện tại:** E004 (`0ae81b4`), dev 0,7452 (B0: 0,7232).
 - **Mốc đã chạy (val / hard / giờ thật / holdout):** _(chưa có)_
 - **Mức nhiễu đo được (hai seed):** _(chưa đo; việc của bước 0)_
 - **Lượng việc để tile hội tụ / hiệu chỉnh effort 1.0:** _(chưa đo)_
@@ -66,6 +67,48 @@ Ngày 2026-12-15. Mọi số dưới đây đo trên máy 8 CPU, Windows 10.
 **Diễn giải HOÀN TÁC cho hướng tile (cần người dùng xác nhận):** E001 là toàn bộ nền tile. Nếu HOÀN TÁC nghĩa là xóa mã thì mọi thí nghiệm tile sau phải viết lại T0 cộng một thay đổi (hai thứ cùng lúc). Vì vậy: HOÀN TÁC = **không thay mốc** (mốc vẫn là B0) và không coi là bản tốt nhất; mã T0 được giữ làm nền nghiên cứu; mỗi thí nghiệm sau đổi đúng một thứ so với nền tile gần nhất, verdict vẫn so với mốc đã lưu (B0 cho đến khi một bản tile thắng), và in thêm so ghép cặp với nền tile (`--compare`) để quy nguyên nhân. Mã của thay đổi bị HOÀN TÁC thì bị gỡ bằng `git revert` như PROTOCOL.
 
 ---
+
+### E004 · Khung mảnh lớn lát lưới + mảnh nhỏ lấp khe bằng greedy · GIỮ
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | 40 phút | `0ae81b4` (`E004`) | dev · 0.1 · 1 | ~40 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: E003 (giới hạn là mật độ khối); phiên 1 ghi rủi ro "khối tách rời thì mất phần mảnh nhỏ lấp lỗ giữa các bộ mà B0 đang tận dụng". Mảnh < 0,2 × mảnh lớn nhất chiếm 33 % diện tích ở `set_000678`, 21 % ở `set_000869` (hai test tile thua B0).
+- Giả thuyết: lát lưới chỉ phần "khung" (cặp 180° của các mảnh có diện tích ≥ 0,2 × mảnh lớn nhất), giữ mảnh lớn của N bộ trái nhất (N = n tốt nhất + 1, + 2), rồi đặt mảnh nhỏ của từng bộ bằng greedy vào khe trên toàn tấm, sẽ đặc hơn khối chứa cả mảnh nhỏ.
+- Phản biện: khung lát đặc quá thì không còn khe cho mảnh nhỏ; greedy đặt từng mảnh tốn nhiều lượng việc.
+- Dự đoán và điều kiện hủy: +1 bộ ở các test nhiều mảnh nhỏ; hủy nếu có test xấu mới.
+
+**Thay đổi** (đúng một thứ): thêm loại ứng viên "khung" (loại 2) vào danh sách ứng viên và vào khởi động lại ngẫu nhiên; ở giai đoạn lấp rìa, ứng viên khung được cắt còn N bộ mảnh lớn rồi lấp. Lần thử đầu chưa cắt: khung `set_000678` chứa 48 bộ ống quần và mảnh nhỏ chỉ đủ cho 6 bộ, nên thêm bước cắt trước khi đo dev.
+
+**Kết quả** (`experiments/E004/result_dev.json`)
+
+| Chỉ số | Mốc trước (B0) | Nền tile E002 | Sau (E004) | Δ so B0 / so E002 |
+|---|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7232 | 0,7349 | **0,7452** | +0,0220 / +0,0103 |
+| Ghép cặp: tăng / bằng / giảm | | | 20/19/1 (so B0); 11/27/2 (so E002) | CI95 [+0,0104; +0,0347] / [+0,0040; +0,0182] |
+| Tổng n | 742 | 754 | 765 | |
+| Hợp lệ | 40/40 | 40/40 | 40/40 | |
+| CPU lớn nhất (s) | ~87 (giờ thật) | 3,6 | 3,3 | |
+
+![bố cục E004 trên set_000000](experiments/E004/layout_set_000000.png)
+
+![E004 trên set_000678: khung ống quần + mảnh nhỏ lấp khe, 33 bộ (E002: 31)](experiments/E004/layout_set_000678.png)
+
+**Nhận xét**
+- ↑ so E002: `set_000678` 31 → 33, `set_000330` 26 → 28, `set_000251` 22 → 24, `set_000900` 14 → 15 (trọng số 47), `set_000711`, `set_000136`, `set_000207`, `set_000681`, `set_000638`, `set_000253`, `set_000352` (+1).
+- ↓ so E002: `set_000376` 35 → 33, `set_000341` 8 → 7 (trọng số 1): dòng ngẫu nhiên đổi (3 loại khối thay vì 2) và ngân sách chia thêm cho khung; chưa tách được nguyên nhân.
+- ↓ so B0: chỉ còn `set_000869` (22 → 21).
+- → Khung + mảnh nhỏ lấp khe kết hợp được ưu điểm của lưới (mảnh lớn đều đặn) và của B0 (mảnh nhỏ chui vào khe).
+
+**Quyết định**
+- `VERDICT: GIỮ` (cận dưới khoảng tin cậy +0,0104 > ngưỡng 0,0020). Mốc `dev_e0.1` chuyển sang E004; luật trở lại như PROTOCOL.
+- Thêm một giai đoạn lặp mới → chạy mốc giữa phiên ngay (PROTOCOL mục 6).
+
+**Ý tưởng tiếp**
+- Ngưỡng "mảnh lớn" (0,2) và số bộ giữ lại (n+1, n+2) đang chọn tay; thử nhiều ngưỡng làm ứng viên.
+- Giai đoạn lấp rìa chỉ đặt từng mảnh theo "mép phải nhỏ nhất"; mảnh nhỏ có thể cần nhiều góc xoay hơn (8 góc).
 
 ### E003 · Ghép hai lưới theo chiều dài (đuôi tấm lát bằng cách lát khác) · HOÀN TÁC
 
