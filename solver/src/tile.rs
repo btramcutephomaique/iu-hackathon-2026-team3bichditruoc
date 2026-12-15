@@ -12,10 +12,6 @@ pub struct Prob {
     pub circ: Vec<bool>,
     /// forms[t][r]: loai t o goc xoay thu r
     pub forms: Vec<Vec<Form>>,
-    /// so huong dung khi dat tung manh (forms[t][..nplace[t]]); cac huong sau chi dung cho ghep cap
-    pub nplace: Vec<usize>,
-    /// da giac goc (de sinh them huong)
-    pub orig: Vec<Vec<crate::geom::P>>,
 }
 
 impl Prob {
@@ -23,7 +19,7 @@ impl Prob {
         (0..self.qty.len()).map(|t| self.area[t] * self.qty[t] as f64).sum()
     }
     pub fn rots(&self, t: usize) -> Vec<usize> {
-        (0..self.nplace[t]).collect()
+        (0..self.forms[t].len()).collect()
     }
     pub fn sheet(&self) -> BB {
         BB { x0: 0.0, y0: 0.0, x1: self.l, y1: self.w }
@@ -94,39 +90,6 @@ pub fn build_block_units(pr: &Prob, units: &[Vec<Unit>], h: f64, ny: usize, ctx:
         it.bb = it.bb.shift(-bb.x0, -bb.y0);
     }
     Some(items)
-}
-
-/// E011: voi moi loai da giac, ghep cap o huong 0, tinh goc psi lam hop bao cua ca cap nho nhat,
-/// roi them nhom 4 huong psi + k*90 (chi dung cho ghep cap; dat tung manh giu nguyen).
-pub fn add_pair_angles(pr: &mut Prob, ctx: &mut Ctx) {
-    for t in 0..pr.qty.len() {
-        pr.nplace.push(pr.forms[t].len());
-    }
-    for t in 0..pr.qty.len() {
-        if pr.circ[t] {
-            continue;
-        }
-        let u = make_pair(pr, t, 0, ctx);
-        let mut pts = Vec::new();
-        for &(tt, r, dx, dy) in &u.mem {
-            if let crate::geom::Kind::Poly(v) = &pr.forms[tt][r].kind {
-                pts.extend(v.iter().map(|q| crate::geom::P { x: q.x + dx, y: q.y + dy }));
-            }
-        }
-        let psi = crate::geom::min_bbox_angle(&pts);
-        // da co huong nao trong 0.5 do (theo modulo 90) chua?
-        let dup = pr.forms[t].iter().any(|f| {
-            let d = (f.angle - psi).rem_euclid(90.0);
-            d < 0.5 || d > 89.5
-        });
-        if dup {
-            continue;
-        }
-        let orig = pr.orig[t].clone();
-        for k in 0..4 {
-            pr.forms[t].push(Form::from_poly(&orig, psi + 90.0 * k as f64));
-        }
-    }
 }
 
 /// Cap manh loai t (goc r) voi ban xoay 180 do cua chinh no, dat sat nhau (khe g) sao cho

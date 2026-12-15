@@ -70,7 +70,7 @@ fn load(text: &str) -> Prob {
     let v: serde_json::Value = serde_json::from_str(text).expect("input khong phai JSON");
     let l = v["L"].as_f64().unwrap_or(6000.0);
     let w = v["W"].as_f64().unwrap_or(1500.0);
-    let mut pr = Prob { l, w, ids: vec![], qty: vec![], area: vec![], circ: vec![], forms: vec![], nplace: vec![], orig: vec![] };
+    let mut pr = Prob { l, w, ids: vec![], qty: vec![], area: vec![], circ: vec![], forms: vec![] };
     for p in v["pieces"].as_array().expect("pieces") {
         let id = match &p["id"] {
             serde_json::Value::String(s) => s.clone(),
@@ -82,7 +82,6 @@ fn load(text: &str) -> Prob {
         }
         if let Some(r) = p.get("radius").and_then(|r| r.as_f64()) {
             pr.forms.push(vec![Form::circle(r)]);
-            pr.orig.push(vec![]);
             pr.area.push(std::f64::consts::PI * r * r);
             pr.circ.push(true);
         } else {
@@ -90,14 +89,13 @@ fn load(text: &str) -> Prob {
             pr.area.push(poly_area(&pts));
             let mut fs: Vec<Form> = [0.0, 90.0, 180.0, 270.0].iter().map(|&a| Form::from_poly(&pts, a)).collect();
             // E010: them 4 huong theo goc hop bao nho nhat (neu lech goc vuong > 0.5 do)
-            let phi = geom::min_bbox_angle(&pts);
+            let phi = min_bbox_angle(&pts);
             if phi > 0.5 && phi < 89.5 {
                 for k in 0..4 {
                     fs.push(Form::from_poly(&pts, phi + 90.0 * k as f64));
                 }
             }
             pr.forms.push(fs);
-            pr.orig.push(pts);
             pr.circ.push(false);
         }
         pr.ids.push(id);
@@ -193,13 +191,12 @@ fn main() {
     let args = parse_args();
     fs::write(&args.output, "{\"placements\":[]}\n").expect("khong ghi duoc output");
     let text = fs::read_to_string(&args.input).expect("khong doc duoc input");
-    let mut pr = load(&text);
+    let pr = load(&text);
     let limit = (args.effort * WORK_FULL).max(1.0) as u64;
     let mut ctx = Ctx::new(limit, args.deadline_s, GAP);
     let mut best = Best { n: 0, work: 0 };
 
     if !pr.qty.is_empty() {
-        tile::add_pair_angles(&mut pr, &mut ctx);
         solve(&args, &pr, &mut ctx, &mut best);
     }
 
@@ -339,6 +336,42 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
         }
     }
     eprintln!("rim: work={} t={:.2}s best={}", ctx.work, ctx.t0.elapsed().as_secs_f64(), best.n);
+}
+
+/// Goc (do, trong [0, 90)) can xoay da giac de hop bao truc toa do cua bao loi co dien tich nho nhat.
+fn min_bbox_angle(pts: &[P]) -> f64 {
+    let mut v: Vec<P> = pts.to_vec();
+    v.sort_by(|a, b| (a.x, a.y).partial_cmp(&(b.x, b.y)).unwrap());
+    let cross = |o: P, a: P, b: P| (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    let mut h: Vec<P> = Vec::new();
+    for &p in v.iter().chain(v.iter().rev()) {
+        while h.len() >= 2 && cross(h[h.len() - 2], h[h.len() - 1], p) <= 0.0 {
+            h.pop();
+        }
+        h.push(p);
+    }
+    let mut best = (f64::MAX, 0.0);
+    for i in 0..h.len().saturating_sub(1) {
+        let (dx, dy) = (h[i + 1].x - h[i].x, h[i + 1].y - h[i].y);
+        if dx * dx + dy * dy < 1e-12 {
+            continue;
+        }
+        let a = -dy.atan2(dx); // xoay canh nay ve nam ngang
+        let (sn, cs) = a.sin_cos();
+        let (mut x0, mut x1, mut y0, mut y1) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
+        for q in &h {
+            let (x, y) = (cs * q.x - sn * q.y, sn * q.x + cs * q.y);
+            x0 = x0.min(x);
+            x1 = x1.max(x);
+            y0 = y0.min(y);
+            y1 = y1.max(y);
+        }
+        let area = (x1 - x0) * (y1 - y0);
+        if area < best.0 - 1e-9 {
+            best = (area, a.to_degrees().rem_euclid(90.0));
+        }
+    }
+    best.1
 }
 
 /// splitmix64: bo sinh so ngau nhien tat dinh theo seed.
