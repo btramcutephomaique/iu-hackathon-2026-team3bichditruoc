@@ -354,15 +354,18 @@ impl<'a> Sep<'a> {
         self.grid.add(i, &it.bb);
     }
 
-    /// Them manh moi (loai t) o vi tri tot nhat tim duoc.
-    pub fn insert(&mut self, t: usize, ctx: &mut Ctx) {
+    /// Them manh moi (loai t) o vi tri tot nhat tim duoc. Tra ve false neu khong huong nao vua tam.
+    /// S3_E002: dat tam o huong vua tam (truoc day dat o huong 0: manh cao > W nam ngoai tam voi phat 0 va khong bao gio duoc doi).
+    pub fn insert(&mut self, t: usize, ctx: &mut Ctx) -> bool {
         let pr = self.pr;
-        let f = &pr.forms[t][0];
-        let it = Item { t, r: 0, x: 0.0, y: 0.0, bb: f.bb_at(0.0, 0.0) };
+        let Some(r0) = (0..pr.forms[t].len()).find(|&r| self.feasible_range(t, r).is_some()) else { return false };
+        let f = &pr.forms[t][r0];
+        let it = Item { t, r: r0, x: 0.0, y: 0.0, bb: f.bb_at(0.0, 0.0) };
         let id = self.push_raw(it);
         // dat tam (0,0) roi tim vi tri bang mot lan "move" voi nhieu mau toan tam
-        self.set(id, 0, 0.0, 0.0, ctx);
+        self.set(id, r0, 0.0, 0.0, ctx);
         self.move_item(id, 200, 0, ctx);
+        true
     }
 
     pub fn total(&self) -> f64 {

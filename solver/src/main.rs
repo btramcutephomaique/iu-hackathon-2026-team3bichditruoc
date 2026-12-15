@@ -391,7 +391,10 @@ fn stage2(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
                 if ctx.stop() {
                     break;
                 }
-                s.insert(t, ctx);
+                if !s.insert(t, ctx) {
+                    eprintln!("stage2: loai {} khong vua tam o huong nao, dung", t);
+                    return;
+                }
             }
             if ctx.stop() {
                 break;
@@ -402,7 +405,9 @@ fn stage2(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) {
             let before = best.n;
             offer(args, pr, best, &s.items, ctx.work);
             if best.n <= before {
-                break; // khong the xay ra neu kernel dung; tranh lap vo han
+                // S3_E002: kiem tra cuoi that bai du vong tach bao het chong: dung han giai doan 2 (truoc day lap lai toi han)
+                eprintln!("stage2: offer khong tang n sau khi tach thanh cong, dung");
+                return;
             }
         }
         eprintln!("stage2 attempt {}: total={:.3} colliding={} best={} work={}", attempt, s.total(), s.n_colliding(), best.n, ctx.work - w_start);
