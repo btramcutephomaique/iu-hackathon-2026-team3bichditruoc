@@ -7,17 +7,23 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Chưa có thí nghiệm nào (chưa có file `experiments/*/result_*.json`).
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S3_E001, điểm 0.7809
+
+| Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
+|---|---|---|---|---|---|---|---|
+| S3_E001 | giai doan 2 tach chong lan kieu sparrow | dev · 0.1 | GIỮ | 0.7809 | +0.0161 [+0.0072, +0.0264] | 40/40 | bb8c63b (dirty) |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất chính thức:** E010 của phiên 2 (tag `E010`), dev e0.1 0,7648 · dev e1.0 0,7777 · val e1.0 0,7856 · hard e1.0 0,7115 (ĐẠT) · holdout 0,7729 · giờ thật lớn nhất một mình 38,1 s.
-- **Mốc so sánh:** `bench/baseline/dev_e0.1.json`, `val_e1.json`, `hard_e1.json` (đều là E010).
+- **Bản tốt nhất phiên 3:** S3_E001 (`bb8c63b`), dev e0.1 **0,7809** (val/hard đang chạy).
+- **Mốc so sánh:** `bench/baseline/dev_e0.1.json` = S3_E001; `val_e1.json`, `hard_e1.json` = E010.
 - **Mốc đã chạy trong phiên 3:** chưa có.
 
 ### Các hướng đã thử
 
 | Mã | Tên | Verdict | Điểm TB dev trước → sau | Ghi chú 1 dòng |
 |---|---|---|---|---|
+| S3_E001 | Giai đoạn 2 tách chồng lấn kiểu sparrow | **GIỮ** | 0,7648 → **0,7809** | 16 tăng / 0 giảm; bộ to chưa tăng ở effort 0.1 |
 
 ### Không nên thử lại
 
@@ -54,6 +60,49 @@ _(chưa có)_
 _(điền cuối phiên)_
 
 ---
+
+### S3_E001 · Giai đoạn 2: tách chồng lấn kiểu sparrow trên nền tile E010 · GIỮ (dev) · mốc val/hard đang chạy
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | ~2 giờ (viết + đo) | `bb8c63b` (`S3_E001`) | dev · 0.1 · 1 | ~60 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: sparrow (nesting_sota_2026.md mục 2.1): tách chồng lấn + GLS đạt 89–92 % trên strip packing; tile E010 chỉ phủ ~77 % (val).
+- Giả thuyết: thêm giai đoạn 2 (mô tả ở "Bước 0") lên trên tile, với ngân sách riêng, tăng n trên một phần test mà không làm test nào giảm.
+- Phản biện: ở effort 0.1, giai đoạn 2 chỉ có 1,2·10⁸ work (~3–4 s), trong khi thăm dò `set_000943` cần ~7,8·10⁸ để thêm một bộ ⇒ dev có thể không thấy gì.
+- Dự đoán và điều kiện hủy: dev +0,005…+0,015, 0 giảm (tile giữ nguyên ngân sách, nên không thể giảm trừ khi chạm hạn); hủy nếu có test xấu mới (lỗi khe) hoặc có test giảm n.
+
+**Thay đổi** (đúng một thứ: thêm giai đoạn 2; tile không đổi)
+- `solver/src/sep.rs` (mới): poles, phạt cặp, lấy mẫu + coordinate descent, GLS, vòng tách.
+- `solver/src/main.rs`: `stage2()` sau tile, ngân sách riêng effort × 1,2·10⁹ work; `Best` giữ danh sách mảnh đầy đủ làm điểm xuất phát.
+
+**Kết quả** (`experiments/S3_E001/result_dev.json`)
+
+| Chỉ số | Mốc trước (E010) | Sau (S3_E001) | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7648 | **0,7809** | **+0,0161** |
+| Ghép cặp: tăng / bằng / giảm | | 16 / 24 / 0, 0 xấu mới | CI95 [+0,0072; +0,0264] |
+| Tổng n | 784 | 802 | +18 |
+| Hợp lệ | 40/40 | 40/40 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 4,0 · 6,3 / 3,5 · 5,6 | 11,7 · 16,0 / 11,4 · 15,6 | tốn thêm ~8 s CPU mỗi test ở effort 0.1 |
+
+So sánh thêm: E010 ở effort 1.0 trên dev được 0,7777; S3_E001 ở effort 0.1 đã vượt mức đó (đo được, cùng seed 1).
+
+**Nhận xét**
+- ↑ `set_000753` 20 → 22 (n_ub 27), `set_000158` 26 → 28 (n_ub 34), `set_000664` 12 → 13, `set_000061` 12 → 13: thêm được bộ chủ yếu ở test có n_ub lớn (bộ nhỏ, mỗi bộ chỉ ~3 % tấm).
+- = Các test trọng số lớn có bộ to (`set_000943` n_ub 20, `set_000876` 15, `set_000968` 10, `set_000139` 16) không đổi ở effort 0.1: mỗi bộ thêm là bước nhảy 5–10 % diện tích tấm, quá lớn cho 1,2·10⁸ work.
+- ⚠ `git_dirty` = true chỉ vì `bench/baseline/smoke_e0.1.json` bị lần chạy smoke ghi đè trước đó (mốc smoke cũ là E001 của phiên 2); mã solver đã commit. Smoke: ĐẠT 8/8.
+- ⚠ Hồ sơ trên `set_000943`: coordinate descent tốn ~67 % lượng việc giai đoạn 2.
+- → Giai đoạn 2 là lợi ích lớn nhất kể từ E010; còn yếu ở bộ to.
+
+**Quyết định**
+- `VERDICT: GIỮ` (lý do do bench in ra: cận dưới khoảng tin cậy +0,0072 > ngưỡng 0,0020). Mốc `dev_e0.1` chuyển sang S3_E001.
+- Thêm giai đoạn lặp mới ⇒ mốc giữa phiên (val + hard effort 1.0, giờ thật) đang chạy; kết quả ghi ở mục "Mốc".
+
+**Ý tưởng tiếp**
+- Thu dần dải (kiểu sparrow strip): đặt bộ n+1 bên phải tấm trên dải dài hơn, rồi thu từng bước nhỏ về 6000 mm; bằng chứng: lần thử thất bại kết thúc với 100+ mảnh chồng khi chèn cả bộ một lần (tune `set_000447`, `set_000503`, `set_000074`).
+- Đã thử nhanh trên tập tune (không dùng để quyết định): CD trên 1 mẫu thay vì 3 (213 → 212 bộ) và 16 góc xoay đều (213 → 209): không có tín hiệu.
 
 ## Mẫu một mục thí nghiệm (sao chép, điền, đặt mục mới nhất lên trên cùng, ngay dưới đường kẻ này)
 
