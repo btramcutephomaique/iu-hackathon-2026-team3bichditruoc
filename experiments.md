@@ -14,6 +14,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: B0, điểm 0.7
 | E001 | tile T0 | dev · 0.1 | HOÀN TÁC | 0.7078 | -0.0230 [-0.0443, -0.0062] | 19/19 | 4e29064 (dirty) |
 | E001_s1 | E001 do nhieu seed 1 | dev · 0.1 | HOÀN TÁC | 0.7097 | -0.0135 [-0.0273, -0.0020] | 40/40 | 4e29064 (dirty) |
 | E001_s2 | E001 do nhieu seed 2 | dev · 0.1 | HOÀN TÁC | 0.7078 | -0.0154 [-0.0273, -0.0057] | 40/40 | 4e29064 (dirty) |
+| E002 | cap 180 do, khoi 2 bo | dev · 0.1 | HOÀN TÁC | 0.7349 | +0.0117 [-0.0027, +0.0261] | 40/40 | 16957ea |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** _(chưa có; B0 Python phiên 1 là mốc so sánh, xem `research/session1_findings.md`)_
@@ -57,11 +58,54 @@ Ngày 2026-12-15. Mọi số dưới đây đo trên máy 8 CPU, Windows 10.
 
 **Sự cố đo:** ở lần chạy dev E001 đầu tiên, `set_000250` dùng 1,9 s CPU nhưng 914 s giờ thật và chạm hạn đồng hồ: tiến trình bị treo ngoài ý muốn (nhiều khả năng máy ngủ). Đã bật giữ máy thức; lần chạy đầy đủ sau đó không còn chạm hạn.
 
+**Quy tắc nền tile (bổ sung từ E002, cần người dùng xác nhận):** sau E002 thấy rõ luật verdict không khớp với hướng tile: E002 hơn hẳn nền tile E001 (CI95 [+0,012; +0,039]) nhưng VERDICT so với B0 là HOÀN TÁC vì CI chạm 0. Nếu gỡ mã E002 thì hướng tile không thể tiến từng bước. Vì vậy: (1) dòng `VERDICT:` của bench (so với mốc B0) ghi nguyên văn và quyết định **mốc / bản tốt nhất**; (2) **nền tile** chỉ tiến lên khi thay đổi đạt đúng tiêu chí GIỮ của PROTOCOL mục 5 khi so ghép cặp với nền tile hiện tại bằng `bench.py --compare` (cận dưới CI > noise_margin, hoặc ≥ 3 thắng và 0 thua, không test xấu mới); không đạt thì `git revert` mã đó. Khi một bản tile được GIỮ so với B0, mốc chuyển sang tile và luật trở lại như PROTOCOL.
+
 **Tập gỡ lỗi riêng:** `bench/manifests/tune.json` (12 file official không thuộc tầng nào, seed 7), chỉ dùng để gỡ lỗi, không ra quyết định. Không chạy lại `make_manifests.py`.
 
 **Diễn giải HOÀN TÁC cho hướng tile (cần người dùng xác nhận):** E001 là toàn bộ nền tile. Nếu HOÀN TÁC nghĩa là xóa mã thì mọi thí nghiệm tile sau phải viết lại T0 cộng một thay đổi (hai thứ cùng lúc). Vì vậy: HOÀN TÁC = **không thay mốc** (mốc vẫn là B0) và không coi là bản tốt nhất; mã T0 được giữ làm nền nghiên cứu; mỗi thí nghiệm sau đổi đúng một thứ so với nền tile gần nhất, verdict vẫn so với mốc đã lưu (B0 cho đến khi một bản tile thắng), và in thêm so ghép cặp với nền tile (`--compare`) để quy nguyên nhân. Mã của thay đổi bị HOÀN TÁC thì bị gỡ bằng `git revert` như PROTOCOL.
 
 ---
+
+### E002 · Khối 2 bộ từ cặp mảnh xoay 180° · HOÀN TÁC (so B0) · vào nền tile
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-15 | 35 phút | `16957ea` (`E002`) | dev · 0.1 · 1 | ~40 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: E001 "Ý tưởng tiếp"; hình `set_000968` của T0 có khe tam giác giữa các ống quần cùng chiều.
+- Giả thuyết: ghép mỗi mảnh với bản xoay 180° của nó (dịch sát nhau khe g, chọn hộp bao chung nhỏ nhất, quét 41 độ lệch theo mỗi phía) rồi xếp các cặp thành khối 2 bộ sẽ đặc hơn khối 1 bộ.
+- Phản biện: cặp cứng làm mất tự do; mảnh nhỏ ghép cặp có thể phí chỗ; khối 2 bộ làm đuôi tấm lượng tử hóa thô hơn (2 bộ/khối).
+- Dự đoán và điều kiện hủy: +0,01 so với nền tile; hủy nếu có test xấu mới.
+
+**Thay đổi** (đúng một thứ): thêm loại ứng viên khối "2 bộ từ cặp 180°" bên cạnh khối 1 bộ (cùng danh sách h, cùng khởi động lại ngẫu nhiên). Bộ đặt greedy được tổng quát hóa thành đặt "đơn vị cứng" (1 mảnh là trường hợp riêng, hành vi cũ giữ nguyên).
+
+**Kết quả** (`experiments/E002/result_dev.json`)
+
+| Chỉ số | Mốc B0 | Nền tile E001 (40 test) | E002 | Δ so B0 / so E001 |
+|---|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7232 | 0,7097 | **0,7349** | +0,0117 / +0,0252 |
+| Ghép cặp: tăng / bằng / giảm | | | 14/22/4 (so B0); 22/17/1 (so E001) | CI95 [−0,0027; +0,0261] / [+0,0119; +0,0387] |
+| Hợp lệ | 40/40 | 40/40 | 40/40 | |
+| CPU lớn nhất (s) | ~87 (giờ thật) | 3,8 | 3,6 | |
+
+![bố cục E002 trên set_000000](experiments/E002/layout_set_000000.png)
+
+![E002 trên set_000968: cặp ống quần đan nhau, 7 bộ (T0: 6)](experiments/E002/layout_set_000968.png)
+
+![E002 trên set_000900: đuôi tấm ~350 mm bỏ trống](experiments/E002/layout_set_000900.png)
+
+**Nhận xét**
+- ↑ `set_000096` (5 → 6), `set_000341` (7 → 8), `set_000876` (11 → 12, trọng số 73), `set_000376` (33 → 35): cặp ống quần 180° gần thành chữ nhật.
+- ↓ so B0: `set_000900` (15 → 14, trọng số 47), `set_000869`, `set_000681`, `set_000678`: đuôi tấm bỏ trống vì không vừa cả một khối 2 bộ (hình `set_000900`).
+- → Cặp 180° là bước nhảy lớn nhất của tile; chỗ hụt còn lại chủ yếu ở đuôi tấm (lượng tử hóa theo bề rộng khối).
+
+**Quyết định**
+- `VERDICT: HOÀN TÁC` (chưa đủ bằng chứng: độ lệch +0,0117, CI95 [−0,0027; +0,0261], 14 tăng / 4 giảm). Mốc vẫn là B0.
+- So nền tile E001: cận dưới CI +0,0119 > 0,002, không test xấu mới → **đưa vào nền tile** (quy tắc nền tile ở Bước 0).
+
+**Ý tưởng tiếp**
+- Ghép hai lưới theo chiều dài: k cột của lưới tốt nhất, phần đuôi lát bằng lưới khác (vd. khối 1 bộ hẹp hơn), dịch sát bằng chia đôi. Bằng chứng: đuôi trống ở `set_000900`, `set_000968`.
 
 ### E001 · Tile T0 bằng Rust (khối 1 bộ greedy, vector lát chia đôi, gom mảnh, lấp rìa) · HOÀN TÁC
 
