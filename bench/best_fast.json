@@ -1,0 +1,314 @@
+{
+ "label": "fast",
+ "created": "2026-12-14 22:49:41",
+ "git_commit": "bdfb087",
+ "solver": "python solver/solve.py",
+ "time_limit": 120.0,
+ "tests": {
+  "dataset/official/train/set_000026.json": {
+   "test": "dataset/official/train/set_000026.json",
+   "status": "ok",
+   "n": 25,
+   "WA": 2369098.8927375004,
+   "time": 80.24077916145325,
+   "errors": [],
+   "min_gap": 1.0009999999965657
+  },
+  "dataset/official/train/set_000031.json": {
+   "test": "dataset/official/train/set_000031.json",
+   "status": "ok",
+   "n": 13,
+   "WA": 2198802.5343270004,
+   "time": 86.31697058677673,
+   "errors": [],
+   "min_gap": 1.0009999999974752
+  },
+  "dataset/official/train/set_000070.json": {
+   "test": "dataset/official/train/set_000070.json",
+   "status": "ok",
+   "n": 31,
+   "WA": 2262519.1772019994,
+   "time": 78.32638645172119,
+   "errors": [],
+   "min_gap": 1.0009999999947468
+  },
+  "dataset/official/train/set_000080.json": {
+   "test": "dataset/official/train/set_000080.json",
+   "status": "ok",
+   "n": 10,
+   "WA": 2313937.931409998,
+   "time": 83.94240403175354,
+   "errors": [],
+   "min_gap": 1.0009999999974752
+  },
+  "dataset/official/train/set_000144.json": {
+   "test": "dataset/official/train/set_000144.json",
+   "status": "ok",
+   "n": 8,
+   "WA": 3038911.494588,
+   "time": 84.51994824409485,
+   "errors": [],
+   "min_gap": 1.0011065597884445
+  },
+  "dataset/official/train/set_000163.json": {
+   "test": "dataset/official/train/set_000163.json",
+   "status": "ok",
+   "n": 28,
+   "WA": 2466556.948858002,
+   "time": 82.76163148880005,
+   "errors": [],
+   "min_gap": 1.0009999999965657
+  },
+  "dataset/official/train/set_000176.json": {
+   "test": "dataset/official/train/set_000176.json",
+   "status": "ok",
+   "n": 18,
+   "WA": 2451145.9848930016,
+   "time": 85.15242457389832,
+   "errors": [],
+   "min_gap": 1.000999999999749
+  },
+  "dataset/official/train/set_000201.json": {
+   "test": "dataset/official/train/set_000201.json",
+   "status": "ok",
+   "n": 16,
+   "WA": 2416749.8677439997,
+   "time": 81.38504934310913,
+   "errors": [],
+   "min_gap": 1.0009999999992942
+  },
+  "dataset/official/train/set_000219.json": {
+   "test": "dataset/official/train/set_000219.json",
+   "status": "ok",
+   "n": 16,
+   "WA": 2510807.402912,
+   "time": 87.65562677383423,
+   "errors": [],
+   "min_gap": 1.0009999999983847
+  },
+  "dataset/official/train/set_000244.json": {
+   "test": "dataset/official/train/set_000244.json",
+   "status": "ok",
+   "n": 20,
+   "WA": 2514148.6493299995,
+   "time": 78.10364747047424,
+   "errors": [],
+   "min_gap": 1.0009999999996353
+  },
+  "dataset/official/train/set_000260.json": {
+   "test": "dataset/official/train/set_000260.json",
+   "status": "ok",
+   "n": 23,
+   "WA": 2439862.7393084997,
+   "time": 80.1815414428711,
+   "errors": [],
+   "min_gap": 1.0009999999995216
+  },
+  "dataset/official/train/set_000323.json": {
+   "test": "dataset/official/train/set_000323.json",
+   "status": "ok",
+   "n": 13,
+   "WA": 2487457.635132498,
+   "time": 82.30692315101624,
+   "errors": [],
+   "min_gap": 1.0009999999998627
+  },
+  "dataset/official/train/set_000335.json": {
+   "test": "dataset/official/train/set_000335.json",
+   "status": "ok",
+   "n": 29,
+   "WA": 2352787.2795544993,
+   "time": 71.22058415412903,
+   "errors": [],
+   "min_gap": 1.0009999999988395
+  },
+  "dataset/official/train/set_000348.json": {
+   "test": "dataset/official/train/set_000348.json",
+   "status": "ok",
+   "n": 21,
+   "WA": 2855842.3917225003,
+   "time": 82.1029760837555,
+   "errors": [],
+   "min_gap": 1.0009999999992942
+  },
+  "dataset/official/train/set_000376.json": {
+   "test": "dataset/official/train/set_000376.json",
+   "status": "ok",
+   "n": 33,
+   "WA": 2349915.691308001,
+   "time": 78.64830350875854,
+   "errors": [],
+   "min_gap": 1.0009999999995216
+  },
+  "dataset/official/train/set_000399.json": {
+   "test": "dataset/official/train/set_000399.json",
+   "status": "ok",
+   "n": 11,
+   "WA": 2897329.7487784987,
+   "time": 79.26643633842468,
+   "errors": [],
+   "min_gap": 1.0009999999992942
+  },
+  "dataset/official/train/set_000420.json": {
+   "test": "dataset/official/train/set_000420.json",
+   "status": "ok",
+   "n": 9,
+   "WA": 2931901.109711999,
+   "time": 85.57581973075867,
+   "errors": [],
+   "min_gap": 1.0009999999998627
+  },
+  "dataset/official/train/set_000423.json": {
+   "test": "dataset/official/train/set_000423.json",
+   "status": "ok",
+   "n": 24,
+   "WA": 2648800.7396760006,
+   "time": 82.20582747459412,
+   "errors": [],
+   "min_gap": 1.000999999999749
+  },
+  "dataset/official/train/set_000540.json": {
+   "test": "dataset/official/train/set_000540.json",
+   "status": "ok",
+   "n": 10,
+   "WA": 3142851.2688449994,
+   "time": 81.03731179237366,
+   "errors": [],
+   "min_gap": 1.000999999999749
+  },
+  "dataset/official/train/set_000548.json": {
+   "test": "dataset/official/train/set_000548.json",
+   "status": "ok",
+   "n": 9,
+   "WA": 2272467.3280920014,
+   "time": 81.44362545013428,
+   "errors": [],
+   "min_gap": 1.0009999999974752
+  },
+  "dataset/official/train/set_000593.json": {
+   "test": "dataset/official/train/set_000593.json",
+   "status": "ok",
+   "n": 11,
+   "WA": 2450725.1767494986,
+   "time": 83.95339274406433,
+   "errors": [],
+   "min_gap": 1.000999999999749
+  },
+  "dataset/official/train/set_000641.json": {
+   "test": "dataset/official/train/set_000641.json",
+   "status": "ok",
+   "n": 11,
+   "WA": 2999625.4677655,
+   "time": 85.53602147102356,
+   "errors": [],
+   "min_gap": 1.0009999999992942
+  },
+  "dataset/official/train/set_000650.json": {
+   "test": "dataset/official/train/set_000650.json",
+   "status": "ok",
+   "n": 14,
+   "WA": 2322600.3021219997,
+   "time": 77.51869821548462,
+   "errors": [],
+   "min_gap": 1.0009999999974752
+  },
+  "dataset/official/train/set_000676.json": {
+   "test": "dataset/official/train/set_000676.json",
+   "status": "ok",
+   "n": 17,
+   "WA": 2432015.981027998,
+   "time": 86.31350088119507,
+   "errors": [],
+   "min_gap": 1.000999999999749
+  },
+  "dataset/official/train/set_000733.json": {
+   "test": "dataset/official/train/set_000733.json",
+   "status": "ok",
+   "n": 12,
+   "WA": 2684700.081132002,
+   "time": 85.78389120101929,
+   "errors": [],
+   "min_gap": 1.000999999999749
+  },
+  "dataset/official/train/set_000795.json": {
+   "test": "dataset/official/train/set_000795.json",
+   "status": "ok",
+   "n": 10,
+   "WA": 3143733.3706900002,
+   "time": 79.31862235069275,
+   "errors": [],
+   "min_gap": 1.0009999999992942
+  },
+  "dataset/official/train/set_000878.json": {
+   "test": "dataset/official/train/set_000878.json",
+   "status": "ok",
+   "n": 13,
+   "WA": 3022986.730694999,
+   "time": 79.9852283000946,
+   "errors": [],
+   "min_gap": 1.0009999999995216
+  },
+  "dataset/official/train/set_000881.json": {
+   "test": "dataset/official/train/set_000881.json",
+   "status": "ok",
+   "n": 31,
+   "WA": 2335229.6486975,
+   "time": 74.7669575214386,
+   "errors": [],
+   "min_gap": 1.0009999999974752
+  },
+  "dataset/official/train/set_000893.json": {
+   "test": "dataset/official/train/set_000893.json",
+   "status": "ok",
+   "n": 10,
+   "WA": 2178934.5170750003,
+   "time": 90.0232949256897,
+   "errors": [],
+   "min_gap": 1.0009999999999764
+  },
+  "dataset/official/train/set_000920.json": {
+   "test": "dataset/official/train/set_000920.json",
+   "status": "ok",
+   "n": 13,
+   "WA": 2792300.6465014983,
+   "time": 79.69302344322205,
+   "errors": [],
+   "min_gap": 1.000999999999749
+  },
+  "dataset/official/train/set_000937.json": {
+   "test": "dataset/official/train/set_000937.json",
+   "status": "ok",
+   "n": 18,
+   "WA": 2042587.0172519991,
+   "time": 73.81202173233032,
+   "errors": [],
+   "min_gap": 1.0009999999974752
+  },
+  "dataset/official/train/set_000976.json": {
+   "test": "dataset/official/train/set_000976.json",
+   "status": "ok",
+   "n": 19,
+   "WA": 2450037.6966699976,
+   "time": 73.43976783752441,
+   "errors": [],
+   "min_gap": 1.0009999999965657
+  },
+  "dataset/official/train/set_000993.json": {
+   "test": "dataset/official/train/set_000993.json",
+   "status": "ok",
+   "n": 20,
+   "WA": 2285543.4201799985,
+   "time": 81.69126391410828,
+   "errors": [],
+   "min_gap": 1.0009999999983847
+  }
+ },
+ "summary": {
+  "sum_n": 566,
+  "sum_WA": 84062914.87268896,
+  "n_tests": 33,
+  "n_ok": 33,
+  "time_avg": 81.34030005426118,
+  "time_max": 90.0232949256897
+ }
+}
