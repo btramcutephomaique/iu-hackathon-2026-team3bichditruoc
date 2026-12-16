@@ -496,12 +496,7 @@ fn stage2(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best, tile: &(usize,
         // diem xuat phat: bo cuc tile (lan chan) hoac tot nhat (lan le), moi loai giu toi da (n+1)*q manh (trai truoc)
         let from_tile = best.n > tile.0 && attempt % 2 == 0;
         let (mut cur_n, src) = if from_tile { (tile.0, &tile.1) } else { (best.n, &best.items) };
-        // S4_E005: go k bo ben phai (moi loai giu (n - k) * q manh trai nhat), roi chen lai k + 1 bo va tach:
-        // vung phai cua tam duoc xep lai tu dau thay vi chi nhet them 1 bo vao bo cuc da chat.
-        // S2_REM (chi de sang loc): ti le so bo go (mac dinh 0.1 * n, it nhat 1); 0 = nhu S4_E001.
-        let rem_frac: f64 = std::env::var("S2_REM").ok().and_then(|v| v.parse().ok()).unwrap_or(0.1);
-        let k_rem = if rem_frac <= 0.0 { 0 } else { ((rem_frac * cur_n as f64).round() as usize).max(1).min(cur_n) };
-        let keep = if k_rem == 0 { cur_n + 1 } else { cur_n - k_rem };
+        let target = cur_n + 1;
         let mut by_t: Vec<Vec<Item>> = vec![vec![]; pr.qty.len()];
         for it in src {
             by_t[it.t].push(*it);
@@ -509,7 +504,7 @@ fn stage2(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best, tile: &(usize,
         let mut start = Vec::new();
         for (t, v) in by_t.iter_mut().enumerate() {
             v.sort_by(|a, b| (a.x, a.y).partial_cmp(&(b.x, b.y)).unwrap());
-            start.extend(v.iter().take(keep * pr.qty[t]).copied());
+            start.extend(v.iter().take(target * pr.qty[t]).copied());
         }
         let seed = args.seed.wrapping_mul(0x9E3779B97F4A7C15) ^ (0xA5A5_0000 + attempt);
         let mut s = sep::Sep::new(pr, &poles, &hull, &start, GAP, seed);
