@@ -4,6 +4,7 @@
 //!   tile_solver INPUT.json OUTPUT.json [--effort F] [--seed N] [--deadline-s S]
 //!   - --effort   he so luong viec toi da (1.0 = ban nop). Ngan sach tinh bang LUONG VIEC (so phep tinh khoang cach), khong bang giay.
 //!   - --seed     hat giong ngau nhien; cung (input, effort, seed) cho cung output.
+//!   - --threads  so luong song song (mac dinh 4, env THREADS), moi luong mot seed, lay tot nhat.
 //!   - --deadline-s  han dong ho cung (mac dinh 100): het han thi ghi bo cuc tot nhat dang co roi thoat.
 //!   Cuoi cung in ra stderr MOT dong:  STATS {"work":..,"cpu_s":..,"deadline_hit":..}
 //!
@@ -33,23 +34,31 @@ const WORK2_FULL: f64 = 1.2e9;
 /// (1b can ~1e8 work moi thu duoc vai %; tuyen tinh thi dev e0.1 chi co 4e7, khong thay tac dung).
 const WORK1B_FULL: f64 = 4.0e8;
 
+#[derive(Clone)]
 struct Args {
     input: String,
     output: String,
     effort: f64,
     seed: u64,
     deadline_s: f64,
+    threads: usize,
 }
 
 fn parse_args() -> Args {
     let argv: Vec<String> = env::args().skip(1).collect();
     let mut pos = Vec::new();
     let (mut effort, mut seed, mut deadline_s) = (1.0, 1u64, 100.0);
+    // S4_E006: so luong chay song song (moi luong mot seed, lay luong tot nhat); env THREADS ghi de
+    let mut threads: usize = env::var("THREADS").ok().and_then(|v| v.parse().ok()).unwrap_or(4);
     let mut i = 0;
     while i < argv.len() {
         match argv[i].as_str() {
             "--effort" => {
                 effort = argv[i + 1].parse().expect("--effort");
+                i += 2;
+            }
+            "--threads" => {
+                threads = argv[i + 1].parse().expect("--threads");
                 i += 2;
             }
             "--seed" => {
@@ -70,7 +79,7 @@ fn parse_args() -> Args {
         eprintln!("cach dung: tile_solver INPUT.json OUTPUT.json [--effort F] [--seed N] [--deadline-s S]");
         process::exit(2);
     }
-    Args { input: pos[0].clone(), output: pos[1].clone(), effort, seed, deadline_s }
+    Args { input: pos[0].clone(), output: pos[1].clone(), effort, seed, deadline_s, threads: threads.max(1) }
 }
 
 fn load(text: &str) -> Prob {
@@ -180,6 +189,9 @@ fn write_out(path: &str, pr: &Prob, n: usize, items: &[Item]) {
     fs::rename(&tmp, path).expect("khong doi ten output");
 }
 
+/// S4_E006: so bo cua file output dang ghi (dung chung giua cac luong).
+static WRITTEN: std::sync::Mutex<usize> = std::sync::Mutex::new(0);
+
 struct Best {
     n: usize,
     /// danh sach manh day du (truoc khi cat con n bo) cua bo cuc tot nhat: diem xuat phat giai doan 2
@@ -194,7 +206,12 @@ fn offer(args: &Args, pr: &Prob, best: &mut Best, items: &[Item], work: u64) {
         best.n = n;
         best.work = work;
         best.items = items.to_vec();
-        write_out(&args.output, pr, n, &sel);
+        // S4_E006: nhieu luong cung ghi; chi ghi khi vuot moi luong khac (khoa chung)
+        let mut g = WRITTEN.lock().unwrap();
+        if n > *g {
+            *g = n;
+            write_out(&args.output, pr, n, &sel);
+        }
     }
 }
 
@@ -204,20 +221,51 @@ fn main() {
     fs::write(&args.output, "{\"placements\":[]}\n").expect("khong ghi duoc output");
     let text = fs::read_to_string(&args.input).expect("khong doc duoc input");
     let pr = load(&text);
+    // S4_E006: chay T luong doc lap, luong k dung seed rieng (luong 0 = dung --seed, giong ban 1 luong).
+    // Moi luong giu nguyen ngan sach luong viec; cuoi cung ghi lai bo cuc tot nhat theo (n lon nhat, k nho nhat) de tat dinh.
+    let res: Vec<(Best, u64, bool)> = std::thread::scope(|sc| {
+        let hs: Vec<_> = (0..args.threads)
+            .map(|k| {
+                let mut a = args.clone();
+                if k > 0 {
+                    a.seed = args.seed.wrapping_mul(0x2545F4914F6CDD1D) ^ (0x7A11_0000 + k as u64);
+                }
+                let pr = &pr;
+                sc.spawn(move || run(&a, pr))
+            })
+            .collect();
+        hs.into_iter().map(|h| h.join().unwrap()).collect()
+    });
+    let mut bi = 0;
+    for (k, r) in res.iter().enumerate() {
+        if r.0.n > res[bi].0.n {
+            bi = k;
+        }
+    }
+    let best = &res[bi].0;
+    if best.n > 0 {
+        let (n, sel) = select(&pr, &best.items);
+        write_out(&args.output, &pr, n, &sel);
+    }
+    let work: u64 = res.iter().map(|r| r.1).sum();
+    let hit = res.iter().any(|r| r.2);
+    let cpu_s = cpu0.elapsed().as_secs_f64();
+    eprintln!("n={} best_work={} thread={} per_thread={:?}", best.n, best.work, bi, res.iter().map(|r| r.0.n).collect::<Vec<_>>());
+    eprintln!("STATS {{\"work\":{},\"cpu_s\":{:.4},\"deadline_hit\":{},\"best_work\":{}}}", work, cpu_s, hit, best.work);
+}
+
+/// Mot luong: tile -> 1b -> giai doan 2 (y het ban 1 luong S4_E001).
+fn run(args: &Args, pr: &Prob) -> (Best, u64, bool) {
     let limit = (args.effort * WORK_FULL).max(1.0) as u64;
     let mut ctx = Ctx::new(limit, args.deadline_s, GAP);
     let mut best = Best { n: 0, items: Vec::new(), work: 0 };
-
     if !pr.qty.is_empty() {
-        let blocks = solve(&args, &pr, &mut ctx, &mut best);
+        let blocks = solve(args, pr, &mut ctx, &mut best);
         let tile_best = (best.n, best.items.clone());
-        stage1b(&args, &pr, &mut ctx, &mut best, &blocks);
-        stage2(&args, &pr, &mut ctx, &mut best, &tile_best);
+        stage1b(args, pr, &mut ctx, &mut best, &blocks);
+        stage2(args, pr, &mut ctx, &mut best, &tile_best);
     }
-
-    let cpu_s = cpu0.elapsed().as_secs_f64();
-    eprintln!("n={} best_work={}", best.n, best.work);
-    eprintln!("STATS {{\"work\":{},\"cpu_s\":{:.4},\"deadline_hit\":{},\"best_work\":{}}}", ctx.work, cpu_s, ctx.hit, best.work);
+    (best, ctx.work, ctx.hit)
 }
 
 /// Tra ve cac khoi day du bo (loai 0/1) kem luoi, xep theo khoa giam dan: diem xuat phat giai doan 1b.
