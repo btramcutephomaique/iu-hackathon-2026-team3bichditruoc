@@ -29,10 +29,11 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E001, điể
 |---|---|---|---|---|
 | S4_E001 | Giai đoạn 1b: nén cột tuần hoàn | GIỮ | 0,7809 → 0,7891 | val 0,8088 → 0,8160 (16/84/0), hard ĐẠT 0,7616; thắng ở test bộ to |
 | S4_E002 | Khởi động lại nhiều vòng (seed) | HOÀN TÁC | — (dev không đo được; val e1.0) | val dừng sớm 0/28/5, −0,0028; vòng ngắn mất chuỗi dài của giai đoạn 2 |
+| S4_E003 | Giai đoạn 1c: ô tuần hoàn tự do dựng bằng sparrow (thay 1b) | HOÀN TÁC (sàng lọc) | — (không chạy dev) | sàng lọc 2150 → 2143/2135/2136/2142; mật độ ô 0,79–0,80 nhưng ô không khớp tấm |
 
 ### Không nên thử lại
 
-(phiên 4, đo được) khởi động lại nhiều vòng theo seed (S4_E002); xoay tinh cục bộ; thu cột kiểu sparrow; nhiều cột hơn; giai đoạn 2 dạng dải; ô 2D cho khối nhiều hàng (mục "Sàng lọc sau S4_E001").
+(phiên 4, đo được) khởi động lại nhiều vòng theo seed (S4_E002); ô tuần hoàn dựng từ ngẫu nhiên rồi nén vô hướng, thay 1b hoặc chia ngân sách với 1b (S4_E003); xoay tinh cục bộ; thu cột kiểu sparrow; nhiều cột hơn; giai đoạn 2 dạng dải; ô 2D cho khối nhiều hàng (mục "Sàng lọc sau S4_E001").
 (từ phiên 3, đo được) chỉ tăng ngân sách giai đoạn 2; thu dần dải kiểu sparrow; chỉnh tham số tách nhỏ (kiểm poles trước, 20 lượt, CD 1 mẫu, giữ mảnh dở của lấp rìa); 16 góc xoay đều toàn cục. Chi tiết: `research/session3_experiments.md` mục "Sàng lọc sau S3_E002".
 
 ### Hướng đáng thử tiếp
@@ -132,6 +133,65 @@ Ngày 2026-12-16. Dùng **2/15 suất** (S4_E001 GIỮ, S4_E002 HOÀN TÁC) cùn
 - Chi tiết: `research/session4_findings.md`.
 
 ---
+
+### S4_E003 · Giai đoạn 1c: ô tuần hoàn tự do dựng bằng sparrow (thay 1b) · HOÀN TÁC (loại ở sàng lọc)
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-16 | ~1 giờ (sàng lọc ~25 phút máy) | `eb408df` (`S4_E003`), hoàn tác bằng revert `91729a0` | sàng lọc 40 file · 0.1 · seed 1–3 (7 luồng) | ~60 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: "Hướng tiếp" của `research/session4_findings.md`: vá quanh khung tile đã bão hòa; dùng sparrow để **dựng** khung (khối + lưới), tile chỉ để lát.
+- Giả thuyết: một ô tuần hoàn chứa k bộ, đặt ngẫu nhiên rồi tách chồng lấn và nén từ đầu, không bị gò vào khối 1 bộ/cặp 180° của tile, nên đạt mật độ cao hơn và thêm bộ ở test bộ to (n_ub ≤ 20).
+- Phản biện: từ trạng thái ngẫu nhiên, ngân sách e0.1 có thể không đủ để vượt mật độ ~78 % của tile. Lưới 2D còn mất mảnh ở mép trên/dưới tấm, giống biến thể "ô 2D" đã loại.
+- Dự đoán và điều kiện hủy: sàng lọc 3 seed 2160–2170 (nền 2150). Hủy ở sàng lọc nếu ≤ 2150 hoặc không có file tăng ổn định. Đây là nền riêng (luật 5b): lượt 1/3.
+
+**Thay đổi** (đúng một thứ: giai đoạn 1c thay 1b, cùng ngân sách √effort × 4·10⁸ work)
+- `solver/src/cell.rs` (mới): ô có lưới a = (ax, 0), b = (bx, by), mỗi mảnh có ảnh i·a + j·b. Có hai kiểu:
+  - **cột** cao đúng W, y chặn trong tấm (`cK`);
+  - **ô 2D** tuần hoàn cả hai chiều (`pK`).
+
+  Phạt poles, GLS, lấy mẫu + coordinate descent như `pblock.rs`. Phép nén là biến đổi tuyến tính cả mặt phẳng (co x / co y luân phiên, 1 % → 0,1 %).
+- `solver/src/main.rs`, `stage1c`:
+  - Mỗi cấu hình (mặc định `c1,c2`) đặt k bộ ngẫu nhiên vào ô có mật độ 0,55 và tách chồng lấn; hỏng thì nở ô 5 %.
+  - Sau đó nén ô. Mỗi bước thành công: lát lên tấm, lấp rìa, `offer`.
+  - Biến `CELL_MODE` (1b/both) và `CELL_CFG` chỉ để sàng lọc.
+
+**Kết quả sàng lọc** (40 file official chưa dùng, `out/s4/screen.py`, effort 0.1; nền S4_E001 = 718 + 716 + 716 = 2150; số thô `experiments/S4_E003/screen_*.json`)
+
+| Biến thể (1c thay 1b, trừ dòng cuối) | Tổng n 3 seed | Δ | File tăng / giảm |
+|---|---|---|---|
+| cột 1 bộ + cột 2 bộ (`c1,c2`, mặc định) | 2143 | −7 | 3 / 8 |
+| ô 2D 1 bộ + ô 2D 2 bộ (`p1,p2`) | 2135 | −15 | 0 / 10 |
+| cột 2 bộ + ô 2D 1 bộ (`c2,p1`) | 2136 | −14 | 0 / 9 |
+| 1b giữ nguyên + 1c `c1,c2` nửa ngân sách mỗi bên (`both`) | 2142 | −8 | 1 / 7 |
+| kiểm tra: mã mới với `CELL_MODE=1b` (seed 1) | 718 | 0 | 0 / 0 (trùng S4_E001) |
+| Giờ chạy mỗi test, CPU lớn nhất (7 luồng; máy đang bận: lượt kiểm tra 1b cũng 40,2 s) | 30–38 s | | nền chạy cùng lúc 40,2 s |
+
+Chẩn đoán trên `set_000943` (seed 1, effort 0.1, `SEP_DEBUG`; S4_E001 được 16):
+
+| Cấu hình | Ô cuối | Mật độ ô | n |
+|---|---|---|---|
+| ô 2D 1 bộ | 900 × 626 | 0,790 | 15 |
+| cột 2 bộ | rộng 744 | 0,798 | 15 (pool 411 mảnh, thiếu vài % để đủ 8 cột) |
+| cột 3 bộ | rộng 1173 | 0,759 | 15 |
+
+**Nhận xét**
+- ⚠ Dựng từ đầu **có** đạt mật độ ô ngang hoặc hơn tile (0,79–0,80 so với ~0,78), nhưng **không đổi được thành bộ trên tấm**:
+  - Ô 2D cao 626 mm thì tấm 1500 chỉ chứa 2 hàng, hụt ~250 mm.
+  - Cột 2 bộ dừng ở 744 mm, trong khi cần ≤ ~720 mm để lát đủ 8 cột. 1b xuất phát từ cột tile đã gần đích nên với tới được.
+- ↓ Giảm tập trung ở test bộ to/vừa: `set_000216` (n_ub 12) −3, `set_000176` −2, `set_000840` −2, `set_000645` −2. Đây chính là nơi 1b thắng.
+- ⚠ Khi giữ 1b và chia nửa ngân sách cho 1c (`both`) vẫn −8: 1c không bổ sung gì, chỉ lấy mất ngân sách của 1b.
+- → Mật độ ô không phải nút thắt. Nút thắt là **khớp kích thước ô với tấm** (W/m, L/c), thứ mà tile và 1b có sẵn nhờ xuất phát từ bố cục đã lát.
+
+**Quyết định**
+- Không chạy bench: loại ở sàng lọc theo điều kiện hủy đã ghi (cả 4 biến thể đều < 2150, không file nào tăng ổn định). Tính là **HOÀN TÁC**, dùng 1 suất (3/15), nền riêng lượt 1/3 (luật 5b).
+- Code giữ ở tag `S4_E003`, nhánh đã revert về S4_E001.
+
+**Ý tưởng tiếp**
+- (nền riêng lượt 2) Ép ô **khớp tấm** ngay từ đầu: cột rộng L/c (c nguyên) với số bộ k cố định, nén đến khi ô đạt đúng L/c − khe thay vì nén vô hướng; ô 2D cao W/m. Nhận nếu tăng ≥ ~10 bộ/40 file.
+- Hoặc khởi tạo ô từ cột tile (như 1b) nhưng **thêm 1 bộ** vào cột rồi tách (k → k+1 ở cùng bề rộng): biến "chèn bộ" của giai đoạn 2 thành bài toán nhỏ trên ô tuần hoàn.
+- Nếu cả hai không đạt thì bỏ hướng "dựng khung bằng sparrow" (luật 5b).
 
 ### S4_E002 · Khởi động lại nhiều vòng (chia ngân sách 1b + giai đoạn 2 theo seed) · HOÀN TÁC
 
