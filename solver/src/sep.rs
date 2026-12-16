@@ -126,20 +126,41 @@ pub fn make_poles(pr: &Prob, orig: &[Option<Vec<P>>]) -> Poles {
     all
 }
 
+/// Phat cap (xap xi do xuyen sau bang poles) giua form (ta, ra) tai (xa, ya) va form (tb, rb) tai (xb, yb).
+/// sf: sqrt(dien tich bao loi) moi loai. Dung chung cho Sep (giai doan 2) va pblock (khoi tuan hoan).
+#[allow(clippy::too_many_arguments)]
+pub fn pole_pen(poles: &Poles, sf: &[f64], g: f64, ta: usize, ra: usize, xa: f64, ya: f64, tb: usize, rb: usize, xb: f64, yb: f64, work: &mut u64) -> f64 {
+    let pa = &poles[ta][ra];
+    let pb = &poles[tb][rb];
+    let eps = 0.01 * 0.5 * (sf[ta] + sf[tb]);
+    let mut q = 0.0;
+    for &(ca, ra_) in pa {
+        let (cx, cy) = (ca.x + xa, ca.y + ya);
+        for &(cb, rb_) in pb {
+            let d = ((cx - cb.x - xb).powi(2) + (cy - cb.y - yb).powi(2)).sqrt();
+            let pen = ra_ + rb_ + g - d;
+            let f = if pen >= eps { pen } else { eps * eps / (2.0 * eps - pen) };
+            q += f * ra_.min(rb_);
+        }
+    }
+    *work += (pa.len() * pb.len() / 8) as u64 + 1;
+    q.sqrt().max(eps) * (sf[ta] * sf[tb]).sqrt()
+}
+
 /// splitmix64
 pub struct Rng(pub u64);
 impl Rng {
-    fn next(&mut self) -> u64 {
+    pub fn next(&mut self) -> u64 {
         self.0 = self.0.wrapping_add(0x9E3779B97F4A7C15);
         let mut z = self.0;
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
         z = (z ^ (z >> 27)).wrapping_mul(0x94D049BB133111EB);
         z ^ (z >> 31)
     }
-    fn f(&mut self) -> f64 {
+    pub fn f(&mut self) -> f64 {
         (self.next() >> 11) as f64 / (1u64 << 53) as f64
     }
-    fn below(&mut self, n: usize) -> usize {
+    pub fn below(&mut self, n: usize) -> usize {
         (self.next() % n as u64) as usize
     }
 }
@@ -271,22 +292,7 @@ impl<'a> Sep<'a> {
     /// Phat cua cap (dang va cham theo kernel) giua form (ta, ra) tai (xa, ya) va item j: xap xi bang poles.
     #[allow(clippy::too_many_arguments)]
     fn proxy(&self, ta: usize, ra: usize, xa: f64, ya: f64, tb: usize, rb: usize, xb: f64, yb: f64, work: &mut u64) -> f64 {
-        let pa = &self.poles[ta][ra];
-        let pb = &self.poles[tb][rb];
-        let eps = 0.01 * 0.5 * (self.sf[ta] + self.sf[tb]);
-        let g = self.g;
-        let mut q = 0.0;
-        for &(ca, ra_) in pa {
-            let (cx, cy) = (ca.x + xa, ca.y + ya);
-            for &(cb, rb_) in pb {
-                let d = ((cx - cb.x - xb).powi(2) + (cy - cb.y - yb).powi(2)).sqrt();
-                let pen = ra_ + rb_ + g - d;
-                let f = if pen >= eps { pen } else { eps * eps / (2.0 * eps - pen) };
-                q += f * ra_.min(rb_);
-            }
-        }
-        *work += (pa.len() * pb.len() / 8) as u64 + 1;
-        q.sqrt().max(eps) * (self.sf[ta] * self.sf[tb]).sqrt()
+        pole_pen(self.poles, &self.sf, self.g, ta, ra, xa, ya, tb, rb, xb, yb, work)
     }
 
     fn weight(&self, i: usize, j: usize) -> f64 {
