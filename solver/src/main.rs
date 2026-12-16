@@ -32,13 +32,19 @@ const WORK2_FULL: f64 = 1.2e9;
 /// Phien 4 (S4_E001): luong viec RIENG cua giai doan 1b (toi uu cot tuan hoan) o effort 1.0; o effort e dung sqrt(e) * WORK1B_FULL
 /// (1b can ~1e8 work moi thu duoc vai %; tuyen tinh thi dev e0.1 chi co 4e7, khong thay tac dung).
 const WORK1B_FULL: f64 = 4.0e8;
+/// S4_E002: effort cua moi vong khoi dong lai (1b + giai doan 2); effort <= muc nay thi chi 1 vong (nhu S4_E001)
+const ROUND_EFFORT: f64 = 0.1;
 
+#[derive(Clone)]
 struct Args {
     input: String,
     output: String,
     effort: f64,
     seed: u64,
     deadline_s: f64,
+    /// ngan sach (work) giai doan 1b va 2 cua vong hien tai
+    b1b: f64,
+    b2: f64,
 }
 
 fn parse_args() -> Args {
@@ -70,7 +76,7 @@ fn parse_args() -> Args {
         eprintln!("cach dung: tile_solver INPUT.json OUTPUT.json [--effort F] [--seed N] [--deadline-s S]");
         process::exit(2);
     }
-    Args { input: pos[0].clone(), output: pos[1].clone(), effort, seed, deadline_s }
+    Args { input: pos[0].clone(), output: pos[1].clone(), effort, seed, deadline_s, b1b: effort.sqrt() * WORK1B_FULL, b2: effort * WORK2_FULL }
 }
 
 fn load(text: &str) -> Prob {
@@ -186,6 +192,8 @@ struct Best {
     items: Vec<Item>,
     /// luong viec luc tim duoc bo cuc tot nhat (de hieu chinh effort)
     work: u64,
+    /// S4_E002: n da ghi ra file (tot nhat moi vong); chi ghi khi vuot muc nay
+    written: usize,
 }
 
 fn offer(args: &Args, pr: &Prob, best: &mut Best, items: &[Item], work: u64) {
@@ -194,7 +202,10 @@ fn offer(args: &Args, pr: &Prob, best: &mut Best, items: &[Item], work: u64) {
         best.n = n;
         best.work = work;
         best.items = items.to_vec();
-        write_out(&args.output, pr, n, &sel);
+        if n > best.written {
+            best.written = n;
+            write_out(&args.output, pr, n, &sel);
+        }
     }
 }
 
@@ -206,13 +217,39 @@ fn main() {
     let pr = load(&text);
     let limit = (args.effort * WORK_FULL).max(1.0) as u64;
     let mut ctx = Ctx::new(limit, args.deadline_s, GAP);
-    let mut best = Best { n: 0, items: Vec::new(), work: 0 };
+    let mut best = Best { n: 0, items: Vec::new(), work: 0, written: 0 };
 
     if !pr.qty.is_empty() {
         let blocks = solve(&args, &pr, &mut ctx, &mut best);
         let tile_best = (best.n, best.items.clone());
-        stage1b(&args, &pr, &mut ctx, &mut best, &blocks);
-        stage2(&args, &pr, &mut ctx, &mut best, &tile_best);
+        // S4_E002: chia ngan sach 1b + giai doan 2 thanh k vong doc lap (moi vong co ngan sach cua effort ROUND_EFFORT,
+        // seed khac nhau, deu xuat phat tu bo cuc tile), giu ket qua tot nhat. effort <= ROUND_EFFORT: 1 vong = S4_E001.
+        // ROUNDS (chi de sang loc): ghi de so vong.
+        let er = args.effort.min(ROUND_EFFORT);
+        let (c1, c2) = (er.sqrt() * WORK1B_FULL, er * WORK2_FULL);
+        let total = args.b1b + args.b2;
+        let k = std::env::var("ROUNDS").ok().and_then(|v| v.parse::<usize>().ok()).unwrap_or(((total / (c1 + c2)) + 1e-9).floor().max(1.0) as usize).max(1);
+        let mut gbest = Best { n: best.n, items: best.items.clone(), work: best.work, written: best.written };
+        for r in 0..k {
+            if ctx.hit {
+                break;
+            }
+            let mut a = args.clone();
+            a.seed = if r == 0 { args.seed } else { args.seed.wrapping_add(7919 * r as u64) };
+            a.b1b = total / k as f64 * c1 / (c1 + c2);
+            a.b2 = total / k as f64 * c2 / (c1 + c2);
+            let mut lb = Best { n: tile_best.0, items: tile_best.1.clone(), work: best.work, written: gbest.written };
+            stage1b(&a, &pr, &mut ctx, &mut lb, &blocks);
+            stage2(&a, &pr, &mut ctx, &mut lb, &tile_best);
+            eprintln!("round {}/{}: n={} (best {})", r, k, lb.n, gbest.n.max(lb.n));
+            gbest.written = lb.written;
+            if lb.n > gbest.n {
+                gbest.n = lb.n;
+                gbest.items = lb.items;
+                gbest.work = lb.work;
+            }
+        }
+        best = gbest;
     }
 
     let cpu_s = cpu0.elapsed().as_secs_f64();
@@ -392,7 +429,7 @@ fn tile_best_offset(pr: &Prob, blk: &[Item], lat: &tile::Lattice, ctx: &mut Ctx)
 /// moi lan thanh cong thi lat lai, lap ria va offer. Ngan sach rieng effort * WORK1B_FULL.
 fn stage1b(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best, blocks: &[((usize, usize), Vec<Item>, tile::Lattice)]) {
     // PB_WORK: chi de sang loc (ghi de ngan sach giai doan 1b, don vi work); bench khong dat bien nay
-    let budget = std::env::var("PB_WORK").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(args.effort.sqrt() * WORK1B_FULL).max(0.0) as u64;
+    let budget = std::env::var("PB_WORK").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(args.b1b).max(0.0) as u64;
     if budget == 0 || blocks.is_empty() {
         return;
     }
@@ -485,7 +522,7 @@ fn stage1b(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best, blocks: &[((u
 /// Moi lan thu dem n rieng (cur_n), chi `offer` len best khi vuot best.n.
 fn stage2(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best, tile: &(usize, Vec<Item>)) {
     // S2_WORK: chi de go loi (ghi de ngan sach giai doan 2, don vi work); bench khong dat bien nay
-    let budget = std::env::var("S2_WORK").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(args.effort * WORK2_FULL).max(1.0) as u64;
+    let budget = std::env::var("S2_WORK").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(args.b2).max(1.0) as u64;
     ctx.limit = ctx.work.saturating_add(budget);
     let w_start = ctx.work;
     let poles = sep::make_poles(pr, &pr.orig);
