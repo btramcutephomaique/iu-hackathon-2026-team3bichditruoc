@@ -18,7 +18,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E001, điể
 | S4_E002 | restart rounds | val · 1 | HOÀN TÁC | 0.8124 | -0.0028 [-0.0063, -0.0003] | 33/33 | 26d9dcb (dirty) |
 <!-- SUMMARY:END -->
 
-- **Bản tốt nhất hiện tại:** S4_E001 (tag `S4_E001`, mã `8ba61c6`): dev e0.1 0,7891 · val e1.0 0,8160 (3 luồng, GIỮ) · hard e1.0 0,7616 (ĐẠT) · giờ thật lớn nhất một mình 73,3 s (`extra_018_many_vertices_1`) · holdout: chưa chạy (chỉ chạy một lần ở mốc cuối phiên). Số đo seed 1, M1 phiên 4.
+- **Bản tốt nhất hiện tại:** S4_E001 (tag `S4_E001`, mã `8ba61c6`): dev e0.1 0,7891 · val e1.0 0,8160 (3 luồng, GIỮ) · hard e1.0 0,7616 (ĐẠT) · giờ thật lớn nhất một mình 73,3 s (`extra_018_many_vertices_1`) · holdout chưa chạy (dừng theo yêu cầu người dùng ở ~40/100 test, không xem kết quả; suất holdout còn nguyên). Số đo seed 1. Phiên 4 đã kết thúc (2/15 suất), xem "Kết luận phiên".
 - **Điểm xuất phát phiên:** S3_E002 (tag `S3_E002`, mã `da14106`), dev e0.1 0,7809 · val e1.0 0,8088 · hard e1.0 0,7588 · holdout 0,8094 · giờ thật lớn nhất 72,3 s (M2 phiên 3). Không chạy lại val/hard/holdout cho S3_E002.
 - **Mốc so sánh:** `bench/baseline/dev_e0.1.json`, `val_e1.json`, `hard_e1.json` = S4_E001 (M1 phiên 4; val/hard chạy 3 luồng).
 - **Ngân sách thời gian:** test chậm nhất một mình 73,3 s, còn ~47 s trước 120 s. Chạy 3 luồng thì CPU mỗi test tăng ~35 % (val: 30/100 test chạm hạn 100 s), nên điểm val/hard 3 luồng có thể hơi thấp hơn khi chạy thật. Thay đổi làm tăng giờ chạy phải đo lại giờ thật `--jobs 1`.
@@ -32,11 +32,12 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E001, điể
 
 ### Không nên thử lại
 
+(phiên 4, đo được) khởi động lại nhiều vòng theo seed (S4_E002); xoay tinh cục bộ; thu cột kiểu sparrow; nhiều cột hơn; giai đoạn 2 dạng dải; ô 2D cho khối nhiều hàng (mục "Sàng lọc sau S4_E001").
 (từ phiên 3, đo được) chỉ tăng ngân sách giai đoạn 2; thu dần dải kiểu sparrow; chỉnh tham số tách nhỏ (kiểm poles trước, 20 lượt, CD 1 mẫu, giữ mảnh dở của lấp rìa); 16 góc xoay đều toàn cục. Chi tiết: `research/session3_experiments.md` mục "Sàng lọc sau S3_E002".
 
 ### Hướng đáng thử tiếp
 
-(từ phiên 3, suy luận) xoay liên tục cục bộ cho mảnh đang chồng; gỡ bớt bộ rồi tách lại cho test bộ to; điểm xuất phát khác tile cho test n_ub nhỏ; đưa ràng buộc trong-tấm vào hàm phạt.
+(suy luận, sau phiên 4) thay cấu trúc giai đoạn 1: tìm khối/lưới bằng tách chồng lấn trên ô tuần hoàn tự do (không cắt từ tile); sparrow thuần toàn tấm cho test n_ub nhỏ; gỡ bớt bộ rồi tách lại cho test bộ to (chưa thử).
 
 ## Bước 0 (chuẩn bị phiên 4)
 
@@ -92,7 +93,35 @@ Phát hiện (đo được):
 
 ## Kết luận phiên
 
-_(điền cuối phiên)_
+Ngày 2026-12-16. Dùng **2/15 suất** (S4_E001 GIỮ, S4_E002 HOÀN TÁC) cùng 7 biến thể sàng lọc không tốn suất. Phiên dừng theo PROTOCOL mục 8, vì hết ý tưởng có bằng chứng: mọi biến thể sau S4_E001 đều nằm trong nhiễu hoặc kém hơn. Người dùng chọn chốt phiên.
+
+- **Bản tốt nhất (thay S3_E002): S4_E001** (tag `S4_E001`, mã `8ba61c6`, tương đương HEAD `36ae9cb` sau revert). Số đo seed 1, 3 luồng:
+
+  | Tầng | Effort | S3_E002 | S4_E001 |
+  |---|---|---|---|
+  | dev | 0.1 | 0,7809 | 0,7891 |
+  | val | 1.0 | 0,8088 | 0,8160 |
+  | hard | 1.0 | 0,7588 | 0,7616 (ĐẠT) |
+  | holdout | 1.0 | 0,8094 | chưa chạy (bắt đầu ở M2 rồi dừng theo yêu cầu người dùng ở ~40/100 test, không ghi và không xem kết quả; suất holdout của S4_E001 còn nguyên) |
+
+  Giờ thật một mình lớn nhất: 72,3 s ở S3_E002, **73,3 s** ở S4_E001.
+- **Cái gì có tác dụng (đo được):** giai đoạn 1b nén cột tuần hoàn cắt từ bố cục tile.
+  - Thắng nằm ở test bộ to, đúng chỗ giai đoạn 2 của phiên 3 yếu: val 16/84/0, layout `set_000707` 35 bộ, `set_000943` 15 → 16.
+  - Cột ít mảnh thu nhiều: 8–12 % với 40–52 mảnh, 28 % với 8 mảnh. Cột nhiều hàng/nhiều mảnh gần như không thu (156 mảnh: 0 %).
+- **Cái gì không có tác dụng (đo được):**
+  - Khởi động lại nhiều vòng theo seed (S4_E002, val e1.0 0/28/5).
+  - Năm biến thể sàng lọc (40 file, 3 seed), ±2–3 bộ quanh 2150, chưa phân biệt được với nhiễu:
+    - xoay tinh cục bộ ±1,2–6°;
+    - thu cột kiểu sparrow;
+    - nhiều cột hơn;
+    - ước lượng knapsack cột;
+    - giai đoạn 2 dạng dải.
+  - Ô 2D cho khối nhiều hàng: −8 bộ.
+- **Bão hòa ngân sách (đo được):** ngân sách ×10 (effort 0.1 → 1.0) chỉ thêm ~5 bộ trên 40 file. Ở effort 0.1, 18/40 file dao động n ↔ n+1 theo seed. Tốt nhất của 11 lần chạy là 725, so với 718 của một lần.
+- **Suy luận:** giới hạn hiện nằm ở **cấu trúc khối lát của giai đoạn 1**, gồm khối 1 bộ, cặp 180° và lưới 2 vector; giai đoạn 1b và 2 chỉ vá quanh nó. Bước tăng tiếp cần một cách dựng bố cục khác hẳn: tìm khối/lưới từ đầu bằng tách chồng lấn trên ô tuần hoàn tự do, hoặc sparrow thuần trên toàn tấm cho test n_ub nhỏ. Cả hai là thay đổi lớn và chưa có bằng chứng.
+- **Holdout:** bắt đầu ở M2 rồi dừng theo yêu cầu người dùng (mức tăng < 1 %, holdout không đổi quyết định). Không có kết quả, không ai xem điểm từng test. Phiên sau dùng suất holdout này cho bản tốt nhất lúc đó.
+- **Bài học quy trình:** mỗi lần val/hard effort 1.0 mất ~50 phút, trong khi các biến thể vá chỉ cho < 1 %. Phiên sau sàng lọc trước trên 40 file (~5 phút); chỉ đưa lên dev/val khi tăng rõ (≥ ~10 bộ/40 file). Dồn thời gian cho thay đổi cấu trúc giai đoạn 1.
+- Chi tiết: `research/session4_findings.md`.
 
 ---
 

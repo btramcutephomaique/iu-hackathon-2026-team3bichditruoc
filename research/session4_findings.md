@@ -1,0 +1,65 @@
+# Kiến thức phiên 4 (giai đoạn 1b nén cột tuần hoàn; S4_E001–S4_E002, 16/12/2026), cô đọng
+
+Nguồn đầy đủ: `experiments.md` (phiên 4). Mọi số đo dùng seed 1; tầng và effort ghi ở từng dòng. "Đo được" là số lấy từ `experiments/S4_*` hoặc từ sàng lọc `out/s4/` (40 file official chưa dùng). "Suy luận" được ghi rõ ở chỗ dùng.
+
+- **Bản tốt nhất: S4_E001** (tag `S4_E001`, mã `8ba61c6`). Thành phần:
+  - tile E010 (giai đoạn 1);
+  - **giai đoạn 1b** (`solver/src/pblock.rs`), ngân sách √effort × 4·10⁸ work;
+  - giai đoạn 2 tách chồng lấn kiểu sparrow của S3_E002 (`sep.rs`). Các lượt chẵn xuất phát từ bố cục tile, lượt lẻ từ bố cục tốt nhất.
+- **Giai đoạn 1b, cách hoạt động:**
+  1. Lát khối tốt nhất lên tấm.
+  2. Cắt một cột cao đúng W, tuần hoàn theo x với chu kỳ P = ax.
+  3. Thu P từng bước, từ 1 % xuống 0,1 %. Sau mỗi bước, tách chồng lấn có tính ảnh ±P.
+  4. Mỗi bước thành công: lát lại cột (8 độ dời), lấp rìa, rồi `offer`.
+
+  Chọn 2 cột ít mảnh nhất trong 4 khối đầu. Bản đầu tuần hoàn cả theo y bị loại vì khối tràn mép trên/dưới tấm.
+- **S4_E001 (đo được):**
+  - dev e0.1: 0,7809 → **0,7891** (+0,0081, CI95 [+0,0014; +0,0170]).
+  - val e1.0: 0,8088 → **0,8160** (+0,0072, CI95 [+0,0031; +0,0121], 16/84/0).
+  - hard e1.0: 0,7588 → **0,7616** (ĐẠT, 5/75/1).
+  - holdout e1.0: 0,8094 (S3_E002) → **chưa chạy (dừng theo yêu cầu người dùng ở ~40/100 test, không xem kết quả; suất holdout còn nguyên)**.
+  - Giờ thật một mình, 10 test chậm nhất của hard: TB 67,4 s, **lớn nhất 73,3 s**.
+  - Thắng ở **test bộ to** (n_ub nhỏ, mỗi bộ chiếm 5–10 % tấm), là chỗ giai đoạn 2 của phiên 3 gần như không tăng.
+- **Độ thu của cột phụ thuộc số mảnh (đo được):**
+
+  | Cột | Số mảnh | Thu |
+  |---|---|---|
+  | `extra_017` | 8 | 28 % |
+  | `set_000127` (cột nhỏ) | 40 | 12 % |
+  | `set_000943` | 52 | 8,4 % |
+  | | 50–70 | 5–7 % |
+  | `set_000127` (cột lớn) | 240 | 3,9 % |
+  | `set_000263` | 120 (3 hàng) | 0–1 % |
+  | `set_000782` | 156 (6 hàng) | 0 %, kể cả với ngân sách ×10 |
+- **S4_E002, khởi động lại nhiều vòng: HOÀN TÁC (đo được).**
+  - Cách làm: ở effort 1.0, chia ngân sách thành 6 vòng ngắn, mỗi vòng một seed, giữ vòng tốt nhất.
+  - Kết quả val e1.0 dừng sớm ở 33 test: 0/28/5, −0,0028, CI95 [−0,0063; −0,0003].
+  - Vòng ngắn mất chuỗi dài của giai đoạn 2 (nối tiếp n+1, n+2 từ bố cục tốt nhất).
+  - Dev không đo được: ở effort 0.1 chỉ có 1 vòng, nên đầu ra trùng S4_E001.
+- **Sàng lọc không vượt nhiễu** (40 file, effort 0.1, 3 seed; nền S4_E001 = 718 + 716 + 716 = 2150 bộ):
+
+  | Biến thể | Tổng bộ |
+  |---|---|
+  | Xoay tinh cục bộ ±1,2° / ±2–6° | 2146–2148 |
+  | Thu cột kiểu sparrow | 2151 |
+  | Nhiều cột hơn | 716 (1 seed) |
+  | Ước lượng knapsack cột | 685 (1 seed), bằng tile + rìa: không có tiềm năng |
+  | Giai đoạn 2 dạng dải | 2129 |
+  | **Ô 2D cho khối nhiều hàng** | **2142** (0 tốt hơn / 8 kém hơn) |
+
+  Ô 2D thu được 2–3 % diện tích ô ở những cột thu 0 %, nhưng không thêm bộ nào, và lấy mất suất của cột nhỏ.
+- **Bão hòa (đo được, 40 file):**
+  - Ngân sách ×10 (effort 0.1 → 1.0): 717 → 722 bộ.
+  - Ở effort 0.1, 18/40 file dao động n ↔ n+1 theo seed; tốt nhất của 11 lần chạy là 725.
+  - Một lần chạy dài đã hấp thụ phần lớn dao động đó (S4_E002 cho thấy).
+- **Thời gian khi chạy song song:** chạy 3 luồng làm CPU mỗi test tăng ~35 % so với chạy một mình. Val e1.0 có 30/100 test chạm hạn 100 s (kết quả bị cắt, vẫn hợp lệ), nên điểm 3 luồng có thể hơi thấp hơn khi chạy một mình.
+- **Bài học quy trình:** luôn ghi `--effort 1.0` cho val/hard/holdout, vì mặc định của tầng val là 0.3. Một lần val chạy nhầm effort 0.3 đã phải bỏ (~25 phút máy). Kiểm dòng `effort` ở đầu log trước khi để bench chạy dài.
+- **Dùng 2/15 suất.** Phiên dừng vì hết ý tưởng có bằng chứng (PROTOCOL mục 8); người dùng chọn chốt phiên.
+
+## Hướng tiếp (suy luận, chưa có bằng chứng đo)
+
+- Giới hạn nằm ở **cấu trúc khối lát của giai đoạn 1** (khối 1 bộ / cặp 180°, lưới 2 vector). Giai đoạn 1b và 2 chỉ vá quanh cấu trúc này, và mọi biến thể vá thêm đều nằm trong nhiễu.
+- Ứng viên 1: tìm khối và lưới từ đầu bằng tách chồng lấn trên ô tuần hoàn tự do, nhiều bộ mỗi ô, không cắt từ bố cục tile. Nên thử trước trên test bộ to.
+- Ứng viên 2: sparrow thuần trên toàn tấm, xuất phát từ greedy, cho test có n_ub nhỏ.
+- Ứng viên 3 (chưa thử): gỡ bớt k bộ rồi tách lại n+1 cho test bộ to.
+- Không nên: thêm biến thể của 1b/giai đoạn 2/seed (xem bảng sàng lọc ở trên).
