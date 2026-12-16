@@ -10,7 +10,6 @@
 //! Thuat toan (T0): voi moi do cao dai h: dung khoi 1 bo bang greedy -> tim vector lat (chia doi) ->
 //! lat len tam, gom moi manh nam tron trong tam (ke ca tu khoi bi cat o bien) -> lap ria bang greedy cho bo n+1, n+2...
 
-mod cell;
 mod geom;
 mod layout;
 mod pblock;
@@ -212,15 +211,7 @@ fn main() {
     if !pr.qty.is_empty() {
         let blocks = solve(&args, &pr, &mut ctx, &mut best);
         let tile_best = (best.n, best.items.clone());
-        // S4_E003: giai doan 1c (o tuan hoan 2D tu do) thay 1b. CELL_MODE (chi de sang loc): 1b | both
-        match std::env::var("CELL_MODE").as_deref() {
-            Ok("1b") => stage1b(&args, &pr, &mut ctx, &mut best, &blocks),
-            Ok("both") => {
-                stage1c(&args, &pr, &mut ctx, &mut best, 0.5);
-                stage1b(&args, &pr, &mut ctx, &mut best, &blocks);
-            }
-            _ => stage1c(&args, &pr, &mut ctx, &mut best, 1.0),
-        }
+        stage1b(&args, &pr, &mut ctx, &mut best, &blocks);
         stage2(&args, &pr, &mut ctx, &mut best, &tile_best);
     }
 
@@ -401,10 +392,7 @@ fn tile_best_offset(pr: &Prob, blk: &[Item], lat: &tile::Lattice, ctx: &mut Ctx)
 /// moi lan thanh cong thi lat lai, lap ria va offer. Ngan sach rieng effort * WORK1B_FULL.
 fn stage1b(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best, blocks: &[((usize, usize), Vec<Item>, tile::Lattice)]) {
     // PB_WORK: chi de sang loc (ghi de ngan sach giai doan 1b, don vi work); bench khong dat bien nay
-    let mut budget = std::env::var("PB_WORK").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(args.effort.sqrt() * WORK1B_FULL).max(0.0) as u64;
-    if std::env::var("CELL_MODE").as_deref() == Ok("both") {
-        budget /= 2;
-    }
+    let budget = std::env::var("PB_WORK").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(args.effort.sqrt() * WORK1B_FULL).max(0.0) as u64;
     if budget == 0 || blocks.is_empty() {
         return;
     }
@@ -488,139 +476,6 @@ fn stage1b(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best, blocks: &[((u
         ctx.limit = lim_save;
     }
     eprintln!("stage1b: n {} -> {} work={} t={:.2}s", n0, best.n, ctx.work - w_start, ctx.t0.elapsed().as_secs_f64());
-}
-
-/// Giai doan 1c (S4_E003): o tuan hoan 2D tu do chua k bo, dat ngau nhien, tach chong lan co anh, roi nen o
-/// (co x / co y luan phien, buoc 1 % -> 0,1 %). Moi lan thanh cong: lat o len tam theo luoi, lap ria, offer.
-/// Ngan sach = frac * sqrt(effort) * WORK1B_FULL (bang 1b).
-fn stage1c(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best, frac: f64) {
-    let budget = (frac * std::env::var("PB_WORK").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(args.effort.sqrt() * WORK1B_FULL)).max(0.0) as u64;
-    if budget == 0 {
-        return;
-    }
-    let dbg = std::env::var("SEP_DEBUG").is_ok();
-    let w_start = ctx.work;
-    let lim_all = ctx.work.saturating_add(budget);
-    let poles = sep::make_poles(pr, &pr.orig);
-    let hull = hulls(pr);
-    let n0 = best.n;
-    let npc: usize = pr.qty.iter().sum();
-    // CELL_CFG (chi de sang loc): danh sach cau hinh, "cK" = cot cao W chua K bo (tuan hoan theo x),
-    // "pK" = o 2D tuan hoan chua K bo. Bo cau hinh co qua nhieu manh hoac o hep hon manh.
-    let rho0: f64 = std::env::var("CELL_RHO").ok().and_then(|v| v.parse().ok()).unwrap_or(0.55);
-    let dmin_w = (0..pr.qty.len()).map(|t| pr.forms[t].iter().map(|f| f.w).fold(f64::MAX, f64::min)).fold(0.0, f64::max);
-    let dmin_h = (0..pr.qty.len()).map(|t| pr.forms[t].iter().map(|f| f.h).fold(f64::MAX, f64::min)).fold(0.0, f64::max);
-    let cfg_s = std::env::var("CELL_CFG").unwrap_or_else(|_| "c1,c2".to_string());
-    let cfgs: Vec<(bool, usize)> = cfg_s
-        .split(',')
-        .filter_map(|v| {
-            let v = v.trim();
-            let k: usize = v.get(1..)?.parse().ok()?;
-            let col = v.starts_with('c');
-            if k * npc > 120 && k > 1 {
-                return None;
-            }
-            if col && k as f64 * pr.set_area() / rho0 / pr.w < 1.1 * dmin_w + GAP {
-                return None;
-            }
-            Some((col, k))
-        })
-        .collect();
-    for (ci, &(col, k)) in cfgs.iter().enumerate() {
-        if ctx.work >= lim_all || ctx.hit {
-            break;
-        }
-        let share = (lim_all - ctx.work) / (cfgs.len() - ci) as u64;
-        ctx.limit = ctx.work + share;
-        let ac = k as f64 * pr.set_area() / rho0;
-        let (ax, by, wy) = if col {
-            (ac / pr.w, 1.0e7, Some(pr.w))
-        } else {
-            let m = (pr.w / ac.sqrt()).round().max(1.0);
-            let mut by = (pr.w / m).max(1.1 * dmin_h + GAP);
-            let mut ax = ac / by;
-            if ax < 1.1 * dmin_w + GAP {
-                ax = 1.1 * dmin_w + GAP;
-                by = (ac / ax).max(1.1 * dmin_h + GAP);
-            }
-            (ax, by, None)
-        };
-        let mut types = Vec::new();
-        for _ in 0..k {
-            for t in 0..pr.qty.len() {
-                for _ in 0..pr.qty[t] {
-                    types.push(t);
-                }
-            }
-        }
-        types.sort_by(|a, b| pr.area[*b].partial_cmp(&pr.area[*a]).unwrap());
-        let seed = args.seed.wrapping_mul(0x9E3779B97F4A7C15) ^ (0xCE11_0000 + ci as u64);
-        let mut c = cell::Cell::new(pr, &poles, &hull, &types, tile::Lattice { ax, bx: 0.0, by }, wy, GAP, seed);
-        // tach ban dau; that bai thi no o 5 %
-        let mut ok = false;
-        for _ in 0..8 {
-            if c.separate(2, 30, ctx) {
-                ok = true;
-                break;
-            }
-            if ctx.stop() {
-                break;
-            }
-            c.transform(1.05, if col { 1.0 } else { 1.05 }, 0.0);
-        }
-        let a0 = c.area();
-        if dbg {
-            eprintln!("  1c col={} k={} init ok={} cell {:.0}x{:.0} rho={:.3} work={}", col, k, ok, c.lat.ax, c.lat.by, k as f64 * pr.set_area() / a0, ctx.work - w_start);
-        }
-        if !ok {
-            continue;
-        }
-        let try_offer = |c: &cell::Cell, ctx: &mut Ctx, best: &mut Best| {
-            let pool = c.tile_sheet(ctx);
-            let items = tile::rim_fill(pr, &pool, 24, ctx);
-            if dbg {
-                eprintln!("  1c ok: cell {:.1}x{:.1} bx={:.1} rho={:.3} pool={:?} rim={:?}", c.lat.ax, c.lat.by, c.lat.bx, k as f64 * pr.set_area() / c.area(), pr.key(&pool), pr.key(&items));
-            }
-            offer(args, pr, best, &items, ctx.work);
-        };
-        try_offer(&c, ctx, best);
-        let mut s = 0.01;
-        let mut dir = 0usize;
-        let mut fails = 0;
-        let mut ok_steps = 0;
-        while !ctx.stop() && s >= 0.00099 {
-            let save = (c.items.clone(), c.lat);
-            let (fx, fy) = if dir == 0 || col { (1.0 - s, 1.0) } else { (1.0, 1.0 - s) };
-            // khong de o nho hon manh
-            if c.lat.ax * fx < dmin_w + GAP || (!col && c.lat.by * fy < dmin_h + GAP) {
-                fails += 1;
-                dir ^= 1;
-                if fails >= 2 {
-                    s *= 0.5;
-                    fails = 0;
-                }
-                continue;
-            }
-            c.transform(fx, fy, 0.0);
-            if c.separate(2, 30, ctx) {
-                ok_steps += 1;
-                fails = 0;
-                try_offer(&c, ctx, best);
-            } else {
-                c.items = save.0;
-                c.lat = save.1;
-                fails += 1;
-                if fails >= 2 {
-                    s *= 0.5;
-                    fails = 0;
-                }
-            }
-            dir ^= 1;
-        }
-        eprintln!("stage1c col={} k={}: cell {:.0}x{:.0} rho {:.3} -> {:.3}, steps={} best={}", col, k, c.lat.ax, c.lat.by, k as f64 * pr.set_area() / a0, k as f64 * pr.set_area() / c.area(), ok_steps, best.n);
-    }
-    ctx.limit = lim_all;
-    eprintln!("stage1c: n {} -> {} work={} t={:.2}s", n0, best.n, ctx.work - w_start, ctx.t0.elapsed().as_secs_f64());
 }
 
 /// Giai doan 2 (phien 3): them bo n+1 vao bo cuc tot nhat roi tach chong lan kieu sparrow; thanh cong thi thu n+2.
