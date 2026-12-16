@@ -47,6 +47,62 @@ _(điền cuối phiên)_
 
 ---
 
+### S4_E001 · Giai đoạn 1b: nén cột tuần hoàn cắt từ bố cục tile · GIỮ (dev)
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-16 | ~3 giờ (gồm sàng lọc) | `8ba61c6` (`S4_E001`) | dev · 0.1 · 1 | ~150 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: chẩn đoán đầu phiên (mục "Bước 0"): ở `set_000943` giai đoạn 2 kẹt (bước nhảy 1 bộ ≈ 5 % tấm quá lớn), phần lưới chỉ đặc 78 % trong khi cần ~79 % toàn tấm. Sparrow (mục 2.1 `nesting_sota_2026.md`) chỉ thu từng 0,1 %; áp cách đó vào **ô lặp** của lưới thì lợi ích được nhân theo số lần lặp trên tấm.
+- Giả thuyết: nén chu kỳ P của một cột cao W tuần hoàn theo x (cắt từ bố cục tile) bằng tách chồng lấn kiểu sparrow sẽ tăng mật độ phần lưới đủ để thêm 1 bộ ở các test bộ to (n_ub ≤ 40).
+- Phản biện: khối greedy + lưới 180° có thể đã gần tối ưu cho xếp tuần hoàn; mép trái/phải tấm và lấp rìa có thể ăn hết phần lợi; ở effort thấp ngân sách 1b có thể không đủ một bước.
+- Dự đoán và điều kiện hủy: dev +0,005…+0,01, 0 test giảm; hủy nếu có test xấu mới, CI cắt 0 hoặc giờ thật một mình > 100 s.
+
+**Thay đổi** (một thứ: thêm giai đoạn 1b; hai chỉnh đi kèm để nó không gây hại, đều đo trên sàng lọc)
+- `solver/src/pblock.rs` (mới): cột = các mảnh của bố cục tile (lưới bất biến theo (ax, 0)) có mép trái trong [x0, x0 + ax); y bị chặn trong [0, W], mỗi mảnh có ảnh ở x + kP. Phạt cặp poles, GLS, mẫu toàn cột + quanh chỗ cũ, coordinate descent: dùng lại hàm phạt của `sep.rs` (tách thành `pole_pen`, hành vi không đổi). Thu P theo bước s = 1 % (hai lần hỏng liên tiếp thì s/2, dừng khi s < 0,1 %); mỗi lần tách xong: lát cột lên tấm (8 độ dịch), lấp rìa, `offer`.
+- `main.rs`: giai đoạn 1b chạy sau tile, ngân sách riêng √effort × 4·10⁸ work (tuyến tính thì dev chỉ có 4·10⁷, sàng lọc: không đổi gì); chọn 2 cột **ít mảnh nhất** trong 4 khối đầu (cột 240 mảnh ăn nửa ngân sách mà chỉ thu 3,9 %, cột 40 mảnh thu 12 %). Giai đoạn 2 xen kẽ điểm xuất phát: lần chẵn từ bố cục tile, lần lẻ từ bố cục tốt nhất, mỗi lần đếm n riêng (bố cục 1b đã nén chặt nên giai đoạn 2 khó chen; `set_000395` từng giảm 31 → 30).
+- Bản đầu tuần hoàn cả theo y bị loại trước khi commit: khối tràn mép trên/dưới tấm, lát lại mất mảnh (`set_000943` không tăng dù ô lưới thu 9–10 %).
+
+**Sàng lọc trước khi tốn suất** (40 file official không thuộc tầng nào, seed 31; effort 0.1, seed 1; không phải verdict)
+
+| Biến thể | Tổng n | Tăng / giảm so với S3_E002 | Điểm TB n/n_ub |
+|---|---|---|---|
+| S3_E002 (1b tắt) | 712 | — | 0,8001 |
+| 1b 4·10⁷ (tuyến tính, effort 0.1) | 712 | 0 / 0 | 0,8001 |
+| 1b 4·10⁸, giai đoạn 2 chỉ từ bố cục tốt nhất | 716 | 5 / 1 | 0,8052 |
+| 1b 4·10⁸, xen kẽ điểm xuất phát, 2 cột theo khóa | 717 | 5 / 0 | 0,8059 |
+| 1b 4·10⁸, 2 cột ít mảnh nhất | **720** | **8 / 0** | **0,8093** |
+| 1b 4·10⁸, 1 cột ít mảnh nhất | 719 | 6 / 0 | 0,8092 |
+| 1b 1,26·10⁸ (= √0.1 × 4·10⁸), 2 cột ít mảnh nhất | 718 | 6 / 0 | 0,8073 |
+
+**Kết quả** (`experiments/S4_E001/result_dev.json`)
+
+| Chỉ số | Mốc trước (S3_E001 = S3_E002) | Sau | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7809 | **0,7891** | +0,0081 |
+| Ghép cặp: tăng / bằng / giảm | | 7 / 33 / 0 | CI95 [+0,0014; +0,0170] |
+| Tổng n | 802 | 810 | +8 |
+| Hợp lệ | 40/40 | 40/40 | 0 xấu mới |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 7 luồng) | 11,7 · 16,0 / 11,4 · 15,6 | 23,3 · 34,3 / 21,9 · 26,5 | 1b thêm 1,26·10⁸ work ở effort 0.1 |
+
+Giờ thật một mình ở effort 1.0, đo trước khi commit: `extra_017_many_vertices_0` 76,4 s (S3_E002: 72,3 s); 1b dừng sớm sau 1,27·10⁸ work vì cột 8 mảnh đã hội tụ (P thu 28 %, n 2 → 3 ngay ở 1b).
+
+**Nhận xét**
+- ↑ `set_000943` 15 → 16 (trọng số 87, n_ub 20): đúng test chẩn đoán. Các test tăng khác: `set_000711` 26 → 27, `set_000284` 21 → 22, `set_000136` 27 → 28, `set_000638` 17 → 18, `set_000707` 33 → 35, `set_000678` 33 → 34. Tất cả có n_ub 20–43: lần đầu từ phiên 2 test bộ to/vừa tăng được.
+- ↓ không có.
+- ⚠ Cận dưới CI (+0,0014) dưới noise_margin 0,002; GIỮ theo nhánh (b) (0 giảm, 7 tăng). Dev CPU gấp đôi (ngân sách 1b ở effort 0.1 lớn so với tile).
+- → Nén ô lặp là đòn bẩy đúng cho test bộ to; mốc giữa phiên (val e1.0, hard, giờ thật) bắt buộc vì thêm giai đoạn lặp mới.
+
+**Quyết định**
+- `VERDICT: GIỮ` (lý do bench in: không test nào giảm, 7 test tăng (≥ 3); khoảng tin cậy còn chạm 0 [+0,0014, +0,0170]).
+- Giữ; mốc `dev_e0.1.json` chuyển sang S4_E001. Val/hard/giờ thật: mục "Mốc" (M1 phiên 4).
+
+**Ý tưởng tiếp**
+- Cột ít mảnh hội tụ nhanh rồi dừng sớm (`extra_017`: dùng 1,27·10⁸ trên 4·10⁸): dùng phần còn lại cho nhiều cột hơn (khối 3–4) hoặc cột từ khối kiểu khung (loại 2), thay vì bỏ phí.
+- Xoay liên tục cục bộ trong cột (ứng viên 1): ô lặp nhỏ nên rẻ hơn nhiều so với cả tấm.
+- Sau khi nén cột, nén tiếp cả tấm (mép phải + rìa) theo bước nhỏ thay vì chèn nguyên bộ n+1.
+
 ## Mẫu một mục thí nghiệm (sao chép, điền, đặt mục mới nhất lên trên cùng, ngay dưới đường kẻ này)
 
 ### S4_E000 · Tên ngắn của thay đổi · GIỮ / HOÀN TÁC
