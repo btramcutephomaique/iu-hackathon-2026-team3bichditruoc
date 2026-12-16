@@ -4,7 +4,7 @@
 //!   tile_solver INPUT.json OUTPUT.json [--effort F] [--seed N] [--deadline-s S]
 //!   - --effort   he so luong viec toi da (1.0 = ban nop). Ngan sach tinh bang LUONG VIEC (so phep tinh khoang cach), khong bang giay.
 //!   - --seed     hat giong ngau nhien; cung (input, effort, seed) cho cung output.
-//!   - --threads  so luong song song (mac dinh 4, env THREADS), moi luong mot seed, lay tot nhat.
+//!   - --threads  so luong song song (mac dinh 2, env THREADS), moi luong mot seed, lay tot nhat.
 //!   - --deadline-s  han dong ho cung (mac dinh 100): het han thi ghi bo cuc tot nhat dang co roi thoat.
 //!   Cuoi cung in ra stderr MOT dong:  STATS {"work":..,"cpu_s":..,"deadline_hit":..}
 //!
@@ -49,7 +49,7 @@ fn parse_args() -> Args {
     let mut pos = Vec::new();
     let (mut effort, mut seed, mut deadline_s) = (1.0, 1u64, 100.0);
     // S4_E006: so luong chay song song (moi luong mot seed, lay luong tot nhat); env THREADS ghi de
-    let mut threads: usize = env::var("THREADS").ok().and_then(|v| v.parse().ok()).unwrap_or(4);
+    let mut threads: usize = env::var("THREADS").ok().and_then(|v| v.parse().ok()).unwrap_or(2);
     let mut i = 0;
     while i < argv.len() {
         match argv[i].as_str() {
