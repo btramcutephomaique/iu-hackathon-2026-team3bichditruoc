@@ -13,7 +13,7 @@ Thể lệ yêu cầu khai báo trung thực. Agent ghi vào đây **mỗi** cô
 | 2026-12-15 | pypdf | pip (đã có từ trước) | trích văn bản PDF báo cáo cũ khi chuẩn bị phiên 2 | Không |
 
 ## Mã nguồn mở / mã có sẵn được dùng lại
-_(Chưa có. Ghi tên, giấy phép, nguồn, phần nào được dùng.)_
+| 2026-12-16 | sparrow 0.3.0 (MIT, github.com/JeroenGar/sparrow) và jagua-rs 2.0.0 (MPL-2.0, crates.io) | tải về `out/ext/` (git-ignored), build bằng cargo | **chỉ công cụ đo ngoại tuyến** để ước lượng trần mật độ (chẩn đoán trong `experiments.md`) | Không: không nằm trong solver nộp, không chép mã nào vào `solver/` |
 
 Ghi chú 2026-12-15 (phiên 2, bước 0): đã **đọc** mã nguồn jagua-rs (MPL-2.0) và README sparrow (MIT) trên GitHub để đánh giá; **không** tải, không dùng, không chép mã nào. Kernel hình học trong `solver/src/geom.rs` do Claude viết (khoảng cách đoạn-đoạn, điểm trong đa giác bằng đếm giao: thuật toán giáo khoa).
 

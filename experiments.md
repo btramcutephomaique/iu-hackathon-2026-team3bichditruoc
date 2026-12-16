@@ -136,7 +136,26 @@ Ngày 2026-12-16. Dùng **2/15 suất** (S4_E001 GIỮ, S4_E002 HOÀN TÁC) cùn
 
 ---
 
-### S4_E005 · Giai đoạn 2: gỡ k bộ bên phải rồi chèn lại k+1 bộ · HOÀN TÁC (loại ở sàng lọc)
+### Chẩn đoán trần bằng sparrow (không tính suất)
+
+Ngày 16/12/2026. Chẩn đoán ngoại tuyến, **không** tính suất thí nghiệm, không phải solver nộp, không đổi verdict. Mục đích: biết sparrow gốc (MIT, jagua-rs MPL-2.0) có đạt mật độ 0,85 trên hình mảnh của đề không, trước khi chọn hướng mới.
+
+**Cách đo (đo được).** `out/ext/to_sparrow.py` đổi test thành instance dải rộng, cao 1500, k bộ (demand = quantity × k), xoay liên tục, không lật, `min_item_separation` 1,0005. Sparrow 0.3.0 (`-s 1 --workers 4`, hạt 1, 2 lượt song song trên máy 8 nhân, chạy nền; giờ thật 122–129 s cho lượt 2' và 1202–1225 s cho lượt 20', gồm cả giai đoạn nén). L* = chiều dài dải sparrow trả về; mật độ = k·A_bộ/(L*·1500). Đã đổi cả 12 lời giải về `placements` và chạy `checker/checker.py` (đặt L = ceil(L*)+1): cả 12 đều VALID, đủ k bộ. Khe nhỏ nhất 1,0001–1,0009 mm; **một lời giải (set_000207, 2') có khe 0,99969 mm**, checker vẫn cho VALID nhờ ε nhưng dưới 1 mm (sparrow dùng f32, nên cần biên lớn hơn 1,0005 khi dùng thật). Một lần, một hạt: sai khác nhỏ giữa các test chưa phân biệt được với nhiễu hạt.
+
+| test | n_ub | n S4_E001 | k = ceil(0,85·n_ub) | L*@2' | L*@20' | mật độ@2' | mật độ@20' | đạt 0,85 (L* ≤ 6000)? | n ước lượng trên 6000 @2' / @20' |
+|---|---|---|---|---|---|---|---|---|---|
+| set_000968 | 10 | 7 | 9 | 6818 | 6676 | 0,7875 | 0,8042 | không / không | 7 / 8 |
+| set_000362 | 11 | 8 | 10 | 6347 | 6078 | 0,7879 | 0,8229 | không / không | 9 / 9 |
+| set_000405 | 16 | 12 | 14 | 6612 | 6335 | 0,7886 | 0,8230 | không / không | 12 / 13 |
+| set_000207 | 24 | 18 | 21 | 6720 | 6552 | 0,7806 | 0,8006 | không / không | 18 / 19 |
+| set_000250 | 42 | 32 | 36 | 6419 | 6164 | 0,8010 | 0,8342 | không / không | 33 / 35 |
+| set_000284 | 28 | 22 | 24 | 6396 | 6275 | 0,7805 | 0,7956 | không / không | 22 / 22 |
+
+(Ước lượng n = floor(9e6·mật độ/A_bộ) giả định mật độ đo ở k bộ giữ nguyên ở số bộ khác — **suy luận**, không đo.) Điểm n/n_ub nếu lấy ước lượng: @20' ≈ 0,807 TB 6 test (S4_E001 trên cùng 6 test: 0,746); @2' ≈ 0,765.
+
+**Kết luận.** Không test nào đạt 0,85 ở cả 2' lẫn 20' (mật độ tốt nhất 0,834 ở set_000250@20'; còn lại 0,796–0,823; ở 2' chỉ 0,78–0,80). Sparrow thuần ở 20' hơn S4_E001 khoảng +0,06 điểm n/n_ub trên 6 test này, nhưng ở 2' (giới hạn của đề) chỉ hơn khoảng +0,02 (0,765 so với 0,746, trong nhiễu một hạt). Vậy trần thực tế của sparrow trên hình mảnh này ≈ 0,80–0,83, thấp hơn mục tiêu 0,85 và thấp hơn 78–93 % công bố ở phần thấp; muốn trên 0,85 cần cấu trúc tuần hoàn (tile) thắng được sparrow, không chỉ chạy sparrow lâu hơn. Mã và log: `out/ext/` (git-ignored).
+
+## S4_E005 · Giai đoạn 2: gỡ k bộ bên phải rồi chèn lại k+1 bộ · HOÀN TÁC (loại ở sàng lọc)
 
 | Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
 |---|---|---|---|---|

@@ -99,3 +99,7 @@ Toàn bộ sàng lọc 40 file (7 biến thể, nhiều seed) chỉ ~1 giờ. M�
 - Ứng viên 2: sparrow thuần trên toàn tấm, xuất phát từ greedy, cho test có n_ub nhỏ.
 - Ứng viên 3 (chưa thử): gỡ bớt k bộ rồi tách lại n+1 cho test bộ to.
 - Không nên: thêm biến thể của 1b/giai đoạn 2/seed (xem bảng sàng lọc ở trên).
+
+## Chẩn đoán trần bằng sparrow gốc (16/12/2026, không tính suất)
+
+Sparrow 0.3.0 chạy ngoại tuyến trên 6 test, k = ceil(0,85·n_ub) bộ, dải cao 1500, xoay liên tục, khe 1,0005 (1 hạt, 4 luồng, 2' và 20'; 12 lời giải đều VALID qua `checker/`). Mật độ 0,78–0,80 ở 2' và 0,796–0,834 ở 20'; không test nào có L* ≤ 6000, tức **không đạt 0,85 ở cả hai mốc**. Ở 20' sparrow hơn S4_E001 (n/n_ub ≈ 0,81 so với 0,75 trên 6 test, suy luận từ mật độ), ở 2' hơn chỉ ~+0,02 (trong nhiễu). Bảng và lưu ý (khe 0,99969 ở một lời giải, một hạt) trong `experiments.md`. Hệ quả: dựng khung bằng sparrow rồi lát không có trần dư địa lớn hơn ~0,83; 0,85 đòi hỏi cấu trúc tốt hơn cả sparrow 20'.
