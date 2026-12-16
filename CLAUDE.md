@@ -47,6 +47,19 @@ Trong bash trên máy này: `export PATH="$HOME/.cargo/bin:$PATH"` trước khi 
 - **Khi kết thúc:** cập nhật `experiments.md` (khối tóm tắt, "Kết luận phiên"), tạo `research/session4_findings.md`, báo người dùng ngắn gọn: bản tốt nhất, điểm dev/val/hard/holdout, giờ thật lớn nhất, hướng tiếp. **Không viết báo cáo PDF.**
 - Tiến độ làm việc của phiên (phát hiện, trạng thái mã đang thử): xem `experiments.md` mục "Bước 0 (chuẩn bị phiên 4)" và các mục S4.
 
+### Phiên 4 mở lại (16/12/2026, quyết định của người dùng)
+
+- **Trạng thái:** đã dùng 2/15 suất (S4_E001 GIỮ = bản tốt nhất; S4_E002 HOÀN TÁC). Phiên đã tạm chốt rồi mở lại; còn **13 suất**, thí nghiệm tiếp là `S4_E003`. Mốc `dev_e0.1`, `val_e1`, `hard_e1` đều là S4_E001. **Holdout chưa chạy cho S4_E001** (đã dừng ở ~40/100 theo yêu cầu, không xem kết quả); suất holdout còn nguyên, để cuối phiên cho bản tốt nhất lúc đó.
+- **Đã cạn, không thử lại:** vá quanh khung tile (biến thể 1b, giai đoạn 2, seed/khởi động lại, xoay tinh, ô 2D cắt từ tile). Xem `research/session4_findings.md`.
+- **Hướng chính khi mở lại:** dùng sparrow để **dựng khung** (tách chồng lấn trên ô tuần hoàn tự do chứa 1–4 bộ để tìm khối + lưới), tile chỉ để lát. Hướng phụ: sparrow thuần toàn tấm cho n_ub nhỏ; gỡ k bộ rồi tách lại. Nếu là nền riêng thì có tối đa 3 thí nghiệm (luật 5b).
+- **Quy trình mới (bắt buộc; người dùng phàn nàn phiên 4 tốn ~3 giờ máy cho đo thorough mà chỉ tăng < 1 %):**
+  - Vòng chính là sàng lọc 40 file (`out/s4/screen.py`, 3 seed, ~5 phút) → dev e0.1 để lấy verdict.
+  - Chỉ lên val khi tăng rõ: ≥ ~10 bộ/40 file hoặc ≥ +0,01 trên dev.
+  - **Không chạy mốc giữa phiên.** val/hard/giờ thật/holdout effort 1.0 chỉ chạy một lần ở cuối phiên.
+  - Thay đổi chỉ thấy ở effort 1.0 thì sàng lọc 40 file ở e1.0 (1 luồng) trước.
+  - Luôn ghi `--effort 1.0` cho val/hard/holdout (mặc định tầng val là 0.3) và kiểm dòng `effort` ở đầu log.
+  - Ưu tiên nhiều thí nghiệm thăm dò cấu trúc hơn là đo kỹ một thay đổi nhỏ.
+
 ## Khi nào dừng và báo người dùng
 
 Hết ngân sách số thí nghiệm người dùng đặt; hoặc 5 lần HOÀN TÁC liên tiếp thuộc ≥ 2 hướng; hoặc hết ý tưởng có bằng chứng. Khi đó chạy mốc cuối phiên (PROTOCOL mục 6), cập nhật `experiments.md` (mục "Kết luận phiên") và `research/`, rồi báo.

@@ -18,7 +18,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E001, điể
 | S4_E002 | restart rounds | val · 1 | HOÀN TÁC | 0.8124 | -0.0028 [-0.0063, -0.0003] | 33/33 | 26d9dcb (dirty) |
 <!-- SUMMARY:END -->
 
-- **Bản tốt nhất hiện tại:** S4_E001 (tag `S4_E001`, mã `8ba61c6`): dev e0.1 0,7891 · val e1.0 0,8160 (3 luồng, GIỮ) · hard e1.0 0,7616 (ĐẠT) · giờ thật lớn nhất một mình 73,3 s (`extra_018_many_vertices_1`) · holdout chưa chạy (dừng theo yêu cầu người dùng ở ~40/100 test, không xem kết quả; suất holdout còn nguyên). Số đo seed 1. Phiên 4 đã kết thúc (2/15 suất), xem "Kết luận phiên".
+- **Bản tốt nhất hiện tại:** S4_E001 (tag `S4_E001`, mã `8ba61c6`): dev e0.1 0,7891 · val e1.0 0,8160 (3 luồng, GIỮ) · hard e1.0 0,7616 (ĐẠT) · giờ thật lớn nhất một mình 73,3 s (`extra_018_many_vertices_1`) · holdout chưa chạy (dừng theo yêu cầu người dùng ở ~40/100 test, không xem kết quả; suất holdout còn nguyên). Số đo seed 1. Phiên 4 tạm chốt ở 2/15 suất rồi mở lại (tiếp từ S4_E003), xem "Kết luận phiên".
 - **Điểm xuất phát phiên:** S3_E002 (tag `S3_E002`, mã `da14106`), dev e0.1 0,7809 · val e1.0 0,8088 · hard e1.0 0,7588 · holdout 0,8094 · giờ thật lớn nhất 72,3 s (M2 phiên 3). Không chạy lại val/hard/holdout cho S3_E002.
 - **Mốc so sánh:** `bench/baseline/dev_e0.1.json`, `val_e1.json`, `hard_e1.json` = S4_E001 (M1 phiên 4; val/hard chạy 3 luồng).
 - **Ngân sách thời gian:** test chậm nhất một mình 73,3 s, còn ~47 s trước 120 s. Chạy 3 luồng thì CPU mỗi test tăng ~35 % (val: 30/100 test chạm hạn 100 s), nên điểm val/hard 3 luồng có thể hơi thấp hơn khi chạy thật. Thay đổi làm tăng giờ chạy phải đo lại giờ thật `--jobs 1`.
@@ -92,6 +92,8 @@ Phát hiện (đo được):
 - **Sau S4_E002 — ô 2D cho khối nhiều hàng (S4_E003 dự kiến, không chạy bench):** khi khối có ≥ 2 hàng trong W, 1b nén một ô (chỉ các mảnh của khối, ảnh theo cả hai vector lưới, thu luân phiên x/y) thay vì cả cột. Đo được: `set_000782` ô 26 mảnh thu 2,0 % diện tích (cột 156 mảnh: 0 %), `set_000263` 3,0 % (cột: 0–1 %), nhưng n không đổi; sàng lọc 3 seed 2142 so với 2150, 0 tốt hơn / 8 kém hơn (ô 2D chiếm suất của cột nhỏ vốn thu 8–12 %). Loại; bản vá `out/s4/e003_cell2d.patch` (git-ignored).
 
 ## Kết luận phiên
+
+> **Tạm chốt, đã mở lại (2026-12-16, quyết định của người dùng):** còn 13 suất và một hướng có cơ sở (dùng sparrow dựng khung khối + lưới), nên phiên 4 tiếp tục từ `S4_E003` theo quy trình nhanh (sàng lọc → dev; thorough chỉ cuối phiên; xem CLAUDE.md "Phiên 4 mở lại"). Holdout chưa chạy, để cuối phiên. Phần dưới là tổng kết ở thời điểm tạm chốt; cập nhật lại khi kết thúc thật.
 
 Ngày 2026-12-16. Dùng **2/15 suất** (S4_E001 GIỮ, S4_E002 HOÀN TÁC) cùng 7 biến thể sàng lọc không tốn suất. Phiên dừng theo PROTOCOL mục 8, vì hết ý tưởng có bằng chứng: mọi biến thể sau S4_E001 đều nằm trong nhiễu hoặc kém hơn. Người dùng chọn chốt phiên.
 
