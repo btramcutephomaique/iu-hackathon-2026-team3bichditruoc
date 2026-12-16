@@ -36,6 +36,17 @@ Trong bash trên máy này: `export PATH="$HOME/.cargo/bin:$PATH"` trước khi 
 - Không commit file bí mật; không đụng `.claude/`, `CONTEXT.md` ở gốc (git-ignored), `archived docs/`.
 - Số đo phải đi kèm tầng, effort, seed, commit. Phân biệt "đo được" với "suy luận". Một cải thiện nằm trong mức nhiễu (xem đo hai seed) thì nói rõ là chưa phân biệt được.
 
+## Ghi nhớ phiên 4 (từ prompt người dùng 16/12/2026; đọc lại sau khi ngữ cảnh bị nén)
+
+- **Ngân sách:** tối đa 15 thí nghiệm (`S4_E001`…). Mỗi thay đổi phải giữ **giờ thật lớn nhất < 100 s khi chạy một mình** (S3_E002: 72,3 s, `extra_017_many_vertices_0`).
+- **Ưu tiên thay đổi cấu trúc**, không chỉnh tham số nhỏ. Ứng viên người dùng nêu (suy luận phiên 3): (1) xoay liên tục cục bộ cho mảnh đang chồng; (2) gỡ k bộ rồi tách lại n+1 cho test bộ to; (3) điểm xuất phát khác tile cho n_ub nhỏ; (4) ràng buộc trong-tấm trong hàm phạt.
+- **Sàng lọc** biến thể trên file official chưa dùng (như phiên 3) được phép và không tốn suất, nhưng **không thay verdict**. Script: `out/s4/screen.py` (git-ignored; 40 file chưa thuộc manifest nào, seed 31).
+- **Hướng mới trên nền riêng:** tối đa 3 thí nghiệm (luật 5b). Thay đổi chỉ nhằm an toàn thời gian: nhận nếu cận dưới CI95 ≥ −noise_margin và không có test xấu mới.
+- **Không chạy lại val/hard/holdout cho S3_E002.** Mốc cuối phiên chỉ khi có bản mới: val + hard effort 1.0 (≤ 3 luồng), giờ thật `--jobs 1` các test chậm nhất, holdout đúng một lần `--confirm-holdout`. Không có bản mới thì bỏ qua và báo số cũ.
+- **Thói quen bench:** luôn `--no-figure`; chỉ vẽ hình cho thí nghiệm GIỮ (`set_000943` + test đổi n nhiều nhất). Mỗi bảng kết quả có dòng giờ chạy mỗi test (giờ thật TB · lớn nhất / CPU TB · lớn nhất; số luồng). Test có giờ thật ≫ CPU là máy ngủ → chạy lại. Bench dài chạy nền. Không chạy solver khác song song khi bench effort 1.0 đang chạy.
+- **Khi kết thúc:** cập nhật `experiments.md` (khối tóm tắt, "Kết luận phiên"), tạo `research/session4_findings.md`, báo người dùng ngắn gọn: bản tốt nhất, điểm dev/val/hard/holdout, giờ thật lớn nhất, hướng tiếp. **Không viết báo cáo PDF.**
+- Tiến độ làm việc của phiên (phát hiện, trạng thái mã đang thử): xem `experiments.md` mục "Bước 0 (chuẩn bị phiên 4)" và các mục S4.
+
 ## Khi nào dừng và báo người dùng
 
 Hết ngân sách số thí nghiệm người dùng đặt; hoặc 5 lần HOÀN TÁC liên tiếp thuộc ≥ 2 hướng; hoặc hết ý tưởng có bằng chứng. Khi đó chạy mốc cuối phiên (PROTOCOL mục 6), cập nhật `experiments.md` (mục "Kết luận phiên") và `research/`, rồi báo.

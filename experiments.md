@@ -32,6 +32,11 @@ Chưa có thí nghiệm nào (chưa có file `experiments/*/result_*.json`).
 
 Ngày 2026-12-16, nhánh `research/s4-hybrid` tạo từ `73e8ffa` (đầu nhánh phiên 3, mã solver = S3_E002). Mốc `val_e1.json` chuyển sang kết quả M2 của S3_E002 (khác S3_E001 đúng một test, `set_000616`, bị cắt ở M1 do chạy 4 luồng).
 
+**Chẩn đoán đầu phiên (đo được, `set_000943`, effort 0.1, seed 1):**
+- Giai đoạn 2 không tiến: tổng phạt kẹt ~57 000 từ lượt 2, còn 27–68 mảnh chồng. Thêm cả một bộ (~5 % diện tích tấm) một lúc là bước quá lớn cho tách kiểu sparrow (sparrow mỗi lần chỉ thu 0,1 %).
+- Mật độ theo tiền tố x của bố cục: 78 % ở phần lưới (0–5000 mm), 74,2 % toàn tấm; muốn 16 bộ cần ~79 % toàn tấm ⇒ chỉ vá rìa không đủ, phải tăng mật độ chính khối lát.
+- Ý tưởng S4_E001 (giai đoạn 1b, `solver/src/pblock.rs`): cắt từ bố cục tile một **cột cao đúng W, tuần hoàn theo x** với chu kỳ P = ax của lưới; thu P từng bước 1 % → 0,1 %, tách chồng lấn có tính ảnh ±P; mỗi lần thành công lát cột lên tấm, lấp rìa, `offer`. Bản đầu tuần hoàn cả theo y bị loại (khối tràn mép trên/dưới tấm). Thăm dò: `set_000943` 15 → **16** với ngân sách 1b = 4·10⁸ work (~18 s), cột 52 mảnh thu 8,4 %. Biến `PB_WORK` chỉ để sàng lọc.
+
 ## Mốc
 
 _(chưa có)_
