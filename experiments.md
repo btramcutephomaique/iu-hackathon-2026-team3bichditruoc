@@ -120,7 +120,13 @@ Ngày 2026-12-16. Dùng **2/15 suất** (S4_E001 GIỮ, S4_E002 HOÀN TÁC) cùn
 - **Bão hòa ngân sách (đo được):** ngân sách ×10 (effort 0.1 → 1.0) chỉ thêm ~5 bộ trên 40 file. Ở effort 0.1, 18/40 file dao động n ↔ n+1 theo seed. Tốt nhất của 11 lần chạy là 725, so với 718 của một lần.
 - **Suy luận:** giới hạn hiện nằm ở **cấu trúc khối lát của giai đoạn 1**, gồm khối 1 bộ, cặp 180° và lưới 2 vector; giai đoạn 1b và 2 chỉ vá quanh nó. Bước tăng tiếp cần một cách dựng bố cục khác hẳn: tìm khối/lưới từ đầu bằng tách chồng lấn trên ô tuần hoàn tự do, hoặc sparrow thuần trên toàn tấm cho test n_ub nhỏ. Cả hai là thay đổi lớn và chưa có bằng chứng.
 - **Holdout:** bắt đầu ở M2 rồi dừng theo yêu cầu người dùng (mức tăng < 1 %, holdout không đổi quyết định). Không có kết quả, không ai xem điểm từng test. Phiên sau dùng suất holdout này cho bản tốt nhất lúc đó.
-- **Bài học quy trình:** mỗi lần val/hard effort 1.0 mất ~50 phút, trong khi các biến thể vá chỉ cho < 1 %. Phiên sau sàng lọc trước trên 40 file (~5 phút); chỉ đưa lên dev/val khi tăng rõ (≥ ~10 bộ/40 file). Dồn thời gian cho thay đổi cấu trúc giai đoạn 1.
+- **Bài học quy trình (người dùng nhận xét):** phiên chỉ có 2 thí nghiệm nhưng tốn thời gian như 10, vì ~3 giờ máy dồn vào đo thorough effort 1.0 (M1 giữa phiên, val S4_E002, holdout) cho mức tăng < 1 %. Phiên sau:
+  - thorough chỉ một lần cuối phiên;
+  - vòng chính là sàng lọc 40 file → dev;
+  - chỉ lên val khi tăng rõ;
+  - kiểm dòng `effort` trong log.
+
+  Chi tiết: `research/session4_findings.md` mục "Bài học quy trình".
 - Chi tiết: `research/session4_findings.md`.
 
 ---

@@ -56,8 +56,34 @@ Nguồn đầy đủ: `experiments.md` (phiên 4). Mọi số đo dùng seed 1; 
 - **Bài học quy trình:** luôn ghi `--effort 1.0` cho val/hard/holdout, vì mặc định của tầng val là 0.3. Một lần val chạy nhầm effort 0.3 đã phải bỏ (~25 phút máy). Kiểm dòng `effort` ở đầu log trước khi để bench chạy dài.
 - **Dùng 2/15 suất.** Phiên dừng vì hết ý tưởng có bằng chứng (PROTOCOL mục 8); người dùng chọn chốt phiên.
 
+## Bài học quy trình (nhận xét của người dùng cuối phiên 4)
+
+Phiên 4 chỉ có **2 thí nghiệm**, nhưng tốn thời gian ngang một phiên 10 thí nghiệm. Lý do: gần như luôn đo thorough (val/hard/giờ thật ở effort 1.0), trong khi mức tăng thực tế chỉ ~0,9 % tương đối (val 0,8088 → 0,8160).
+
+Giờ máy ước tính từ log (suy luận, chưa cộng chính xác):
+
+| Hạng mục | Giờ máy |
+|---|---|
+| M1 giữa phiên cho S4_E001: val e1.0 | ~50 phút |
+| M1: hard e1.0 (lần đầu dừng ở 43/81 vì máy ngủ, chạy lại cả) | ~35 phút + ~20 phút bỏ |
+| M1: đo giờ thật `--jobs 1` | ~12 phút |
+| S4_E002: val chạy nhầm effort 0.3 (bỏ) | ~25 phút |
+| S4_E002: val effort 1.0 (dừng sớm 33/100) | ~18 phút |
+| Holdout (dừng ở ~40/100) | ~20 phút |
+| **Tổng** | **≈ 3 giờ** |
+
+Toàn bộ sàng lọc 40 file (7 biến thể, nhiều seed) chỉ ~1 giờ. Mốc thorough được chạy ngay đầu phiên, sau thí nghiệm đầu tiên; sau đó phiên kết thúc chỉ hai thí nghiệm sau.
+
+**Rút ra cho phiên sau:**
+1. **Thorough chỉ khi đáng:** val/hard/giờ thật/holdout effort 1.0 chỉ chạy một lần ở cuối phiên, cho bản tốt nhất cuối cùng. Không chạy mốc giữa phiên khi mức tăng còn < 1 %.
+2. **Vòng nhanh là chính:** sàng lọc 40 file (~5 phút, 3 seed) → dev e0.1 (~5–10 phút) cho verdict. Chỉ đưa lên val khi tăng rõ (≥ ~10 bộ/40 file, hoặc ≥ +0,01 trên dev).
+3. **Thay đổi chỉ thấy ở effort 1.0** (như S4_E002) thì sàng lọc 40 file ở effort 1.0 với 1 luồng trước; không bỏ thẳng một lần val.
+4. **Kiểm dòng `effort` ở đầu log** trước khi để bench dài chạy (mặc định tầng val là 0.3).
+5. **Ưu tiên số thí nghiệm có tính thăm dò cấu trúc** hơn là đo kỹ một thay đổi nhỏ: phiên 4 có 13 suất không dùng.
+
 ## Hướng tiếp (suy luận, chưa có bằng chứng đo)
 
+- **Cái đã bão hòa là "vá quanh khung tile", không phải cả hướng tile + sparrow.** Tách chồng lấn kiểu sparrow là phần mạnh (phiên 3, S4_E001). Mật độ còn chênh giữa các test (`set_000943` 79 %, `set_000707` 87 %), nên test mật độ thấp có thể do khối lát chưa tốt. Đổi vai trò: dùng sparrow để **dựng** khung (khối + lưới), tile chỉ để lát. Muốn biết trần thực tế: chạy sparrow thuần thật lâu trên vài test và so mật độ.
 - Giới hạn nằm ở **cấu trúc khối lát của giai đoạn 1** (khối 1 bộ / cặp 180°, lưới 2 vector). Giai đoạn 1b và 2 chỉ vá quanh cấu trúc này, và mọi biến thể vá thêm đều nằm trong nhiễu.
 - Ứng viên 1: tìm khối và lưới từ đầu bằng tách chồng lấn trên ô tuần hoàn tự do, nhiều bộ mỗi ô, không cắt từ bố cục tile. Nên thử trước trên test bộ to.
 - Ứng viên 2: sparrow thuần trên toàn tấm, xuất phát từ greedy, cho test có n_ub nhỏ.
