@@ -1,4 +1,4 @@
-# Giao thức nghiên cứu (phiên 3, nhánh `research/s3-hybrid`; luật đo giữ nguyên từ phiên 2)
+# Giao thức nghiên cứu (phiên 4, nhánh `research/s4-hybrid`; luật đo giữ nguyên từ phiên 2)
 
 Tài liệu này là **nguồn sự thật** về cách đo và cách quyết định. Mọi con số và quy tắc ở đây khớp với `bench.py`, `tools/benchlib.py`, `bench/config.json` (nếu có). Muốn đổi quy tắc: sửa code **và** tài liệu này trong cùng một commit, ghi lý do vào `experiments.md`.
 
@@ -6,7 +6,7 @@ Tài liệu này là **nguồn sự thật** về cách đo và cách quyết đ
 
 Tấm vải 6000 × 1500 mm; một "bộ" là danh sách mảnh (đa giác, có thể lõm, hoặc hình tròn) kèm `quantity`. Xếp được nhiều bộ hoàn chỉnh nhất. Xoay tự do, không lật, khe giữa mọi cặp mảnh ≥ 1 mm, tối đa 2 phút mỗi test. Xếp hạng theo `WA = L·W − n·A_bộ` (nhỏ hơn là tốt), hòa thì chạy nhanh hơn thắng. Chi tiết đề: `docs/CONTEXT.md`.
 
-Hướng phiên 3: **lai**: giữ tile E010 làm giai đoạn 1, giai đoạn 2 dùng thời gian còn lại để tối ưu chồng lấn kiểu sparrow (thêm bộ n+1 cho chồng tạm, tách bằng dời/xoay từng mảnh, phạt GLS), nhận bộ mới khi hết chồng và khe ≥ 1 mm. Mã thí nghiệm `S3_Exxx`. Hướng phiên 2 (tham khảo): **lát gạch (tile)**. Dựng một khối gọn (1 bộ, hoặc 2 bộ xoay 180° đan nhau), tìm vector tịnh tiến nhỏ nhất giữ khe ≥ 1 mm, lát khối lên tấm rồi lấp phần rìa bằng greedy. Lõi viết bằng **Rust** (`solver/`), công cụ đo bằng Python. Phiên 1 (Python, bottom-left fill) nằm ở `archive/session1/`, tóm tắt ở `research/session1_findings.md`.
+Hướng phiên 4: tiếp tục **lai** từ S3_E002 (mã `S4_Exxx`), ưu tiên thay đổi cấu trúc của giai đoạn 2 (xem `research/session3_findings.md`). Hướng phiên 3: **lai**: giữ tile E010 làm giai đoạn 1, giai đoạn 2 dùng thời gian còn lại để tối ưu chồng lấn kiểu sparrow (thêm bộ n+1 cho chồng tạm, tách bằng dời/xoay từng mảnh, phạt GLS), nhận bộ mới khi hết chồng và khe ≥ 1 mm. Mã thí nghiệm phiên 3: `S3_Exxx`. Hướng phiên 2 (tham khảo): **lát gạch (tile)**. Dựng một khối gọn (1 bộ, hoặc 2 bộ xoay 180° đan nhau), tìm vector tịnh tiến nhỏ nhất giữ khe ≥ 1 mm, lát khối lên tấm rồi lấp phần rìa bằng greedy. Lõi viết bằng **Rust** (`solver/`), công cụ đo bằng Python. Phiên 1 (Python, bottom-left fill) nằm ở `archive/session1/`, tóm tắt ở `research/session1_findings.md`.
 
 ## 2. Hợp đồng CLI của solver
 
@@ -79,11 +79,11 @@ Test nào cũng chấm bằng `checker/checker.py` (đóng băng, **không sửa
 ## 6. Mốc kiểm tra (milestone)
 
 - **Giữa phiên:** sau **3 lần GIỮ** hoặc **10 thí nghiệm** kể từ mốc trước (cái nào đến trước), hoặc khi một thay đổi làm đổi cấu trúc thời gian (thêm giai đoạn lặp mới, đổi cách tính work):
-  1. `python bench.py --solver ... --tier val --effort 1.0 --exp Exxx_val` (jobs 7);
+  1. `python bench.py --solver ... --tier val --effort 1.0 --exp Exxx_val` (effort 1.0: **tối đa 3 luồng**, 4 luồng làm nhiều test chạm hạn 100 s ở phiên 3);
   2. `python bench.py --solver ... --tier hard --exp Exxx_hard`;
   3. đo giờ thật các test chậm nhất: `python bench.py --solver ... --tier bench/last_slowest.json --effort 1.0 --jobs 1 --exp Exxx_time` (file này do `bench.py` tự ghi sau mỗi lần chạy: 10 test chậm nhất theo CPU). Mọi test phải < 120 s, mục tiêu < 100 s.
   Ghi bảng kết quả vào mục "Mốc" của `experiments.md`.
-- **Cuối phiên (bắt buộc):** `val` + `hard` ở effort 1.0, đo giờ thật như trên, `holdout` đúng một lần (`--confirm-holdout`), tùy chọn `--tier full`. Sau đó cập nhật `research/` và viết phần "Kết luận phiên" trong `experiments.md`.
+- **Cuối phiên (bắt buộc):** `val` + `hard` ở effort 1.0, đo giờ thật như trên, `holdout` đúng một lần (`--confirm-holdout`), tùy chọn `--tier full`. Holdout chỉ chạy cho bản **mới** của phiên; bản đã có số holdout (S3_E002: 0,8094, M2 phiên 3) không chạy lại. Nếu phiên không có bản mới tốt hơn thì bỏ qua holdout, và cũng không chạy lại val/hard cho bản cũ. Sau đó cập nhật `research/` và viết phần "Kết luận phiên" trong `experiments.md`.
 - Kết quả `holdout` **không** được dùng để chọn hay đổi ý tưởng.
 
 ## 7. Vòng lặp một thí nghiệm
