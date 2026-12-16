@@ -66,6 +66,26 @@ Ghi chú:
 - Lần chạy hard đầu bị dừng ở 43/81 vì máy sắp ngủ; số trên là lần chạy lại đầy đủ. Bench ghi `git_dirty` vì `main.rs` đang có biến thể chưa commit, nhưng binary đo là bản build `8ba61c6` (không build lại).
 - Holdout chưa chạy: chỉ chạy một lần cho bản tốt nhất ở mốc cuối phiên.
 
+### Sàng lọc sau S4_E001 (không tốn suất, không phải verdict)
+
+40 file official chưa thuộc manifest nào (`out/s4/screen.py`, seed chọn file 31), effort 0.1, mã nền `8ba61c6`. Tổng n trên 40 file; "3 seed" là tổng của seed 1–3.
+
+| Biến thể | Tổng n | S4_E001 cùng điều kiện | Kết luận |
+|---|---|---|---|
+| 1b xét 6 khối, bỏ cột trùng, cột thứ 3+ dùng ngân sách dư (1 seed) | 716 | 718 | nhiễu |
+| Xoay lệch nhỏ ±1,5/3° khi tách (1b + giai đoạn 2), 1 seed | 716 | 718 | nhiễu |
+| Xoay lệch nhỏ: 0° / ±1,2° / ±2,4,6° (3 seed) | 2148 / 2146 / 2147 | — | bằng nhau ⇒ không có tín hiệu |
+| 1b thu cột kiểu cắt sparrow (đường cắt x ngẫu nhiên) thay co đều, 3 seed | 2151 | 2150 | nhiễu; mức thu TB 3,4 % so với 3,3 % |
+| Ghép nhiều loại cột chưa nén (knapsack theo bề rộng), ước lượng | 685 | tile + rìa 685 (cuối 718) | không có tiềm năng, không viết mã |
+| Giai đoạn 2 kiểu dải sparrow (giãn dải ×(n+1)/n, chèn bộ, thu về L từng 1 %), 3 seed | 2129 | 2150 | kém hơn ở e0.1 |
+| như trên, effort 1.0 (4 luồng, 1 seed) | 722 | 722 | 2 tăng / 2 giảm |
+
+Phát hiện (đo được):
+- **Nhiễu sàng lọc lớn:** cùng mã, đổi seed thì 18/40 file dao động n ↔ n+1; tổng 40 file dao động ±2–3. Lấy tốt nhất của 11 lần chạy cho mỗi file được 725 so với ~716 một lần. Sàng lọc cần ≥ 3 seed.
+- **Ngân sách gần bão hòa:** S4_E001 effort 1.0 được 722 so với ~717 ở effort 0.1 (TB 3 seed): ngân sách ×10 chỉ thêm ~5 bộ/40 file. (Lưu ý: chạy 4 luồng, 32/40 test chạm hạn 100 s, nên số e1.0 là cận dưới.)
+- Ở effort 0.1, giai đoạn 2 chạy TB 1,05 lượt; 1b góp +20 bộ, giai đoạn 2 +13 bộ trên lấp rìa (685 → 718).
+- Cột lớn (vd `set_000782`: 156 mảnh, P = 2521 mm) không thu nổi 1 % kể cả với ngân sách 1b ×10 (đến 1,2·10⁹ chỉ thu 0,12 %).
+
 ## Kết luận phiên
 
 _(điền cuối phiên)_
