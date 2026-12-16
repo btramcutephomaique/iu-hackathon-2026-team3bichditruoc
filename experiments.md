@@ -15,6 +15,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E001, điể
 | S4_E001_hard | S4_E001 hard | hard · 1 | ĐẠT | 0.7616 | +0.0028 [-0.0007, +0.0069] | 81/81 | a31af5b (dirty) |
 | S4_E001_time | S4_E001 time | slowest_hard · 1 | KHÔNG ÁP DỤNG | 0.7611 | — | 10/10 | a31af5b (dirty) |
 | S4_E001_val | 1b val e1 | val · 1 | GIỮ | 0.8160 | +0.0072 [+0.0031, +0.0121] | 100/100 | 3579db4 |
+| S4_E002 | restart rounds | val · 1 | HOÀN TÁC | 0.8124 | -0.0028 [-0.0063, -0.0003] | 33/33 | 26d9dcb (dirty) |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất hiện tại:** S4_E001 (tag `S4_E001`, mã `8ba61c6`): dev e0.1 0,7891 · val e1.0 0,8160 (3 luồng, GIỮ) · hard e1.0 0,7616 (ĐẠT) · giờ thật lớn nhất một mình 73,3 s (`extra_018_many_vertices_1`) · holdout: chưa chạy (chỉ chạy một lần ở mốc cuối phiên). Số đo seed 1, M1 phiên 4.
@@ -27,6 +28,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E001, điể
 | Mã | Tên | Verdict | Điểm TB dev trước → sau | Ghi chú 1 dòng |
 |---|---|---|---|---|
 | S4_E001 | Giai đoạn 1b: nén cột tuần hoàn | GIỮ | 0,7809 → 0,7891 | val 0,8088 → 0,8160 (16/84/0), hard ĐẠT 0,7616; thắng ở test bộ to |
+| S4_E002 | Khởi động lại nhiều vòng (seed) | HOÀN TÁC | — (dev không đo được; val e1.0) | val dừng sớm 0/28/5, −0,0028; vòng ngắn mất chuỗi dài của giai đoạn 2 |
 
 ### Không nên thử lại
 
@@ -86,11 +88,49 @@ Phát hiện (đo được):
 - Ở effort 0.1, giai đoạn 2 chạy TB 1,05 lượt; 1b góp +20 bộ, giai đoạn 2 +13 bộ trên lấp rìa (685 → 718).
 - Cột lớn (vd `set_000782`: 156 mảnh, P = 2521 mm) không thu nổi 1 % kể cả với ngân sách 1b ×10 (đến 1,2·10⁹ chỉ thu 0,12 %).
 
+- **Sau S4_E002 — ô 2D cho khối nhiều hàng (S4_E003 dự kiến, không chạy bench):** khi khối có ≥ 2 hàng trong W, 1b nén một ô (chỉ các mảnh của khối, ảnh theo cả hai vector lưới, thu luân phiên x/y) thay vì cả cột. Đo được: `set_000782` ô 26 mảnh thu 2,0 % diện tích (cột 156 mảnh: 0 %), `set_000263` 3,0 % (cột: 0–1 %), nhưng n không đổi; sàng lọc 3 seed 2142 so với 2150, 0 tốt hơn / 8 kém hơn (ô 2D chiếm suất của cột nhỏ vốn thu 8–12 %). Loại; bản vá `out/s4/e003_cell2d.patch` (git-ignored).
+
 ## Kết luận phiên
 
 _(điền cuối phiên)_
 
 ---
+
+### S4_E002 · Khởi động lại nhiều vòng (chia ngân sách 1b + giai đoạn 2 theo seed) · HOÀN TÁC
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-16 | ~2 giờ (kể cả 1 lần val chạy nhầm effort 0.3, bỏ) | `26d9dcb` (`S4_E002`), hoàn tác bằng revert | val · 1.0 · 1 (3 luồng) | ~40 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: sàng lọc sau S4_E001 (mục trên): ngân sách ×10 chỉ thêm ~5 bộ/40 file, còn đổi seed thì 18/40 file dao động n ↔ n+1; tốt nhất của 3 lần chạy effort 0.1 (721) ≈ 1 lần effort 1.0 (722).
+- Giả thuyết: ở effort 1.0, chia ngân sách 1b + giai đoạn 2 thành k vòng độc lập (mỗi vòng ngân sách của effort 0.1, seed khác, đều xuất phát từ bố cục tile), giữ kết quả tốt nhất, sẽ hơn một lần chạy dài.
+- Phản biện: lần chạy dài cho giai đoạn 2 nối tiếp n+1, n+2 từ bố cục tốt nhất và nhiều lượt luân phiên; vòng ngắn mất chuỗi này. Sàng lọc e1.0 chạy 4 luồng, 32/40 test chạm hạn nên con số 722 có thể thấp hơn thật.
+- Dự đoán và điều kiện hủy: +0,003–0,005 trên val (suy luận); hủy nếu cận trên CI < 0 hoặc có test xấu mới. **Dev không đo được** (effort 0.1 ⇒ 1 vòng ⇒ đầu ra trùng byte S4_E001, kiểm trên 4 file và smoke 8/8 bằng), nên verdict lấy từ val effort 1.0 theo quyết định của người dùng.
+
+**Thay đổi** (đúng một thứ)
+- `solver/src/main.rs`: vòng lặp k = ⌊ngân sách(effort) / ngân sách(0.1)⌋ vòng (effort 1.0: 6 vòng, mỗi vòng 1b 1,37·10⁸ + giai đoạn 2 1,30·10⁸ work); `Best.written` để chỉ ghi file khi vượt tốt nhất toàn cục.
+
+**Kết quả** (`experiments/S4_E002/result_val.json`, dừng sớm ở 33/100 test)
+
+| Chỉ số | Mốc trước (S4_E001, val e1.0) | Sau | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số), 33 test | — | 0,8124 | −0,0028 ghép cặp |
+| Ghép cặp: tăng / bằng / giảm | | 0 / 28 / 5 | CI95 [−0,0063; −0,0003] |
+| Hợp lệ | | 33/33 | |
+| Giờ chạy mỗi test, s (3 luồng) | 92,2 · 100,1 / 92,1 · 100,0 | 93,1 · 100,1 / 92,8 · 100,0 | 14/33 test chạm hạn (S4_E001: 12 trên cùng 33 test) |
+| Giờ thật một mình (2 test chậm nhất) | 73,0 / 71,2 | 79,1 / 80,7 | +6–9 s (dựng lại cột/poles mỗi vòng) |
+
+**Nhận xét**
+- ↓ `set_000192` 11 → 10, `set_000201` 18 → 17, `set_000429` 26 → 25, `set_000421` 30 → 29, `set_000501` 32 → 31. Ba test (`501`, `201`, `421`) là test S4_E001 đã thắng trên val: phần thắng của S4_E001 đến từ chuỗi dài của giai đoạn 2 (nối tiếp n+1 từ bố cục tốt nhất), vòng ngắn mất nó.
+- → Dao động theo seed ở effort 0.1 không chuyển thành lợi ích ở effort 1.0: một lần chạy dài đã "ăn" được phần may rủi đó. Sàng lọc 1 seed × 4 luồng ở e1.0 (722) không đủ tin để làm mốc.
+
+**Quyết định**
+- `VERDICT: HOÀN TÁC` (lý do do bench in ra: dừng sớm: cận trên khoảng tin cậy < 0 hoặc nhiều test xấu mới, 33/100 test đã chạy).
+- Hoàn tác (`git revert`); mốc `val_e1.json` vẫn là S4_E001.
+
+**Ý tưởng tiếp**
+- Hướng "tận dụng ngân sách" (1b, giai đoạn 2, seed) coi như cạn: 6 biến thể sàng lọc + S4_E002 đều không vượt nhiễu. Tăng tiếp cần đổi điểm xuất phát (giai đoạn 1); thử đầu (ô 2D, mục dưới) không đạt.
 
 ### S4_E001 · Giai đoạn 1b: nén cột tuần hoàn cắt từ bố cục tile · GIỮ (dev)
 
