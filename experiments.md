@@ -31,10 +31,11 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E001, điể
 | S4_E002 | Khởi động lại nhiều vòng (seed) | HOÀN TÁC | — (dev không đo được; val e1.0) | val dừng sớm 0/28/5, −0,0028; vòng ngắn mất chuỗi dài của giai đoạn 2 |
 | S4_E003 | Giai đoạn 1c: ô tuần hoàn tự do dựng bằng sparrow (thay 1b) | HOÀN TÁC (sàng lọc) | — (không chạy dev) | sàng lọc 2150 → 2143/2135/2136/2142; mật độ ô 0,79–0,80 nhưng ô không khớp tấm |
 | S4_E004 | Giai đoạn 1c khớp tấm (một cột, k theo đích n+1) | HOÀN TÁC (sàng lọc) | — (không chạy dev) | sàng lọc 2150 → 2146 (5/9), trần kết hợp với 1b +8; đóng hướng sau 2/3 lượt |
+| S4_E005 | Giai đoạn 2: gỡ k bộ phải rồi chèn k+1 | HOÀN TÁC (sàng lọc) | — (không chạy dev) | sàng lọc 2150 → 2144 (gỡ 10 %) / 2141 (20 %); mất ở test giai đoạn 2 vốn thắng |
 
 ### Không nên thử lại
 
-(phiên 4, đo được) khởi động lại nhiều vòng theo seed (S4_E002); ô tuần hoàn dựng từ ngẫu nhiên rồi nén, thay 1b hoặc chia ngân sách với 1b, kể cả bản khớp tấm (S4_E003, S4_E004); xoay tinh cục bộ; thu cột kiểu sparrow; nhiều cột hơn; giai đoạn 2 dạng dải; ô 2D cho khối nhiều hàng (mục "Sàng lọc sau S4_E001").
+(phiên 4, đo được) khởi động lại nhiều vòng theo seed (S4_E002); ô tuần hoàn dựng từ ngẫu nhiên rồi nén, thay 1b hoặc chia ngân sách với 1b, kể cả bản khớp tấm (S4_E003, S4_E004); gỡ k bộ bên phải rồi chèn lại k+1 ở giai đoạn 2 (S4_E005); xoay tinh cục bộ; thu cột kiểu sparrow; nhiều cột hơn; giai đoạn 2 dạng dải; ô 2D cho khối nhiều hàng (mục "Sàng lọc sau S4_E001").
 (từ phiên 3, đo được) chỉ tăng ngân sách giai đoạn 2; thu dần dải kiểu sparrow; chỉnh tham số tách nhỏ (kiểm poles trước, 20 lượt, CD 1 mẫu, giữ mảnh dở của lấp rìa); 16 góc xoay đều toàn cục. Chi tiết: `research/session3_experiments.md` mục "Sàng lọc sau S3_E002".
 
 ### Hướng đáng thử tiếp
@@ -134,6 +135,41 @@ Ngày 2026-12-16. Dùng **2/15 suất** (S4_E001 GIỮ, S4_E002 HOÀN TÁC) cùn
 - Chi tiết: `research/session4_findings.md`.
 
 ---
+
+### S4_E005 · Giai đoạn 2: gỡ k bộ bên phải rồi chèn lại k+1 bộ · HOÀN TÁC (loại ở sàng lọc)
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-16 | ~30 phút (sàng lọc ~15 phút máy) | `78baf67` (`S4_E005`), hoàn tác bằng revert `187e66e` | sàng lọc 40 file · 0.1 · seed 1–3 (7 luồng) | ~15 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: ứng viên 3 của `research/session4_findings.md` ("gỡ k bộ rồi tách lại", chưa thử) và chẩn đoán đầu phiên 4: nhét nguyên 1 bộ vào bố cục đã chặt là bước quá lớn với tách chồng lấn.
+- Giả thuyết: ở mỗi lượt giai đoạn 2, giữ (n − k) bộ bên trái rồi chèn k + 1 bộ, để vùng phải của tấm được xếp lại từ đầu. Tách sẽ dễ hơn so với ép thêm một bộ vào bố cục chặt.
+- Phản biện: bố cục lát bên phải vốn đã chặt. Gỡ ra rồi xếp lại ngẫu nhiên có thể kém hơn lưới tile, và tốn ngân sách tách nhiều mảnh hơn.
+- Dự đoán và điều kiện hủy: sàng lọc ≥ 2160. Hủy nếu ≤ 2150.
+
+**Thay đổi**
+- `stage2` (`solver/src/main.rs`): k = max(1, round(0,1·n)); mỗi loại giữ (n − k)·q mảnh trái nhất, rồi chèn đủ cho n + 1 bộ. Biến `S2_REM` chỉ để sàng lọc.
+
+**Kết quả sàng lọc** (nền S4_E001 = 2150; số thô `experiments/S4_E005/screen_*.json`)
+
+| Biến thể | Tổng n 3 seed | Δ | File tăng / giảm |
+|---|---|---|---|
+| gỡ 10 % số bộ (mặc định) | 2144 | −6 | 1 / 5 |
+| gỡ 20 % số bộ | 2141 | −9 | 2 / 6 |
+| Giờ chạy mỗi test, CPU lớn nhất (7 luồng) | 31–42 s | | nền ~40 s cùng điều kiện máy |
+
+Thử nhanh trên `set_000943`, `set_000216`, `set_000707` (seed 1): gỡ 0 / 10 % / 20 % đều cho cùng n (16 / 10 / 35). Giai đoạn 2 ở effort 0.1 chỉ chạy 1 lượt và không tăng n ở test bộ to, dù có gỡ hay không.
+
+**Nhận xét**
+- ↓ `set_000782` −2/−3, `set_000263` −2/−3, `set_000345` −1/−2 (n_ub 27–35): đây là test mà giai đoạn 2 vốn chèn thêm được bộ vào bố cục chặt. Gỡ vùng phải làm mất lợi thế của lưới tile ở đó.
+- → Xếp lại từ đầu một vùng của tấm kém lưới tile ở e0.1, cùng hiện tượng như S4_E003/E004: tách chồng lấn kiểu sparrow mạnh khi xuất phát gần lời giải, yếu khi phải dựng lại.
+
+**Quyết định**
+- Loại ở sàng lọc. Tính là **HOÀN TÁC**, dùng 1 suất (5/15). Code ở tag `S4_E005`, nhánh đã revert về S4_E001.
+
+**Ý tưởng tiếp**
+- Không còn ứng viên có bằng chứng. Ba thí nghiệm liền (E003–E005, hai hướng) cùng chỉ ra: mọi cách **dựng lại** bố cục bằng sparrow ở e0.1 đều thua lưới tile. Ứng viên "sparrow thuần toàn tấm" thuộc cùng loại, và đã có bằng chứng âm từ biến thể giai đoạn 2 dạng dải (2129).
 
 ### S4_E004 · Giai đoạn 1c khớp tấm: một cột, k chọn theo đích n+1 (thay 1b) · HOÀN TÁC (loại ở sàng lọc)
 

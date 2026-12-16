@@ -88,7 +88,8 @@ Toàn bộ sàng lọc 40 file (7 biến thể, nhiều seed) chỉ ~1 giờ. M�
   - Chia nửa ngân sách với 1b: 2142.
 - S4_E004: một cột khớp tấm (k chọn theo đích n+1), toàn bộ ngân sách: 2146, 5 file tăng / 9 giảm.
   - Bổ sung cho 1b ở vài file, nhưng trần nếu chọn đúng bản cho từng file chỉ là 2158 (+8).
-- Kết luận: mật độ ô không phải nút thắt. Cột cắt từ tile (1b) xuất phát gần đích và khớp tấm sẵn, nên vẫn tốt hơn ô dựng từ đầu ở e0.1. Hướng đóng sau 2/3 lượt.
+- S4_E005 (giai đoạn 2 gỡ k bộ bên phải rồi chèn lại k+1): 2144 (gỡ 10 %), 2141 (gỡ 20 %). Mất ở các test mà giai đoạn 2 vốn chèn được bộ vào bố cục chặt (`set_000782`, `set_000263`).
+- Kết luận: mật độ ô không phải nút thắt. Cột cắt từ tile (1b) xuất phát gần đích và khớp tấm sẵn, nên vẫn tốt hơn ô dựng từ đầu ở e0.1. Hướng đóng sau 2/3 lượt. Chung cho E003–E005: tách chồng lấn kiểu sparrow mạnh khi xuất phát gần lời giải (1b, giai đoạn 2), yếu khi phải dựng lại bố cục ở e0.1. Phiên dừng ở 5/15 suất, bản tốt nhất vẫn là S4_E001.
 
 ## Hướng tiếp (suy luận, chưa có bằng chứng đo)
 
