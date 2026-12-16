@@ -30,10 +30,11 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E001, điể
 | S4_E001 | Giai đoạn 1b: nén cột tuần hoàn | GIỮ | 0,7809 → 0,7891 | val 0,8088 → 0,8160 (16/84/0), hard ĐẠT 0,7616; thắng ở test bộ to |
 | S4_E002 | Khởi động lại nhiều vòng (seed) | HOÀN TÁC | — (dev không đo được; val e1.0) | val dừng sớm 0/28/5, −0,0028; vòng ngắn mất chuỗi dài của giai đoạn 2 |
 | S4_E003 | Giai đoạn 1c: ô tuần hoàn tự do dựng bằng sparrow (thay 1b) | HOÀN TÁC (sàng lọc) | — (không chạy dev) | sàng lọc 2150 → 2143/2135/2136/2142; mật độ ô 0,79–0,80 nhưng ô không khớp tấm |
+| S4_E004 | Giai đoạn 1c khớp tấm (một cột, k theo đích n+1) | HOÀN TÁC (sàng lọc) | — (không chạy dev) | sàng lọc 2150 → 2146 (5/9), trần kết hợp với 1b +8; đóng hướng sau 2/3 lượt |
 
 ### Không nên thử lại
 
-(phiên 4, đo được) khởi động lại nhiều vòng theo seed (S4_E002); ô tuần hoàn dựng từ ngẫu nhiên rồi nén vô hướng, thay 1b hoặc chia ngân sách với 1b (S4_E003); xoay tinh cục bộ; thu cột kiểu sparrow; nhiều cột hơn; giai đoạn 2 dạng dải; ô 2D cho khối nhiều hàng (mục "Sàng lọc sau S4_E001").
+(phiên 4, đo được) khởi động lại nhiều vòng theo seed (S4_E002); ô tuần hoàn dựng từ ngẫu nhiên rồi nén, thay 1b hoặc chia ngân sách với 1b, kể cả bản khớp tấm (S4_E003, S4_E004); xoay tinh cục bộ; thu cột kiểu sparrow; nhiều cột hơn; giai đoạn 2 dạng dải; ô 2D cho khối nhiều hàng (mục "Sàng lọc sau S4_E001").
 (từ phiên 3, đo được) chỉ tăng ngân sách giai đoạn 2; thu dần dải kiểu sparrow; chỉnh tham số tách nhỏ (kiểm poles trước, 20 lượt, CD 1 mẫu, giữ mảnh dở của lấp rìa); 16 góc xoay đều toàn cục. Chi tiết: `research/session3_experiments.md` mục "Sàng lọc sau S3_E002".
 
 ### Hướng đáng thử tiếp
@@ -133,6 +134,45 @@ Ngày 2026-12-16. Dùng **2/15 suất** (S4_E001 GIỮ, S4_E002 HOÀN TÁC) cùn
 - Chi tiết: `research/session4_findings.md`.
 
 ---
+
+### S4_E004 · Giai đoạn 1c khớp tấm: một cột, k chọn theo đích n+1 (thay 1b) · HOÀN TÁC (loại ở sàng lọc)
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-16 | ~30 phút (sàng lọc ~8 phút máy) | `c9cc7de` (`S4_E004`), hoàn tác bằng revert `7441631` | sàng lọc 40 file · 0.1 · seed 1–3 (7 luồng) | ~20 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: chẩn đoán S4_E003. Ô dựng từ đầu đạt mật độ 0,79–0,80 nhưng không khớp tấm; ngân sách lại chia cho 2 cấu hình.
+- Giả thuyết: nếu chỉ dùng **một** cột cao W, chọn số bộ k sao cho mật độ cần để đạt n+1 bộ bằng các cột lát là thấp nhất (bề rộng đích (L − phần lấn)/⌈(n+1)/k⌉), rồi dồn toàn bộ ngân sách nén về đích đó, thì ô sẽ chạm được n+1 ở test bộ to.
+- Phản biện: mật độ cần (~0,82 ở `set_000943`) có thể vượt mức xuất phát ngẫu nhiên đạt được ở e0.1, trong khi 1b đã xuất phát từ cột tile gần đích.
+- Dự đoán và điều kiện hủy: sàng lọc ≥ 2160. Hủy nếu ≤ 2150. Nền riêng lượt 2/3.
+
+**Thay đổi** (trên mã S4_E003, một thứ: cách chọn cấu hình 1c)
+- `stage1c`: cấu hình mặc định `fit` (chọn k ∈ 1..6 theo mật độ đích thấp nhất, chỉ cột). Bước nén đầu 3 % (thay 1 %). Bỏ qua lát + lấp rìa khi bề rộng còn > 1,08 × đích.
+
+**Kết quả sàng lọc** (nền S4_E001 = 2150; số thô `experiments/S4_E004/screen_*.json`)
+
+| Chỉ số | S4_E001 | S4_E004 | Δ |
+|---|---|---|---|
+| Tổng n 3 seed (718/716/716 → 716/715/715) | 2150 | 2146 | −4 |
+| File tăng / giảm (cộng 3 seed) | | 5 / 9 | |
+| Tốt nhất từng file của hai bản (trần nếu chọn đúng bản cho từng file) | | 2158 | +8 |
+| Giờ chạy mỗi test, CPU lớn nhất (7 luồng, máy bận như ở S4_E003) | 40,2 | 39,5 | |
+
+`set_000943` (seed 1): cột 1 bộ nén về 363 mm, mật độ 0,817, được **16** bộ (E003: 15; S4_E001: 16).
+
+**Nhận xét**
+- ↑ `set_000492` +2, `set_000674` +2, `set_000296` +2, `set_000112` +1, `set_000489` +1: test có n_ub 17–33 mà 1b không thắng.
+- ↓ `set_000176` −2, `set_000216` −2, `set_000840` −2 và 6 file −1: những test mà 1b (cột cắt từ tile) đang thắng.
+- → Khớp tấm sửa được lỗi của E003 (từ −7 lên −4) và bổ sung cho 1b ở vài file. Nhưng ngay cả khi chọn đúng bản cho từng file, trần chỉ là +8/40 file, dưới ngưỡng ~10 để lên dev. Chạy cả hai thì phải chia ngân sách, và `both` ở E003 đã cho thấy chia ngân sách làm mất phần của 1b.
+
+**Quyết định**
+- Loại ở sàng lọc (2146 < 2150). Tính là **HOÀN TÁC**, dùng 1 suất (4/15). Code ở tag `S4_E004`, nhánh đã revert về S4_E001.
+- **Đóng hướng "dựng khung bằng sparrow" sau 2/3 lượt (luật 5b):** không còn ý tưởng có bằng chứng cho lượt 3. Trần của cách kết hợp với 1b là +8, còn "chèn thêm bộ vào cột" ở cùng bề rộng đòi mật độ tăng 1/k (≥ 25 %), không khả thi. Giữ suất cho hướng khác.
+
+**Ý tưởng tiếp**
+- (suy luận) Phần thắng của E004 nằm ở test mà cột tile có k bất lợi. Có thể chọn **k của cột 1b** theo đích khớp tấm thay vì theo số mảnh ít nhất, khởi tạo từ tile thay vì ngẫu nhiên. Đây là thay đổi nhỏ trên 1b, không phải nền riêng.
+- Các hướng còn lại của phiên: sparrow thuần toàn tấm cho n_ub nhỏ; gỡ k bộ rồi tách lại.
 
 ### S4_E003 · Giai đoạn 1c: ô tuần hoàn tự do dựng bằng sparrow (thay 1b) · HOÀN TÁC (loại ở sàng lọc)
 

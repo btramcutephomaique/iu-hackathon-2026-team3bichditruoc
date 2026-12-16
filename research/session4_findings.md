@@ -81,6 +81,15 @@ Toàn bộ sàng lọc 40 file (7 biến thể, nhiều seed) chỉ ~1 giờ. M�
 4. **Kiểm dòng `effort` ở đầu log** trước khi để bench dài chạy (mặc định tầng val là 0.3).
 5. **Ưu tiên số thí nghiệm có tính thăm dò cấu trúc** hơn là đo kỹ một thay đổi nhỏ: phiên 4 có 13 suất không dùng.
 
+## Sau khi mở lại: hướng "dựng khung bằng sparrow" (S4_E003–E004, đo được, sàng lọc 40 file × 3 seed, e0.1)
+
+- S4_E003: ô tuần hoàn tự do (cột cao W hoặc ô 2D, k bộ), đặt ngẫu nhiên rồi tách và nén, thay 1b: 2135–2143 (nền 2150).
+  - Mật độ ô đạt 0,79–0,80, ngang hoặc hơn tile, nhưng ô không khớp tấm (ô 2D cao 626 → 2 hàng; cột 744 > 726 cần cho 8 cột).
+  - Chia nửa ngân sách với 1b: 2142.
+- S4_E004: một cột khớp tấm (k chọn theo đích n+1), toàn bộ ngân sách: 2146, 5 file tăng / 9 giảm.
+  - Bổ sung cho 1b ở vài file, nhưng trần nếu chọn đúng bản cho từng file chỉ là 2158 (+8).
+- Kết luận: mật độ ô không phải nút thắt. Cột cắt từ tile (1b) xuất phát gần đích và khớp tấm sẵn, nên vẫn tốt hơn ô dựng từ đầu ở e0.1. Hướng đóng sau 2/3 lượt.
+
 ## Hướng tiếp (suy luận, chưa có bằng chứng đo)
 
 - **Cái đã bão hòa là "vá quanh khung tile", không phải cả hướng tile + sparrow.** Tách chồng lấn kiểu sparrow là phần mạnh (phiên 3, S4_E001). Mật độ còn chênh giữa các test (`set_000943` 79 %, `set_000707` 87 %), nên test mật độ thấp có thể do khối lát chưa tốt. Đổi vai trò: dùng sparrow để **dựng** khung (khối + lưới), tile chỉ để lát. Muốn biết trần thực tế: chạy sparrow thuần thật lâu trên vài test và so mật độ.
