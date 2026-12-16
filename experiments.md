@@ -7,18 +7,26 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Chưa có thí nghiệm nào (chưa có file `experiments/*/result_*.json`).
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E001, điểm 0.7891; val: S4_E001_val, điểm 0.8160
+
+| Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
+|---|---|---|---|---|---|---|---|
+| S4_E001 | 1b cot tuan hoan | dev · 0.1 | GIỮ | 0.7891 | +0.0081 [+0.0014, +0.0170] | 40/40 | 3fed113 |
+| S4_E001_hard | S4_E001 hard | hard · 1 | ĐẠT | 0.7616 | +0.0028 [-0.0007, +0.0069] | 81/81 | a31af5b (dirty) |
+| S4_E001_time | S4_E001 time | slowest_hard · 1 | KHÔNG ÁP DỤNG | 0.7611 | — | 10/10 | a31af5b (dirty) |
+| S4_E001_val | 1b val e1 | val · 1 | GIỮ | 0.8160 | +0.0072 [+0.0031, +0.0121] | 100/100 | 3579db4 |
 <!-- SUMMARY:END -->
 
-- **Bản tốt nhất chính thức (điểm xuất phát):** S3_E002 (tag `S3_E002`, mã `da14106`), dev e0.1 0,7809 · val e1.0 0,8088 · hard e1.0 0,7588 (ĐẠT) · holdout 0,8094 · giờ thật lớn nhất một mình 72,3 s (M2 phiên 3, seed 1).
-- **Holdout của S3_E002 đã chạy (M2 phiên 3), không chạy lại.** Cuối phiên 4 chỉ chạy holdout nếu có bản mới thay S3_E002; nếu không thì dùng số cũ, và cũng không chạy lại val/hard cho S3_E002.
-- **Mốc so sánh:** `bench/baseline/dev_e0.1.json` = S3_E001 (S3_E002 cho cùng điểm dev, 0/40/0); `val_e1.json` = S3_E002 (M2, 3 luồng); `hard_e1.json` = S3_E002 (M2).
-- **Ngân sách thời gian:** còn ~48 s trước 120 s ở test chậm nhất (`extra_017_many_vertices_0` 72,3 s một mình). Thay đổi làm tăng giờ chạy phải đo lại giờ thật.
+- **Bản tốt nhất hiện tại:** S4_E001 (tag `S4_E001`, mã `8ba61c6`): dev e0.1 0,7891 · val e1.0 0,8160 (3 luồng, GIỮ) · hard e1.0 0,7616 (ĐẠT) · giờ thật lớn nhất một mình 73,3 s (`extra_018_many_vertices_1`) · holdout: chưa chạy (chỉ chạy một lần ở mốc cuối phiên). Số đo seed 1, M1 phiên 4.
+- **Điểm xuất phát phiên:** S3_E002 (tag `S3_E002`, mã `da14106`), dev e0.1 0,7809 · val e1.0 0,8088 · hard e1.0 0,7588 · holdout 0,8094 · giờ thật lớn nhất 72,3 s (M2 phiên 3). Không chạy lại val/hard/holdout cho S3_E002.
+- **Mốc so sánh:** `bench/baseline/dev_e0.1.json`, `val_e1.json`, `hard_e1.json` = S4_E001 (M1 phiên 4; val/hard chạy 3 luồng).
+- **Ngân sách thời gian:** test chậm nhất một mình 73,3 s, còn ~47 s trước 120 s. Chạy 3 luồng thì CPU mỗi test tăng ~35 % (val: 30/100 test chạm hạn 100 s), nên điểm val/hard 3 luồng có thể hơi thấp hơn khi chạy thật. Thay đổi làm tăng giờ chạy phải đo lại giờ thật `--jobs 1`.
 
 ### Các hướng đã thử
 
 | Mã | Tên | Verdict | Điểm TB dev trước → sau | Ghi chú 1 dòng |
 |---|---|---|---|---|
+| S4_E001 | Giai đoạn 1b: nén cột tuần hoàn | GIỮ | 0,7809 → 0,7891 | val 0,8088 → 0,8160 (16/84/0), hard ĐẠT 0,7616; thắng ở test bộ to |
 
 ### Không nên thử lại
 
@@ -39,7 +47,24 @@ Ngày 2026-12-16, nhánh `research/s4-hybrid` tạo từ `73e8ffa` (đầu nhán
 
 ## Mốc
 
-_(chưa có)_
+### M1 phiên 4 (giữa phiên, S4_E001, mã `8ba61c6`, effort 1.0, seed 1)
+
+| Tầng | Trước (S3_E002) | S4_E001 | Ghép cặp | Verdict |
+|---|---|---|---|---|
+| val (100 test, 3 luồng) | 0,8088 | **0,8160** (tổng n 1952 → 1969) | +0,0072, CI95 [+0,0031; +0,0121], 16/84/0 | GIỮ |
+| hard (81 test, 3 luồng) | 0,7588 | **0,7616** (81/81 hợp lệ) | +0,0028, CI95 [−0,0007; +0,0069], 5/75/1, 0 xấu mới | ĐẠT |
+| giờ thật `--jobs 1` (10 test chậm nhất của hard) | lớn nhất 72,3 s | **lớn nhất 73,3 s** (`extra_018`), TB 67,4 s | | báo cáo |
+
+Giờ chạy mỗi test:
+- val, 3 luồng: giờ thật TB 92,2 s · lớn nhất 100,1 s / CPU TB 92,1 s · lớn nhất 100,0 s; **30 test chạm hạn 100 s**.
+- hard, 3 luồng: giờ thật TB 74,4 s · lớn nhất 100,0 s / CPU TB 74,1 s · lớn nhất 100,0 s; 3 test chạm hạn (`tile_005_all_distinct_1`, `extra_017`, `extra_018`).
+- một luồng (10 test): giờ thật TB 67,4 s · lớn nhất 73,3 s / CPU TB 67,3 s · lớn nhất 73,0 s; 0 chạm hạn.
+
+Ghi chú:
+- Đo được: cùng một lượng việc, CPU mỗi test khi chạy 3 luồng cao hơn chạy một mình ~35 % (vd `extra_018`: 100 s bị cắt so với 73 s). Các test chạm hạn ở val/hard bị cắt, nên điểm 3 luồng là cận dưới của điểm chạy một mình (suy luận).
+- Test giảm duy nhất ở hard: `extra_001_circles_only_1` 12 → 11 (47 s CPU, không chạm hạn). Nghi do giai đoạn 2 giờ chia nửa số lượt bắt đầu từ bố cục tile và 1b lấy bớt ngân sách (suy luận, chưa đo).
+- Lần chạy hard đầu bị dừng ở 43/81 vì máy sắp ngủ; số trên là lần chạy lại đầy đủ. Bench ghi `git_dirty` vì `main.rs` đang có biến thể chưa commit, nhưng binary đo là bản build `8ba61c6` (không build lại).
+- Holdout chưa chạy: chỉ chạy một lần cho bản tốt nhất ở mốc cuối phiên.
 
 ## Kết luận phiên
 
@@ -97,6 +122,10 @@ Giờ thật một mình ở effort 1.0, đo trước khi commit: `extra_017_man
 **Quyết định**
 - `VERDICT: GIỮ` (lý do bench in: không test nào giảm, 7 test tăng (≥ 3); khoảng tin cậy còn chạm 0 [+0,0014, +0,0170]).
 - Giữ; mốc `dev_e0.1.json` chuyển sang S4_E001. Val/hard/giờ thật: mục "Mốc" (M1 phiên 4).
+
+![S4_E001 trên set_000943 (dev, e0.1, seed 1): 16 bộ (S3_E002: 15), phủ 79,1 %; 8 cột lặp từ cột đã nén](experiments/S4_E001/layout_set_000943.png)
+
+![S4_E001 trên set_000707 (đổi nhiều nhất trên dev, +0,050): 35 bộ (S3_E002: 33), phủ 87,0 %](experiments/S4_E001/layout_set_000707.png)
 
 **Ý tưởng tiếp**
 - Cột ít mảnh hội tụ nhanh rồi dừng sớm (`extra_017`: dùng 1,27·10⁸ trên 4·10⁸): dùng phần còn lại cho nhiều cột hơn (khối 3–4) hoặc cột từ khối kiểu khung (loại 2), thay vì bỏ phí.
