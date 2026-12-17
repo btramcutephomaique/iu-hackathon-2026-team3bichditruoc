@@ -239,6 +239,27 @@ File: `experiments/diag_sparrow/` — `sparrow_<test>_{2m,20m}.json` (placements
 
 Kết luận ngắn: ở đúng ngân sách 2', mình ngang sparrow (−0,003 trên 20 test; hết lợi thế ở nhóm khó khi so với mình e1.0); 20' của sparrow (0,80–0,834) cũng chưa chạm 0,85. Muốn trên ~0,83 cần kết hợp: lõi tuần hoàn của mình + giải quyết rìa/vết nối bằng tách chồng lấn xoay liên tục (giai đoạn 2 đã làm một phần).
 
+#### Phần C: chỗ mất mật độ của mình nằm ở đâu (17/12/2026, không tính suất)
+
+Đo bằng `out/ext/waste.py` (git-ignored; số liệu `experiments/diag_sparrow/waste.json`) trên 6 bố cục khó: mình (e1.0, 1 luồng, tấm 6000) và sparrow 2'/20' (tấm đúng L*). "Trống" = tấm trừ các mảnh nở thêm 0,5 mm (nửa khe), tính trong đoạn x ≤ mảnh phải nhất. "Khe ≥ w" = phần diện tích trống còn lại sau phép mở hình thái (xói rồi nở) với bán kính w/2, tức nằm trong vùng trống rộng ít nhất w mm. Một lần chạy mỗi cấu hình, một hạt.
+
+| test | n mình / sparrow 2' ước | % trống trong vùng dùng: mình / sp2' / sp20' | % phần trống nằm trong khe ≥ 50 mm: mình / sp2' / sp20' | trong khe ≥ 100 mm: mình / sp2' |
+|---|---|---|---|---|
+| 968 | 7 / 7 | 28,7 / 20,3 / 18,6 | 61 / 23 / 16 | 23 / 0 |
+| 362 | 9 / 9 | 21,9 / 19,9 / 16,4 | 34 / 22 / 10 | 2 / 0 |
+| 405 | 13 / 12 | 18,0 / 19,8 / 16,3 | 9 / 14 / 4 | 0 / 0 |
+| 207 | 18 / 18 | 23,3 / 20,6 / 18,6 | 44 / 25 / 18 | 2 / 0 |
+| 250 | 34 / 33 | 17,3 / 18,1 / 14,7 | 14 / 2 / 0 | 10 / 0 |
+| 284 | 23 / 22 | 19,0 / 20,7 / 19,2 | 9 / 17 / 13 | 0 / 0 |
+
+Đo được:
+1. **Lỗ hổng rộng, không phải rìa.** Ở các test mình yếu (968, 362, 207) phần trống của mình dồn vào khe rộng: 61/34/44 % nằm trong khe ≥ 50 mm, so với 22–25 % của sparrow 2' và 10–18 % của sparrow 20'. Ở 968 còn 23 % phần trống nằm trong khe ≥ 100 mm (sparrow: 0 %). Đó là các khoảng trống lớn giữa các bản sao khối trong hình `mine_968.png`.
+2. **Không phải đuôi dải.** Phần tấm trống sau mảnh phải nhất chỉ 0–2,4 % tấm (968: 1,2 %, 362: 2,4 %, 207: 0,6 %, còn lại 0).
+3. **Không phải mép trên/dưới hay hai đầu.** Dải 100 mm sát mép trống 2,3–5,1 % tấm và hai đầu 300 mm trống 1,4–3,6 % tấm, mức ngang sparrow (2,6–4,1 % và 1,2–2,2 %). Ngoại lệ nhỏ: set_000250, hai đầu 3,6 % so với 1,6 %.
+4. Ở các test mình ngang hoặc hơn sparrow 2' (405, 250, 284) phần trống của mình ngang sparrow và ít khe rộng hơn hoặc bằng; sparrow 20' vẫn trống ít hơn 2–4 điểm %.
+
+Suy luận (chưa kiểm bằng thí nghiệm): ở test mình yếu, mất mật độ do **khe rộng bên trong khối/giữa các khối** mà giai đoạn 1b/2 chưa lấp được, vì mảnh còn lại không vừa chính các khe đó mà không phải dịch cả khối. Ở 968, khe ≥ 50 mm chiếm khoảng 17,5 % vùng dùng ≈ 1,7 bộ; nếu lấp được chỉ một nửa thì tăng ~1 bộ (so với thiếu 3 bộ tới n_ub). Hướng thử, nếu muốn dùng suất: lấp/đẩy các khe rộng (ví dụ phát hiện khe ≥ 50 mm rồi cho giai đoạn 2 xoay/dịch cục bộ các mảnh nhỏ vào đó, hoặc xếp lại khối ngay hai bên khe), thay vì chỉnh khung tile. Không phải "sửa rìa/đầu cuối dải".
+
 ## S4_E009 · Giai đoạn 1: khối 2–3 bộ dựng từ cặp 180° · HOÀN TÁC (loại ở sàng lọc)
 
 | Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
