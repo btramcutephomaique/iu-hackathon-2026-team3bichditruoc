@@ -11,8 +11,7 @@
 //   elite=0/1 thử lại n+1 từ lời giải gần khả thi nhất (xáo nhẹ), thay vì luôn làm lại từ đầu
 //   pat=0/1   kiên nhẫn hơn khi chỉ còn ít mảnh va chạm;  thr=T số luồng (như --threads)
 //   mmax=K     cỡ khối lớn nhất; frac=F phần thời gian cho khối; leg=F effort của bước legacy
-#define PERIODIC_NO_MAIN
-#include "main.cpp"
+#include "seed_solver.hpp"
 #include "engine.hpp"
 #include <map>
 #include <mutex>

@@ -106,9 +106,8 @@ Về độ bền: 81/81 test khó (tầng `hard`, effort 0,1) cho bố cục h�
 ```
 make -C solver
 python3 tools/run_case.py dataset/official/train/set_000002.json --svg
-python3 tools/so_sanh.py --report
 ```
 
-Số liệu gốc: `so_sanh_dev.json`, `ablation.json`, `ablation_seeds.json` trong cùng thư mục. Hai bản được chạy ở effort 1, seed 1, hạn nội bộ 100 s, chấm bằng `checker/checker.py`.
+Bản cũ và script so sánh `tools/so_sanh.py` nằm ở tag `P002-ban-cu`. Số liệu gốc: `so_sanh_dev.json`, `ablation.json`, `ablation_seeds.json` trong cùng thư mục. Hai bản được chạy ở effort 1, seed 1, hạn nội bộ 100 s, chấm bằng `checker/checker.py`.
 
 Khai báo AI: `block_solver`, các script đo và báo cáo này được viết với sự hỗ trợ của Claude Code.

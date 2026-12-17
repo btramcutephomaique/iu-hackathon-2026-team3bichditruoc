@@ -12,6 +12,6 @@ dataset/ITHackathon/
 # ket qua chay solver & binary tam
 out/
 *.out.json
-solver/periodic_solver
 solver/block_solver
 bench/last_*.json
+.DS_Store

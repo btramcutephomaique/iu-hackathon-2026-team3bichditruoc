@@ -47,7 +47,16 @@ make -C solver
 python3 tools/run_case.py dataset/official/train/set_000002.json --svg
 ```
 
-Lệnh cuối chạy một test khoảng 100 s, chấm bằng checker và lưu vào `out/runs/`. Thêm `--effort 0.1` để chạy thử khoảng 10 s. `solver/main.cpp` là bản cũ, vẫn cần giữ vì `block_solver` dùng nó làm lời giải khởi đầu. Kết quả đo: [`experiments/P003/BAO_CAO.md`](experiments/P003/BAO_CAO.md).
+Lệnh cuối chạy một test khoảng 100 s, chấm bằng checker và lưu vào `out/runs/`. Thêm `--effort 0.1` để chạy thử khoảng 10 s. Báo cáo: [`experiments/P003/BAO_CAO.md`](experiments/P003/BAO_CAO.md).
+
+### Các mốc
+
+| Mốc | Solver | Tổng số bộ trên 40 file `dev` | Xem ở |
+|---|---|---|---|
+| P002 | `periodic_solver`, bản cũ, 1 luồng | 819 | tag `P002-ban-cu` |
+| P003 | `block_solver`, bản cải tiến, đa luồng | 832 | nhánh này |
+
+Code bản cũ không còn ở nhánh này. Xem lại bằng `git show P002-ban-cu:solver/main.cpp`, hoặc lấy cả bản ra thư mục riêng: `git worktree add ../ban-cu P002-ban-cu`, rồi `make -C ../ban-cu/solver periodic_solver`.
 
 ## Quy ước
 
