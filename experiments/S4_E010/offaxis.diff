@@ -1,0 +1,86 @@
+diff --git a/solver/src/main.rs b/solver/src/main.rs
+index 5c4ccd1..caaf4b3 100644
+--- a/solver/src/main.rs
++++ b/solver/src/main.rs
+@@ -258,7 +258,21 @@ fn main() {
+         write_out(&args.output, &pr, n, &sel);
+     }
+     if !pr.qty.is_empty() && best.n > 0 {
+-        stage2_coop(&args, &pr, &mut ctxs, &mut best, &tile);
++        // S4_E010: giai doan 2 them huong lech truc (+-d quanh 0/90/180/270) nhu sparrow; chi so r cu giu nguyen
++        let offs: Vec<f64> = std::env::var("S2_ANG").unwrap_or_else(|_| "5,15,30".into()).split(',').filter_map(|v| v.trim().parse::<f64>().ok()).filter(|&d| d > 0.0).collect();
++        let mut pr2 = pr.clone();
++        for t in 0..pr2.qty.len() {
++            if let Some(pts) = &pr.orig[t] {
++                for base in [0.0, 90.0, 180.0, 270.0] {
++                    for &d in &offs {
++                        for a in [base + d, base - d] {
++                            pr2.forms[t].push(Form::from_poly(pts, (a + 360.0) % 360.0));
++                        }
++                    }
++                }
++            }
++        }
++        stage2_coop(&args, &pr2, &mut ctxs, &mut best, &tile);
+     }
+     let work: u64 = ctxs.iter().map(|c| c.work).sum();
+     let hit = ctxs.iter().any(|c| c.hit);
+@@ -611,6 +625,13 @@ fn attempt2(args: &Args, pr: &Prob, ctx: &mut Ctx, poles: &sep::Poles, hull: &[f
+     }
+     let seed = args.seed.wrapping_mul(0x9E3779B97F4A7C15) ^ (0xA5A5_0000 + attempt);
+     let mut s = sep::Sep::new(pr, poles, hull, &start, GAP, seed);
++    let nodd = std::env::var("S2_ANG").unwrap_or_else(|_| "5,15,30".into()).split(',').filter_map(|v| v.trim().parse::<f64>().ok()).filter(|&d| d > 0.0).count() * 8;
++    for t in 0..pr.qty.len() {
++        if pr.orig[t].is_some() {
++            s.nbase[t] = pr.forms[t].len() - nodd;
++        }
++    }
++    s.oddp = std::env::var("S2_ODDP").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.2);
+     let mut got: Option<(usize, Vec<Item>)> = None;
+     loop {
+         let goal = cur_n + 1;
+diff --git a/solver/src/sep.rs b/solver/src/sep.rs
+index a31da46..6db0e46 100644
+--- a/solver/src/sep.rs
++++ b/solver/src/sep.rs
+@@ -258,6 +258,9 @@ pub struct Sep<'a> {
+     buf: Vec<u32>,
+     g: f64,
+     pub rng: Rng,
++    /// S4_E010: so huong goc moi loai (truoc khi them huong lech truc) va xac suat chon huong lech truc
++    pub nbase: Vec<usize>,
++    pub oddp: f64,
+ }
+ 
+ impl<'a> Sep<'a> {
+@@ -274,6 +277,8 @@ impl<'a> Sep<'a> {
+             buf: Vec::new(),
+             g,
+             rng: Rng(seed),
++            nbase: pr.forms.iter().map(|f| f.len()).collect(),
++            oddp: 1.0,
+         };
+         for it in items {
+             s.push_raw(*it);
+@@ -407,7 +412,8 @@ impl<'a> Sep<'a> {
+             }
+             let (r, x, y);
+             if k < n_glob {
+-                r = self.rng.below(nr);
++                let nb = self.nbase[t].min(nr);
++                r = if nb < nr && self.rng.f() >= self.oddp { self.rng.below(nb) } else { self.rng.below(nr) };
+                 let Some((mx, my)) = self.feasible_range(t, r) else { continue };
+                 x = self.rng.f() * mx;
+                 y = self.rng.f() * my;
+diff --git a/solver/src/tile.rs b/solver/src/tile.rs
+index b297d84..9a1c894 100644
+--- a/solver/src/tile.rs
++++ b/solver/src/tile.rs
+@@ -3,6 +3,7 @@
+ use crate::geom::{separated, Form, BB};
+ use crate::layout::{bisect, place_piece, place_unit, Ctx, Item, Layout, Unit};
+ 
++#[derive(Clone)]
+ pub struct Prob {
+     pub l: f64,
+     pub w: f64,

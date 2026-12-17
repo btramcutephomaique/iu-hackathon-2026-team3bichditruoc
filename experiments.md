@@ -23,7 +23,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E008, điể
 | S4_E008 | coop threads T=4 | dev · 0.1 | GIỮ | 0.7938 | +0.0047 [+0.0003, +0.0120] | 40/40 | 2685af4 |
 <!-- SUMMARY:END -->
 
-- **Bản tốt nhất hiện tại:** S4_E008 (tag `S4_E008`, mã `d4e1d62`; mặc định 2 luồng): dev e0.1 0,7938 (4 luồng) · val e1.0 0,8179 (S4_E007, 2 luồng, mã giai đoạn 2 khác E008 khi T>1) · hard e1.0 0,7660 (S4_E006, 4 luồng độc lập) · holdout chưa chạy. Giả lập máy mạnh (40 file, e1.0, 4 luồng hợp tác) 0,8194 so với 0,8118 một luồng. val/hard/giờ thật/holdout của bản chốt chỉ chạy một lần ở cuối phiên. Đã dùng 9/15 suất (S4_E009 HOÀN TÁC).
+- **Bản tốt nhất hiện tại:** S4_E008 (tag `S4_E008`, mã `d4e1d62`; mặc định 2 luồng): dev e0.1 0,7938 (4 luồng) · val e1.0 0,8179 (S4_E007, 2 luồng, mã giai đoạn 2 khác E008 khi T>1) · hard e1.0 0,7660 (S4_E006, 4 luồng độc lập) · holdout chưa chạy. Giả lập máy mạnh (40 file, e1.0, 4 luồng hợp tác) 0,8194 so với 0,8118 một luồng. val/hard/giờ thật/holdout của bản chốt chỉ chạy một lần ở cuối phiên. Đã dùng 10/15 suất (S4_E009, S4_E010 HOÀN TÁC).
 - **Điểm xuất phát phiên:** S3_E002 (tag `S3_E002`, mã `da14106`), dev e0.1 0,7809 · val e1.0 0,8088 · hard e1.0 0,7588 · holdout 0,8094 · giờ thật lớn nhất 72,3 s (M2 phiên 3). Không chạy lại val/hard/holdout cho S3_E002.
 - **Mốc so sánh:** `bench/baseline/dev_e0.1.json`, `val_e1.json`, `hard_e1.json` = S4_E001 (M1 phiên 4; val/hard chạy 3 luồng).
 - **Ngân sách thời gian:** test chậm nhất một mình 73,3 s, còn ~47 s trước 120 s. Chạy 3 luồng thì CPU mỗi test tăng ~35 % (val: 30/100 test chạm hạn 100 s), nên điểm val/hard 3 luồng có thể hơi thấp hơn khi chạy thật. Thay đổi làm tăng giờ chạy phải đo lại giờ thật `--jobs 1`.
@@ -259,6 +259,23 @@ Kết luận ngắn: ở đúng ngân sách 2', mình ngang sparrow (−0,003 tr
 4. Ở các test mình ngang hoặc hơn sparrow 2' (405, 250, 284) phần trống của mình ngang sparrow và ít khe rộng hơn hoặc bằng; sparrow 20' vẫn trống ít hơn 2–4 điểm %.
 
 Suy luận (chưa kiểm bằng thí nghiệm): ở test mình yếu, mất mật độ do **khe rộng bên trong khối/giữa các khối** mà giai đoạn 1b/2 chưa lấp được, vì mảnh còn lại không vừa chính các khe đó mà không phải dịch cả khối. Ở 968, khe ≥ 50 mm chiếm khoảng 17,5 % vùng dùng ≈ 1,7 bộ; nếu lấp được chỉ một nửa thì tăng ~1 bộ (so với thiếu 3 bộ tới n_ub). Hướng thử, nếu muốn dùng suất: lấp/đẩy các khe rộng (ví dụ phát hiện khe ≥ 50 mm rồi cho giai đoạn 2 xoay/dịch cục bộ các mảnh nhỏ vào đó, hoặc xếp lại khối ngay hai bên khe), thay vì chỉnh khung tile. Không phải "sửa rìa/đầu cuối dải".
+
+## S4_E010 · Giai đoạn 2: thêm hướng lệch trục (±d quanh 0/90/180/270°) như sparrow · HOÀN TÁC (loại ở sàng lọc)
+
+- **Giả thuyết:** sparrow (chẩn đoán 17/12) dùng ~25 góc mỗi loại mảnh, 80 % lệch trục ≤ 30°, nên mật độ cục bộ đều hơn (vùng thưa nhất 0,76 so với 0,66 của mình). Cho giai đoạn 2 (chèn và tách) thêm 8·k hướng lệch trục thì tách được bộ n+1 nhiều hơn. Giai đoạn 1 và 1b giữ nguyên (Prob nhân bản, thêm form; chỉ số r cũ không đổi). Mẫu toàn tấm chọn hướng lệch trục với xác suất p, mẫu cục bộ giữ cách cũ.
+- **Lý do có thể sai:** trong bố cục tile, khe trống có dạng của mảnh đặt theo trục; nhiều lựa chọn hơn thì cùng ngân sách mỗi lựa chọn được thử ít hơn. "Xoay tinh ±1,2–6°" (phiên 4) đã nằm trong nhiễu.
+- **Dự đoán / điều kiện hủy:** sàng lọc ≥ 2156; hủy nếu ≤ 2152.
+- **Thử nhanh (dev, e0.1, seed 1, 1 luồng; phạt chồng nhỏ nhất ở giai đoạn 2, 968/207/362):** cách cũ 116 k / 45,5 k / 1,5 k. Mọi hướng (p = 1), ±5/15/30°: 216 k / 81,5 k / 3,9 k (tệ hơn cả ba). p = 0,2, ±5/15/30°: 168 k / 75,5 k / 0,86 k. p = 0,2, ±3/8°: 153 k / 45,9 k / 0,98 k. Chỉ 362 tốt hơn.
+- **Sàng lọc** (40 file, e0.1, 1 luồng, 3 seed; mã chưa commit trước khi chạy, diff ở `experiments/S4_E010/offaxis.diff`):
+
+| Biến thể | Tổng n (nền 2150) | Lên/xuống | CPU lớn nhất |
+|---|---|---|---|
+| a1: ±5/15/30°, p = 0,2 | 2145 (−5) | 2/3 | 28,9 s |
+| a2: ±3/8°, p = 0,2 | 2151 (+1) | 4/4 | 27,4 s |
+
+- Giờ chạy mỗi test: CPU lớn nhất 27–29 s, 1 luồng, jobs 7 (giờ thật không ghi trong sàng lọc).
+- **Verdict: HOÀN TÁC** (cả hai ≤ 2152). Không chạy dev. Dữ liệu `experiments/S4_E010/screen_*.json`.
+- **Bài học:** lợi thế xoay tự do của sparrow không chuyển được sang bố cục tile. Thêm hướng chỉ làm loãng mẫu; ba lần thử xoay (±1,2–6°, ±3/8°, ±5–30°) đều trong nhiễu. Không nên thử lại hướng lệch trục trên nền tile.
 
 ## Thử trước S4_E010 (không tính suất): gỡ và xếp lại trong cửa sổ trống nhất · bỏ trước sàng lọc
 
