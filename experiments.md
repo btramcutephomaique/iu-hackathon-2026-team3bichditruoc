@@ -260,6 +260,21 @@ Kết luận ngắn: ở đúng ngân sách 2', mình ngang sparrow (−0,003 tr
 
 Suy luận (chưa kiểm bằng thí nghiệm): ở test mình yếu, mất mật độ do **khe rộng bên trong khối/giữa các khối** mà giai đoạn 1b/2 chưa lấp được, vì mảnh còn lại không vừa chính các khe đó mà không phải dịch cả khối. Ở 968, khe ≥ 50 mm chiếm khoảng 17,5 % vùng dùng ≈ 1,7 bộ; nếu lấp được chỉ một nửa thì tăng ~1 bộ (so với thiếu 3 bộ tới n_ub). Hướng thử, nếu muốn dùng suất: lấp/đẩy các khe rộng (ví dụ phát hiện khe ≥ 50 mm rồi cho giai đoạn 2 xoay/dịch cục bộ các mảnh nhỏ vào đó, hoặc xếp lại khối ngay hai bên khe), thay vì chỉnh khung tile. Không phải "sửa rìa/đầu cuối dải".
 
+## Thử sau S4_E010 (không tính suất): xếp tự do từ tấm trống (không tile) · bỏ trước sàng lọc
+
+Giả thuyết (hướng phụ phiên 4): với n_ub nhỏ, giai đoạn 2 xếp từ tấm trống, thêm dần từng bộ bằng chèn và tách (kiểu sparrow), có thể vượt số bộ của tile. Lý do có thể sai: bộ tách của mình yếu hơn sparrow; sparrow 2' cũng chỉ ngang mình.
+
+Đo (e0.1 và e0.5, seed 1, 1 luồng; n cuối của cách cũ so với n cao nhất xếp từ tấm trống, cùng ngân sách):
+
+| Test | e0.1 cũ / trống | e0.5 cũ / trống |
+|---|---|---|
+| set_000968 (n_ub 10) | 7 / 7 | 7 / 7 |
+| set_000362 | 8 / 8 | 9 / 9 |
+| set_000350 (n_ub 12) | 9 / 9 | 9 / 9 |
+| set_000791 (n_ub 8) | 6 / 6 | 6 / 6 |
+
+Kết luận: hai cách độc lập (tile + tách, và tách từ tấm trống) dừng ở **cùng n** trên cả 4 test, ở cả hai mức ngân sách; sparrow 2' cũng ngang. Danh mục lời giải không thêm gì, nên không chạy sàng lọc; mã đã gỡ. Suy luận: với test n_ub nhỏ, n hiện tại có lẽ gần giới hạn của các phương pháp tách chồng lấn trong 2 phút; muốn tăng cần thêm thời gian hoặc luồng (sparrow 20' hơn 2–4 % trên test khó).
+
 ## S4_E010 · Giai đoạn 2: thêm hướng lệch trục (±d quanh 0/90/180/270°) như sparrow · HOÀN TÁC (loại ở sàng lọc)
 
 - **Giả thuyết:** sparrow (chẩn đoán 17/12) dùng ~25 góc mỗi loại mảnh, 80 % lệch trục ≤ 30°, nên mật độ cục bộ đều hơn (vùng thưa nhất 0,76 so với 0,66 của mình). Cho giai đoạn 2 (chèn và tách) thêm 8·k hướng lệch trục thì tách được bộ n+1 nhiều hơn. Giai đoạn 1 và 1b giữ nguyên (Prob nhân bản, thêm form; chỉ số r cũ không đổi). Mẫu toàn tấm chọn hướng lệch trục với xác suất p, mẫu cục bộ giữ cách cũ.
