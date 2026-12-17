@@ -164,6 +164,81 @@ Ngày 16/12/2026. Chẩn đoán ngoại tuyến, **không** tính suất thí ng
 
 **Kết luận.** Không test nào đạt 0,85 ở cả 2' lẫn 20' (mật độ tốt nhất 0,834 ở set_000250@20'; còn lại 0,796–0,823; ở 2' chỉ 0,78–0,80). Sparrow thuần ở 20' hơn S4_E001 khoảng +0,06 điểm n/n_ub trên 6 test này, nhưng ở 2' (giới hạn của đề) chỉ hơn khoảng +0,02 (0,765 so với 0,746, trong nhiễu một hạt). Vậy trần thực tế của sparrow trên hình mảnh này ≈ 0,80–0,83, thấp hơn mục tiêu 0,85 và thấp hơn 78–93 % công bố ở phần thấp; muốn trên 0,85 cần cấu trúc tuần hoàn (tile) thắng được sparrow, không chỉ chạy sparrow lâu hơn. Mã và log: `out/ext/` (git-ignored).
 
+### So sánh với sparrow 2 phút trên val (không tính suất)
+
+Ngày 17/12/2026. Chẩn đoán ngoại tuyến, không tính suất, không sửa solver, không chạy val/hard/holdout. Cùng công cụ và cấu hình như mục trên (`out/ext/to_sparrow.py`; sparrow 0.3.0, dải cao 1500, xoay liên tục, không lật, khe 1,0005, `-s 1 --workers 4`, 120 s, chạy tuần tự một mình trên máy 8 nhân).
+
+#### Phần A: 14 test val, k = n(S4_E007) + 1
+
+**Chọn test.** Từ `experiments/S4_E007/result_val.json` (val, e1.0, 2 luồng, 0,8181): 5 test điểm 0,795–0,818 (khó: 870, 266, 718, 832, 864) + set_000185 (0,818, xếp vào "khó" vì < 0,82), 4 test 0,824–0,837 (trung bình: 332, 497, 716, 908), 4 test ≥ 0,857 (dễ: 230, 108, 034, 749). Trải n_ub từ 7 đến 43 trong từng nhóm; bỏ test < 0,75 theo yêu cầu. Gộp với 6 test dev khó đã đo ở mục trên (k = ceil(0,85·n_ub); không chạy lại), thành 20 test. L* ≤ 6000 nghĩa là sparrow xếp được n+1 bộ.
+
+**Kết quả đo được:** chỉ **1/14** test val có L* ≤ 6000 ở k = n+1: set_000266 (L* = 5872, mật độ 0,8307; n mình 16, sparrow ≥ 17). Thử k = 18 cho set_000266: L* = 6150 (mật độ 0,8398), không đạt, nên sparrow 17 bộ, bằng n+1. set_000870 suýt đạt (L* = 6017). 13/14 test sparrow 2' **không** xếp nổi n+1 bộ. Cả 14 lời giải (và lượt k = 18) qua `checker/` đều VALID, khe nhỏ nhất 1,0001–1,0007 mm.
+
+**Bảng gộp 20 test** (điểm = n/n_ub). "Mình" = S4_E007 val e1.0 2 luồng ~80 s thật; với 6 test dev, "mình" = S4_E001 dev e0.1, kèm cột mình e1.0 1 luồng chạy ở Phần B (S4_E008 binary, ~60 s). "Sparrow 2'" = floor(9e6·mật độ/A_bộ) với mật độ đo ở k bộ: **suy luận**, không đo ở n; với test val k = n+1 mà không đạt thì số này ≈ ≤ n.
+
+| test | tập | n_ub | n mình (điểm) | n mình e1.0 1 luồng | k | L*@2' | mật độ | n sparrow ước (điểm) | sparrow − mình | nhóm |
+|---|---|---|---|---|---|---|---|---|---|---|
+| set_000968 | dev | 10 | 7 (0.700) | 7 (0.700) | 9 | 6818 | 0.7875 | 7 (0.700) | +0.000 | khó |
+| set_000362 | dev | 11 | 8 (0.727) | 9 (0.818) | 10 | 6347 | 0.7879 | 9 (0.818) | +0.091 | khó |
+| set_000405 | dev | 16 | 12 (0.750) | 13 (0.812) | 14 | 6612 | 0.7886 | 12 (0.750) | +0.000 | khó |
+| set_000207 | dev | 24 | 18 (0.750) | 18 (0.750) | 21 | 6720 | 0.7806 | 18 (0.750) | +0.000 | khó |
+| set_000250 | dev | 42 | 32 (0.762) | 34 (0.810) | 36 | 6419 | 0.8010 | 33 (0.786) | +0.024 | khó |
+| set_000284 | dev | 28 | 22 (0.786) | 23 (0.821) | 24 | 6396 | 0.7805 | 22 (0.786) | +0.000 | khó |
+| set_000870 | val | 39 | 31 (0.795) | — | 32 | 6017 | 0.8165 | 31 (0.795) | +0.000 | khó |
+| set_000266 | val | 20 | 16 (0.800) | — | 17 | 5872 | 0.8307 | 17 (0.850) | +0.050 | khó |
+| set_000718 | val | 15 | 12 (0.800) | — | 13 | 6326 | 0.7896 | 12 (0.800) | +0.000 | khó |
+| set_000832 | val | 30 | 24 (0.800) | — | 25 | 6216 | 0.7973 | 24 (0.800) | +0.000 | khó |
+| set_000864 | val | 10 | 8 (0.800) | — | 9 | 6192 | 0.8212 | 8 (0.800) | +0.000 | khó |
+| set_000185 | val | 11 | 9 (0.818) | — | 10 | 6435 | 0.8016 | 9 (0.818) | +0.000 | khó |
+| set_000332 | val | 17 | 14 (0.824) | — | 15 | 6313 | 0.7985 | 14 (0.824) | +0.000 | trung bình |
+| set_000497 | val | 23 | 19 (0.826) | — | 20 | 6192 | 0.8214 | 19 (0.826) | +0.000 | trung bình |
+| set_000716 | val | 35 | 29 (0.829) | — | 30 | 6270 | 0.8122 | 28 (0.800) | -0.029 | trung bình |
+| set_000908 | val | 43 | 36 (0.837) | — | 37 | 6271 | 0.8168 | 35 (0.814) | -0.023 | trung bình |
+| set_000108 | val | 14 | 12 (0.857) | — | 13 | 6515 | 0.8157 | 11 (0.786) | -0.071 | dễ |
+| set_000230 | val | 7 | 6 (0.857) | — | 7 | 6628 | 0.8295 | 6 (0.857) | +0.000 | dễ |
+| set_000749 | val | 42 | 36 (0.857) | — | 37 | 6430 | 0.8086 | 34 (0.810) | -0.048 | dễ |
+| set_000034 | val | 22 | 19 (0.864) | — | 20 | 6356 | 0.8251 | 18 (0.818) | -0.045 | dễ |
+
+**Trung bình theo nhóm (điểm n/n_ub, "mình" theo cột điểm trong bảng):**
+
+| nhóm | số test | mình | sparrow 2' (ước) | chênh | mật độ sparrow TB |
+|---|---|---|---|---|---|
+| khó (< 0,82) | 12 | 0,7740 | 0,7877 | +0,0137 | 0,7986 |
+| trung bình (0,82–0,85) | 4 | 0,8288 | 0,8159 | −0,0130 | 0,8122 |
+| dễ (≥ 0,85) | 4 | 0,8588 | 0,8176 | −0,0411 | 0,8197 |
+| cả 20 | 20 | 0,8019 | 0,7993 | −0,0026 | 0,8055 |
+
+Nhóm khó nếu thay 6 test dev bằng mình e1.0 1 luồng: mình 0.7937 so với sparrow 0.7877 (chênh -0.0060), tức **hết lợi thế** của sparrow. Lưu ý công bằng: sparrow dùng 4 luồng × 120 s, mình 1–2 luồng, 60–100 s; một hạt mỗi test; khác biệt ±0,01 chưa phân biệt được với nhiễu.
+
+**Nhận xét.** (1) Sparrow 2' ngang mình về trung bình (−0,003 trên 20 test); nó chỉ thắng rõ ở một test val (266) và ở set_000362 (dev). (2) Sparrow gần như phẳng: mật độ 0,79–0,83 bất kể test, nên thắng ở test mình yếu (nhóm khó, mình ~0,77) và thua ở test mình mạnh (nhóm dễ, mình 0,859 vs sparrow 0,818). (3) Chênh ở test dễ cho thấy khối lát tuần hoàn của mình đạt mật độ mà sparrow 2' không với tới; ở test khó mình chỉ cần thêm ~ +0,01–0,03.
+
+#### Phần B: sparrow xếp thế nào trên 6 test khó
+
+File: `experiments/diag_sparrow/` — `sparrow_<test>_{2m,20m}.json` (placements, set_id gán tạm theo thứ tự nên màu trong hình KHÔNG phải bộ), `mine_<test>.json` (`tile_solver.exe --effort 1.0 --seed 1 --threads 1`, giờ thật 54–72 s, n = 7, 9, 13, 18, 34, 23, đều VALID), hình `mine_*.png`, `sparrow_2m_*.png`, `sparrow_20m_*.png` (`tools/plot_layout.py`), số liệu `analysis.json` (`out/ext/analyze.py`, git-ignored; cửa sổ 300 mm × 1500 trượt bước 150 mm, shapely).
+
+| chỉ số (TB 6 test) | mình | sparrow 2' | sparrow 20' |
+|---|---|---|---|
+| mảnh ở 0/90/180/270 (±1°) | 58 % | 20 % | 20 % |
+| mảnh ở góc "lẻ" | 42 % | 80 % | 80 % |
+| mảnh có đối tác 180° cùng loại (±2°) | 65 % | 51 % | 52 % |
+| (mốc ngẫu nhiên đều, cùng số mảnh mỗi loại) | — | 18–43 % (TB 31 %) | cùng |
+| số góc khác nhau (ô 2°) mỗi loại mảnh | 4,0 | 24,3 | 25,7 |
+| mảnh lọt ≥ 50 % vào bao lồi mảnh lớn hơn khác, không chạm | 3,9 % | 3,2 % | 4,4 % |
+| mật độ cửa sổ 300 mm: TB | 0,779 | 0,790 | 0,815 |
+| mật độ cửa sổ: nhỏ nhất | 0,66 | 0,72 | 0,76 |
+| độ lệch chuẩn mật độ cửa sổ | 0,040 | 0,025 | 0,020 |
+
+(Số liệu từng test ở `analysis.json`; các trung bình này tôi tính từ đó. Ghi chú: "góc lẻ" của mình gồm 4 hướng theo hộp bao nhỏ nhất.)
+
+**3 điều sparrow làm mà mình không làm** (đo được = từ bảng/hình; suy luận = giải thích):
+1. **Không có đơn vị lặp.** Gần như mỗi mảnh có một góc riêng (24–26 góc khác nhau cho mỗi loại, so với 4 của mình) và các loại mảnh trộn lẫn khắp dải, không theo bộ (hình `sparrow_20m_968.png` so với `mine_968.png`: mình là n bản sao y hệt của một khối, mỗi bản trong bề ngang ~6000/n kèm khoảng trống đều ở rìa khối). Đo được. Suy luận: không bị ràng buộc "n bộ nguyên khối", sparrow không chịu lãng phí lượng tử ở rìa khối và ở cuối dải; ở set_000968 mình dùng 5925/6000 mm nhưng mật độ cửa sổ TB chỉ 0,709 (thấp nhất 0,583), sparrow 20' 0,807.
+2. **Xoay liên tục thật sự, lệch nhẹ khỏi 4 trục.** 80 % mảnh ở góc lẻ, nhưng góc không đều: histogram ô 30° (set_000968 và 250 ở 20') dồn vào các ô quanh 0/90/180/270 (lệch ≤ 30°), rất ít ở hướng chéo 30–60°. Tức là sparrow chủ yếu "nghiêng vài độ đến vài chục độ" quanh hướng trục để vừa khe giữa các mảnh; mình chỉ có 8 hướng và cả khối dùng cùng một góc. Đo được (phân bố góc). Suy luận: đây là nguồn chính của mật độ cục bộ đều (độ lệch chuẩn 0,02 so với 0,04, mật độ nhỏ nhất 0,77 so với 0,66).
+3. **Mảnh nhỏ lấp mọi khe, không riêng hõm lồi.** Hình cho thấy mảnh nhỏ nằm rải rác trong các kẽ giữa mảnh lớn (không phải lọt vào bao lồi: chỉ 3–5 % mảnh lọt ≥ 50 % vào bao lồi mảnh khác, ngang mình 4 %). Cơ chế tách chồng lấn cho phép chúng len vào các khe hở nhỏ; phần lớn gain ở 20' so với 2' (mật độ +0,026) có lẽ đến từ đây. Đo được (hình, tỉ lệ lọt hõm ≈ mình); gán nguyên nhân là suy luận.
+
+Điều mình làm mà sparrow không: **tuần hoàn**. Khối lặp lát kín giúp ở test dễ (nhóm dễ mình hơn sparrow 2' +0,04, **suy luận** từ mật độ) và ở set_000405/250/284 mật độ cửa sổ TB của mình (0,807/0,825/0,799) ngang hoặc hơn sparrow 2' (0,788/0,804/0,785). Mật độ cửa sổ của mình dao động mạnh hơn (độ lệch chuẩn 0,04 so với 0,02; nhỏ nhất 0,66), tức chỗ yếu nằm ở một số vùng (rìa khối, đầu/cuối dải, test n_ub nhỏ), không phải toàn dải; đây là suy luận từ số đo, chưa xem từng vùng.
+
+Kết luận ngắn: ở đúng ngân sách 2', mình ngang sparrow (−0,003 trên 20 test; hết lợi thế ở nhóm khó khi so với mình e1.0); 20' của sparrow (0,80–0,834) cũng chưa chạm 0,85. Muốn trên ~0,83 cần kết hợp: lõi tuần hoàn của mình + giải quyết rìa/vết nối bằng tách chồng lấn xoay liên tục (giai đoạn 2 đã làm một phần).
+
 ## S4_E009 · Giai đoạn 1: khối 2–3 bộ dựng từ cặp 180° · HOÀN TÁC (loại ở sàng lọc)
 
 | Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |

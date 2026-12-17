@@ -118,3 +118,7 @@ Sparrow 0.3.0 chạy ngoại tuyến trên 6 test, k = ceil(0,85·n_ub) bộ, d�
 - Mật độ lưới theo khối: 1 bộ 0,726; cặp 180° 0,776; khối 2–4 bộ thường 0,733; khối 2/3 lần cặp 0,788/0,793. Nhưng thêm khối nhiều lần cặp (S4_E009) cho sàng lọc 2148 so với 2150: 1b + giai đoạn 2 đã bù phần mật độ này.
 - Suy luận: giới hạn hiện là mật độ cục bộ của hình mảnh (trần sparrow 20' 0,80–0,83), không còn ở cách lát lên tấm.
 
+
+## So sánh với sparrow 2 phút trên val (17/12/2026, không tính suất)
+
+Sparrow 2' (4 luồng, 1 hạt) với k = n(S4_E007)+1 trên 14 test val trải điểm 0,795–0,889: chỉ set_000266 có L* ≤ 6000 (xếp được n+1 = 17, k = 18 không đạt); 13/14 không xếp nổi n+1. Gộp 20 test (6 dev khó đã đo trước): điểm mình 0,802, sparrow 2' ước 0,799 (suy luận từ mật độ). Theo nhóm: khó −/+ (mình 0,774, sparrow 0,788, +0,014; hết lợi thế nếu dùng mình e1.0 cho 6 test dev: 0,794 so với 0,788), trung bình −0,013, dễ −0,041. Sparrow phẳng (mật độ 0,79–0,83 mọi test), mình mạnh ở test dễ nhờ tuần hoàn. Phần B (6 test khó, hình trong `experiments/diag_sparrow/`): sparrow (1) không có đơn vị lặp, mọi mảnh có góc riêng (~25 góc/loại, mình ~4), (2) xoay liên tục quanh 4 trục (80 % góc lẻ, dồn quanh trục), mật độ cửa sổ đều hơn (độ lệch chuẩn 0,02, nhỏ nhất 0,76 so với 0,04 và 0,66 của mình), (3) trộn mảnh các bộ để lấp khe, không bị lượng tử hóa theo cả bộ. Chi tiết và lưu ý công bằng (luồng, hạt) trong `experiments.md`.
