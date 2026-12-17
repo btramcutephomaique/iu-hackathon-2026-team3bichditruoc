@@ -260,6 +260,18 @@ Kết luận ngắn: ở đúng ngân sách 2', mình ngang sparrow (−0,003 tr
 
 Suy luận (chưa kiểm bằng thí nghiệm): ở test mình yếu, mất mật độ do **khe rộng bên trong khối/giữa các khối** mà giai đoạn 1b/2 chưa lấp được, vì mảnh còn lại không vừa chính các khe đó mà không phải dịch cả khối. Ở 968, khe ≥ 50 mm chiếm khoảng 17,5 % vùng dùng ≈ 1,7 bộ; nếu lấp được chỉ một nửa thì tăng ~1 bộ (so với thiếu 3 bộ tới n_ub). Hướng thử, nếu muốn dùng suất: lấp/đẩy các khe rộng (ví dụ phát hiện khe ≥ 50 mm rồi cho giai đoạn 2 xoay/dịch cục bộ các mảnh nhỏ vào đó, hoặc xếp lại khối ngay hai bên khe), thay vì chỉnh khung tile. Không phải "sửa rìa/đầu cuối dải".
 
+## Đo bão hòa theo ngân sách: effort 2.0 (17/12/2026, không tính suất)
+
+Câu hỏi: tăng tốc lõi (kiểm va chạm) hay dùng hết thời gian thừa có đáng không? Cả hai tương đương với tăng lượng việc. Đo: 40 file sàng lọc, bản S4_E008, 1 luồng, seed 1, hạn 1000 s (chỉ lượng việc giới hạn), jobs 4. Số thô `experiments/S4_E008/sim_e2_t1_deadline1000.json`.
+
+| Ngân sách | Tổng bộ | Điểm TB | CPU TB · lớn nhất |
+|---|---|---|---|
+| effort 0.1 (3 seed TB) | ~717 | — | — |
+| effort 1.0 (`base_e1_t1.json`, jobs 7, hạn 100 s) | 722 | 0,8118 | 99,1 · 100,0 s (phần lớn chạm hạn do 7 việc trên 4 nhân) |
+| effort 2.0 | **726 (+4)** | **0,8152 (+0,0034)** | 288,6 · 360,7 s (jobs 4) |
+
+4 file tăng 1 bộ (`set_000671`, `000674`, `000993`, `000996`), 0 file giảm. Kết luận (đo được): gấp đôi lượng việc (và bỏ giới hạn giờ) chỉ thêm 4 bộ / 40 file (+0,34 %). Nền e1.0 đã bị cắt giờ, nên +4 có thể đã gồm phần do bỏ giới hạn giờ. Effort 2.0 cũng không vừa 2 phút: test chậm nhất e1.0 chạy một mình mất 73 s, nên e2.0 sẽ khoảng 150 s (suy luận). Suy luận: tăng tốc lõi ×2 cho lợi ích cỡ này (+0,2–0,4 %); không đáng rủi ro sửa phần kiểm hợp lệ. Lợi ích của nhiều nhân (4 luồng hợp tác: +0,76 %) lớn gấp đôi lợi ích của gấp đôi lượng việc trên 1 luồng, vì các luồng thử nhiều hướng khác nhau cùng lúc.
+
 ## Thử sau S4_E010 (không tính suất): xếp tự do từ tấm trống (không tile) · bỏ trước sàng lọc
 
 Giả thuyết (hướng phụ phiên 4): với n_ub nhỏ, giai đoạn 2 xếp từ tấm trống, thêm dần từng bộ bằng chèn và tách (kiểu sparrow), có thể vượt số bộ của tile. Lý do có thể sai: bộ tách của mình yếu hơn sparrow; sparrow 2' cũng chỉ ngang mình.

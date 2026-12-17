@@ -80,6 +80,7 @@ Nguồn chi tiết:
 - **Mở rộng theo phần cứng:**
   - 40 file, e1.0, hạn 1000 s để giả lập máy mạnh: 1 luồng 0,8118 → 4 luồng hợp tác 0,8194 (7 test tăng / 0 giảm).
   - *Suy luận:* trên máy ≥ 8 nhân, bản 4 luồng chạy trong ~cùng giờ thật với bản 1 luồng và cho thêm ~+0,5–1 %.
+- **Bão hòa theo thời gian tính (đo 17/12, 40 file, 1 luồng):** effort 1.0 → 2.0 chỉ thêm 4 bộ (722 → 726, 0,8118 → 0,8152, 0 file giảm). Effort 2.0 không vừa 2 phút. Hệ quả: tăng tốc lõi hay dùng thêm thời gian chỉ được cỡ +0,3 %. Thêm nhân chạy hợp tác (4 luồng: +0,76 %) hiệu quả gấp đôi.
 - **Tái lập:** kết quả xác định theo (work, seed). Nhiễu giữa hai seed trên dev ~0,002; 18/40 file dao động n ↔ n+1 theo seed ở e0.1.
 
 ## 5. Học được gì (đo được, dùng cho phần "phương pháp nghiên cứu")
