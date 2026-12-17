@@ -1,4 +1,6 @@
-"""S5_E001: chạy song song hai solver (tile_solver Rust của ta, block_solver C++ của anh Bình),
+"""S5_E002 (mặc định --mode seq): chạy tile_solver với đủ --threads, rồi block_solver với đủ --threads
+và --init <bố cục của ta> (điểm xuất phát tách n+1); --no-init để làm đối chứng.
+S5_E001 (--mode par): chạy song song hai solver (tile_solver Rust của ta, block_solver C++ của anh Bình),
 chấm lại từng bố cục bằng checker (strict), giữ bố cục hợp lệ có n lớn hơn.
 
     python solver_combo/combo.py IN.json OUT.json [--effort F] [--seed N] [--deadline-s S] [--threads T]
@@ -44,27 +46,45 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--deadline-s", type=float, default=100.0)
     ap.add_argument("--threads", type=int, default=int(os.environ.get("COMBO_THREADS", "4")))
+    ap.add_argument("--mode", choices=["seq", "par"], default=os.environ.get("COMBO_MODE", "seq"))
+    ap.add_argument("--no-init", action="store_true", default=os.environ.get("COMBO_NOINIT") == "1")
     a = ap.parse_args()
     write_atomic(a.output, '{"placements":[]}\n')
     t0 = time.time()
     with open(a.input, encoding="utf-8") as f:
         problem = json.load(f)
-    th = max(1, a.threads // 2)
+    th = max(1, a.threads // 2) if a.mode == "par" else a.threads
     common = ["--effort", "%g" % a.effort, "--seed", str(a.seed), "--deadline-s", "%g" % a.deadline_s,
               "--threads", str(th)]
     jobs = {}
-    for name, path in (("us", exe("COMBO_US", "solver/target/release/tile_solver.exe")),
-                       ("bn", exe("COMBO_BN", "out/block_solver.exe"))):
+    best_n, best_from, cpu, work, hit, info = -1, None, 0.0, 0, False, {}
+    pending = set()
+    hard = t0 + a.deadline_s + 15.0  # lưới an toàn: cả hai đều tự dừng ở hạn
+    order = (("us", exe("COMBO_US", "solver/target/release/tile_solver.exe")),
+             ("bn", exe("COMBO_BN", "out/block_solver.exe")))
+
+    def launch(name, path):
         out = a.output + "." + name + ".json"
         if os.path.exists(out):
             os.remove(out)
+        extra = []
+        if name == "bn" and a.mode == "seq" and not a.no_init and best_from == "us":
+            extra = ["--init", a.output + ".us.json"]
         errf = open(a.output + "." + name + ".err", "w+", encoding="utf-8", errors="replace")
-        p = subprocess.Popen([path, a.input, out] + common, stdout=subprocess.DEVNULL, stderr=errf)
+        p = subprocess.Popen([path, a.input, out] + common + extra, stdout=subprocess.DEVNULL, stderr=errf)
         jobs[name] = (p, out, errf)
-    best_n, best_from, cpu, work, hit, info = -1, None, 0.0, 0, False, {}
-    pending = set(jobs)
-    hard = t0 + a.deadline_s + 15.0  # lưới an toàn: cả hai đều tự dừng ở hạn
-    while pending:
+        pending.add(name)
+
+    queue = list(order)
+    if a.mode == "par":
+        for x in queue:
+            launch(*x)
+        queue = []
+    else:
+        launch(*queue.pop(0))
+    while pending or queue:
+        if not pending:
+            launch(*queue.pop(0))
         time.sleep(0.05)
         for name in sorted(pending):
             p, out, errf = jobs[name]
