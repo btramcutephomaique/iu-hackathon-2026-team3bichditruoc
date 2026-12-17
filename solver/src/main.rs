@@ -221,9 +221,10 @@ fn main() {
     fs::write(&args.output, "{\"placements\":[]}\n").expect("khong ghi duoc output");
     let text = fs::read_to_string(&args.input).expect("khong doc duoc input");
     let pr = load(&text);
-    // S4_E006: chay T luong doc lap, luong k dung seed rieng (luong 0 = dung --seed, giong ban 1 luong).
-    // Moi luong giu nguyen ngan sach luong viec; cuoi cung ghi lai bo cuc tot nhat theo (n lon nhat, k nho nhat) de tat dinh.
-    let res: Vec<(Best, u64, bool)> = std::thread::scope(|sc| {
+    // S4_E008: pha A - T luong doc lap chay tile + 1b (luong k seed rieng, luong 0 = --seed); lay bo cuc tot nhat.
+    // Pha B - giai doan 2 HOP TAC: moi vong, T luong cung thu chen bo tu CHUNG bo cuc tot nhat (seed khac nhau),
+    // het vong lay ket qua tot nhat lam diem xuat phat chung. T = 1 trung hoan toan S4_E001.
+    let res: Vec<(Best, (usize, Vec<Item>), Ctx)> = std::thread::scope(|sc| {
         let hs: Vec<_> = (0..args.threads)
             .map(|k| {
                 let mut a = args.clone();
@@ -231,7 +232,7 @@ fn main() {
                     a.seed = args.seed.wrapping_mul(0x2545F4914F6CDD1D) ^ (0x7A11_0000 + k as u64);
                 }
                 let pr = &pr;
-                sc.spawn(move || run(&a, pr))
+                sc.spawn(move || run_a(&a, pr))
             })
             .collect();
         hs.into_iter().map(|h| h.join().unwrap()).collect()
@@ -242,30 +243,42 @@ fn main() {
             bi = k;
         }
     }
-    let best = &res[bi].0;
+    let mut ctxs: Vec<Ctx> = Vec::new();
+    let mut best = Best { n: 0, items: Vec::new(), work: 0 };
+    let mut tile = (0usize, Vec::new());
+    for (k, (b, t, c)) in res.into_iter().enumerate() {
+        if k == bi {
+            best = b;
+            tile = t;
+        }
+        ctxs.push(c);
+    }
     if best.n > 0 {
         let (n, sel) = select(&pr, &best.items);
         write_out(&args.output, &pr, n, &sel);
     }
-    let work: u64 = res.iter().map(|r| r.1).sum();
-    let hit = res.iter().any(|r| r.2);
+    if !pr.qty.is_empty() && best.n > 0 {
+        stage2_coop(&args, &pr, &mut ctxs, &mut best, &tile);
+    }
+    let work: u64 = ctxs.iter().map(|c| c.work).sum();
+    let hit = ctxs.iter().any(|c| c.hit);
     let cpu_s = cpu0.elapsed().as_secs_f64();
-    eprintln!("n={} best_work={} thread={} per_thread={:?}", best.n, best.work, bi, res.iter().map(|r| r.0.n).collect::<Vec<_>>());
+    eprintln!("n={} best_work={} stage1_thread={}", best.n, best.work, bi);
     eprintln!("STATS {{\"work\":{},\"cpu_s\":{:.4},\"deadline_hit\":{},\"best_work\":{}}}", work, cpu_s, hit, best.work);
 }
 
-/// Mot luong: tile -> 1b -> giai doan 2 (y het ban 1 luong S4_E001).
-fn run(args: &Args, pr: &Prob) -> (Best, u64, bool) {
+/// Pha A cua mot luong: tile -> 1b. Tra ve bo cuc tot nhat, bo cuc tile (diem xuat phat giai doan 2) va Ctx.
+fn run_a(args: &Args, pr: &Prob) -> (Best, (usize, Vec<Item>), Ctx) {
     let limit = (args.effort * WORK_FULL).max(1.0) as u64;
     let mut ctx = Ctx::new(limit, args.deadline_s, GAP);
     let mut best = Best { n: 0, items: Vec::new(), work: 0 };
+    let mut tile_best = (0usize, Vec::new());
     if !pr.qty.is_empty() {
         let blocks = solve(args, pr, &mut ctx, &mut best);
-        let tile_best = (best.n, best.items.clone());
+        tile_best = (best.n, best.items.clone());
         stage1b(args, pr, &mut ctx, &mut best, &blocks);
-        stage2(args, pr, &mut ctx, &mut best, &tile_best);
     }
-    (best, ctx.work, ctx.hit)
+    (best, tile_best, ctx)
 }
 
 /// Tra ve cac khoi day du bo (loai 0/1) kem luoi, xep theo khoa giam dan: diem xuat phat giai doan 1b.
@@ -531,70 +544,106 @@ fn stage1b(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best, blocks: &[((u
 /// S4_E001: `tile` = bo cuc tot nhat cua giai doan 1 truoc 1b (n, items). Lan thu chan xuat phat tu bo cuc tile
 /// (giai doan 2 duoc thiet ke cho bo cuc nay; bo cuc 1b da nen chat, it cho chen), lan le tu bo cuc tot nhat.
 /// Moi lan thu dem n rieng (cur_n), chi `offer` len best khi vuot best.n.
-fn stage2(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best, tile: &(usize, Vec<Item>)) {
-    // S2_WORK: chi de go loi (ghi de ngan sach giai doan 2, don vi work); bench khong dat bien nay
+fn stage2_coop(args: &Args, pr: &Prob, ctxs: &mut Vec<Ctx>, best: &mut Best, tile: &(usize, Vec<Item>)) {
+    // S2_WORK: chi de go loi (ghi de ngan sach giai doan 2 MOI LUONG, don vi work); bench khong dat bien nay
     let budget = std::env::var("S2_WORK").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(args.effort * WORK2_FULL).max(1.0) as u64;
-    ctx.limit = ctx.work.saturating_add(budget);
-    let w_start = ctx.work;
+    for c in ctxs.iter_mut() {
+        c.limit = c.work.saturating_add(budget);
+    }
     let poles = sep::make_poles(pr, &pr.orig);
     let hull = hulls(pr);
     let n0 = best.n;
-    let mut attempt = 0u64;
-    while !ctx.stop() {
-        // diem xuat phat: bo cuc tile (lan chan) hoac tot nhat (lan le), moi loai giu toi da (n+1)*q manh (trai truoc)
-        let from_tile = best.n > tile.0 && attempt % 2 == 0;
-        let (mut cur_n, src) = if from_tile { (tile.0, &tile.1) } else { (best.n, &best.items) };
-        let target = cur_n + 1;
-        let mut by_t: Vec<Vec<Item>> = vec![vec![]; pr.qty.len()];
-        for it in src {
-            by_t[it.t].push(*it);
+    let t = ctxs.len();
+    let mut done = vec![false; t];
+    let mut round = 0u64;
+    loop {
+        let active: Vec<usize> = (0..t).filter(|&k| !done[k] && !ctxs[k].stop()).collect();
+        if active.is_empty() {
+            break;
         }
-        let mut start = Vec::new();
-        for (t, v) in by_t.iter_mut().enumerate() {
-            v.sort_by(|a, b| (a.x, a.y).partial_cmp(&(b.x, b.y)).unwrap());
-            start.extend(v.iter().take(target * pr.qty[t]).copied());
-        }
-        let seed = args.seed.wrapping_mul(0x9E3779B97F4A7C15) ^ (0xA5A5_0000 + attempt);
-        let mut s = sep::Sep::new(pr, &poles, &hull, &start, GAP, seed);
-        loop {
-            let goal = cur_n + 1;
-            let cnt = pr.counts(&s.items);
-            let mut need: Vec<usize> = Vec::new();
-            for t in 0..pr.qty.len() {
-                for _ in cnt[t]..(goal * pr.qty[t]).max(cnt[t]) {
-                    need.push(t);
+        let snap = (best.n, best.items.clone());
+        // moi luong mot lan thu; danh so lan thu toan cuc = round * t + k (T = 1: trung S4_E001)
+        let outs: Vec<(usize, Option<(usize, Vec<Item>)>, bool)> = std::thread::scope(|sc| {
+            let hs: Vec<_> = ctxs
+                .iter_mut()
+                .enumerate()
+                .filter(|(k, _)| active.contains(k))
+                .map(|(k, ctx)| {
+                    let (poles, hull, snap) = (&poles, &hull, &snap);
+                    let attempt = round * t as u64 + k as u64;
+                    sc.spawn(move || {
+                        let (r, stop_all) = attempt2(args, pr, ctx, poles, hull, snap, tile, attempt);
+                        (k, r, stop_all)
+                    })
+                })
+                .collect();
+            hs.into_iter().map(|h| h.join().unwrap()).collect()
+        });
+        for (k, r, stop_all) in outs {
+            if stop_all {
+                done[k] = true;
+            }
+            if let Some((n, items)) = r {
+                if n > best.n {
+                    offer(args, pr, best, &items, ctxs[k].work);
                 }
             }
-            need.sort_by(|a, b| pr.area[*b].partial_cmp(&pr.area[*a]).unwrap());
-            for &t in &need {
-                if ctx.stop() {
-                    break;
-                }
-                if !s.insert(t, ctx) {
-                    eprintln!("stage2: loai {} khong vua tam o huong nao, dung", t);
-                    return;
-                }
+        }
+        round += 1;
+    }
+    eprintln!("stage2: n {} -> {} rounds={}", n0, best.n, round);
+}
+
+/// Mot lan thu giai doan 2 (than vong lap cua S4_E001): xuat phat tu tile (lan chan, neu best > tile) hoac tu bo cuc tot nhat,
+/// chen bo n+1, tach; thanh cong thi tiep n+2... Tra ve (bo cuc tot nhat lan thu nay neu tang n, co dung han luong nay).
+fn attempt2(args: &Args, pr: &Prob, ctx: &mut Ctx, poles: &sep::Poles, hull: &[f64], best: &(usize, Vec<Item>), tile: &(usize, Vec<Item>), attempt: u64) -> (Option<(usize, Vec<Item>)>, bool) {
+    let from_tile = best.0 > tile.0 && attempt % 2 == 0;
+    let (mut cur_n, src) = if from_tile { (tile.0, &tile.1) } else { (best.0, &best.1) };
+    let target = cur_n + 1;
+    let mut by_t: Vec<Vec<Item>> = vec![vec![]; pr.qty.len()];
+    for it in src {
+        by_t[it.t].push(*it);
+    }
+    let mut start = Vec::new();
+    for (t, v) in by_t.iter_mut().enumerate() {
+        v.sort_by(|a, b| (a.x, a.y).partial_cmp(&(b.x, b.y)).unwrap());
+        start.extend(v.iter().take(target * pr.qty[t]).copied());
+    }
+    let seed = args.seed.wrapping_mul(0x9E3779B97F4A7C15) ^ (0xA5A5_0000 + attempt);
+    let mut s = sep::Sep::new(pr, poles, hull, &start, GAP, seed);
+    let mut got: Option<(usize, Vec<Item>)> = None;
+    loop {
+        let goal = cur_n + 1;
+        let cnt = pr.counts(&s.items);
+        let mut need: Vec<usize> = Vec::new();
+        for t in 0..pr.qty.len() {
+            for _ in cnt[t]..(goal * pr.qty[t]).max(cnt[t]) {
+                need.push(t);
             }
+        }
+        need.sort_by(|a, b| pr.area[*b].partial_cmp(&pr.area[*a]).unwrap());
+        for &t in &need {
             if ctx.stop() {
                 break;
             }
-            if !s.separate(3, 50, ctx) {
-                break;
-            }
-            let (n_new, sel) = select(pr, &s.items);
-            if n_new > cur_n && verify(pr, &sel) {
-                cur_n = n_new;
-                offer(args, pr, best, &s.items, ctx.work);
-            } else {
-                // S3_E002: kiem tra cuoi that bai du vong tach bao het chong: dung han giai doan 2 (truoc day lap lai toi han)
-                eprintln!("stage2: offer khong tang n sau khi tach thanh cong, dung");
-                return;
+            if !s.insert(t, ctx) {
+                return (got, true);
             }
         }
-        eprintln!("stage2 attempt {} (from_tile={}): total={:.3} colliding={} cur={} best={} work={}", attempt, from_tile, s.total(), s.n_colliding(), cur_n, best.n, ctx.work - w_start);
-        attempt += 1;
+        if ctx.stop() || !s.separate(3, 50, ctx) {
+            return (got, false);
+        }
+        let (n_new, sel) = select(pr, &s.items);
+        if n_new > cur_n && verify(pr, &sel) {
+            cur_n = n_new;
+            if cur_n > best.0 {
+                got = Some((cur_n, s.items.clone()));
+            }
+        } else {
+            // S3_E002: kiem tra cuoi that bai du vong tach bao het chong: luong nay dung giai doan 2
+            return (got, true);
+        }
     }
-    eprintln!("stage2: n {} -> {} work={} t={:.2}s", n0, best.n, ctx.work - w_start, ctx.t0.elapsed().as_secs_f64());
 }
 
 fn hull_area(pts: &[P]) -> f64 {
