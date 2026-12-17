@@ -260,6 +260,25 @@ Kết luận ngắn: ở đúng ngân sách 2', mình ngang sparrow (−0,003 tr
 
 Suy luận (chưa kiểm bằng thí nghiệm): ở test mình yếu, mất mật độ do **khe rộng bên trong khối/giữa các khối** mà giai đoạn 1b/2 chưa lấp được, vì mảnh còn lại không vừa chính các khe đó mà không phải dịch cả khối. Ở 968, khe ≥ 50 mm chiếm khoảng 17,5 % vùng dùng ≈ 1,7 bộ; nếu lấp được chỉ một nửa thì tăng ~1 bộ (so với thiếu 3 bộ tới n_ub). Hướng thử, nếu muốn dùng suất: lấp/đẩy các khe rộng (ví dụ phát hiện khe ≥ 50 mm rồi cho giai đoạn 2 xoay/dịch cục bộ các mảnh nhỏ vào đó, hoặc xếp lại khối ngay hai bên khe), thay vì chỉnh khung tile. Không phải "sửa rìa/đầu cuối dải".
 
+## Thử sau khảo sát tài liệu (không tính suất): ứng viên B, nhiễu "đổi chỗ 2 mảnh lớn" giữa các lượt tách · bỏ ở sàng lọc
+
+Nguồn: `research/literature_candidates.md` mục 2.B (quản lý quần thể của sparrow). Ứng viên A (nén dần n+1 theo chiều dài) không thử lại vì đã đo hai lần: phiên 3 "thu dần dải" 708 so với 712, phiên 4 "giai đoạn 2 dạng dải" 2129 so với 2150. Phần pool/khởi động lại của B trùng S4_E002 và S4_E008. Phần còn mới chỉ là phép nhiễu.
+
+- **Giả thuyết:** trong giai đoạn 2 (`separate(3, 50)`), khi một lượt tách thất bại, bản cũ khôi phục bố cục tốt nhất rồi bắt đầu lượt sau từ đúng chỗ đó, chỉ khác trọng số GLS. Nếu trước lượt sau đổi tâm một mảnh đang chồng (chọn theo diện tích) với một mảnh khác loại có diện tích trong [0,5; 2] lần (giữ hướng, rồi dò cục bộ 25 mẫu cho mỗi mảnh), thì tô-pô bố cục thay đổi và có thể thoát cực tiểu, giúp tách được bộ n+1. Lý do có thể sai: cùng họ với khởi động lại (đã thua); nếu bồn hút lớn thì đổi 2 mảnh sẽ quay về đúng bồn cũ.
+- **Dự đoán / điều kiện hủy:** +0 đến +5 bộ trên 40 file. Bỏ nếu < +10 (ngưỡng lên dev/val).
+- **Đo** (sàng lọc 40 file, e0.1, cùng file chạy, bật bằng `SEP_SWAP=1`; mã nền S4_E008 `bdd7756`, mặc định 2 luồng, 7 tiến trình song song):
+
+| Seed | Nền | B | Khác biệt |
+|---|---|---|---|
+| 1 | 721 | 721 | 0 |
+| 2 | 719 | 718 | −1 (`set_000263` 22 → 21) |
+| 3 | 721 | 720 | −1 (`set_000345` 23 → 22) |
+| **Tổng** | **2161** | **2159** | **−2; 0 tăng / 2 giảm** |
+
+Giờ chạy mỗi test (CPU, song song 7 tiến trình): lớn nhất 59,1–59,3 s ở cả hai bản. Smoke B: 8/8 hợp lệ qua checker, ĐẠT.
+
+Kết luận: nằm trong nhiễu, không file nào tăng, nên bỏ. Mã đã gỡ (bản vá lưu ở `out/s4/b_swap.diff`, git-ignored). Đến đây mọi ứng viên có hạng trong `research/literature_candidates.md` đều đã được đo hoặc tài liệu tự xếp ≈ 0 (C, D, E). Kết luận "chạm trần ở 2 phút" của phiên 4 vẫn đứng.
+
 ## Đo bão hòa theo ngân sách: effort 2.0 (17/12/2026, không tính suất)
 
 Câu hỏi: tăng tốc lõi (kiểm va chạm) hay dùng hết thời gian thừa có đáng không? Cả hai tương đương với tăng lượng việc. Đo: 40 file sàng lọc, bản S4_E008, 1 luồng, seed 1, hạn 1000 s (chỉ lượng việc giới hạn), jobs 4. Số thô `experiments/S4_E008/sim_e2_t1_deadline1000.json`.
