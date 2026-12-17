@@ -12,6 +12,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): chưa có
 | Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
 |---|---|---|---|---|---|---|---|
 | S5_E001 | combo song song tile+block, 2+2 luong | dev · 0.1 | HOÀN TÁC | 0.7935 | -0.0003 [-0.0019, +0.0009] | 40/40 | 1775529 (dirty) |
+| S5_E002 | tile 4 luong roi block_solver --init tu bo cuc cua ta | dev · 0.1 | HOÀN TÁC | 0.7963 | +0.0026 [+0.0000, +0.0071] | 40/40 | f044d90 |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất chính thức (điểm xuất phát):** S4_E008 (tag `S4_E008`, luồng hợp tác, mặc định 2 luồng). dev e0.1 0,7938 · val e1.0 0,8179 (S4_E007, 2 luồng) · hard e1.0 0,7660 (S4_E006) · **holdout chưa chạy** (suất holdout còn nguyên) · giờ thật lớn nhất một mình 73,3 s (S4_E001; bản 2 luồng chưa đo lại một mình).
@@ -45,6 +46,48 @@ _(chưa có)_
 ## Kết luận phiên
 
 _(điền cuối phiên)_
+
+---
+
+### S5_E002 · Tile (4 luồng) rồi block_solver `--init` từ bố cục của ta (điểm xuất phát tách n+1) · HOÀN TÁC
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-18 | ~50 phút | `S5_E002` | smoke, dev · 0.1 · 1 · jobs 1 | ~30 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: `docs/KICKSTART_S5.md` mục 2 ý 2; S5_E001: chia 2+2 luồng ≈ dồn 4 luồng cho ta, nên thử nối tiếp thay vì song song.
+- Giả thuyết: chạy solver của ta đủ 4 luồng (giống mốc), rồi block_solver 4 luồng lấy bố cục n của ta làm điểm xuất phát cho một nửa số lượt tách n+1; hai solver rơi vào hai vùng khác nhau nên n+1 dễ hơn.
+- Phản biện: bố cục tile của ta đã gần chặt, tách n+1 từ đó có thể kẹt như giai đoạn 2 của ta; ở e0.1 block_solver chỉ có 10 s.
+- Dự đoán và điều kiện hủy: dev ≥ 3 test tăng, 0 giảm (≥ +0,004); hủy nếu có test giảm hoặc xấu mới.
+
+**Thay đổi** (đúng một thứ: bố cục của ta làm điểm xuất phát n+1 của block_solver)
+- `solver_cpp/block_solver.cpp`: `--init FILE` đọc bố cục (piece_id + đỉnh/tâm), tìm góc bằng Procrustes, quy về lưới 0,5° gần nhất trong hai họ góc (0 và góc min-bbox), đặt trùng trọng tâm đỉnh. Lệch do làm tròn góc đo được ≤ 0,16 mm (`set_000260`). Vòng n+1: `goal = max(best, n_ext) + 1`; khi `goal = n_ext + 1`, nửa số lượt (theo `(id + k) & 1`) tách từ bố cục ngoài.
+- `solver_combo/combo.py` `--mode seq` (mặc định): tile_solver `--threads 4`, xong thì block_solver `--threads 4 --init <bố cục của ta>`; chấm cả hai bằng checker, giữ n lớn hơn.
+
+**Kết quả** (`experiments/S5_E002/result_dev.json`; smoke ĐẠT 8/8)
+
+| Chỉ số | Mốc trước (S4_E008, 4 luồng) | Sau | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7938 | 0,7963 | +0,0026 |
+| Ghép cặp: tăng / bằng / giảm | | 2 / 38 / 0 | CI95 [+0,0000, +0,0071] |
+| Hợp lệ | 40/40 | 40/40 | 0 xấu mới |
+| Nhóm đuôi tệ nhất | | `max max_piece_frac` 0,791 (không đổi) | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 4 luồng, nối tiếp) | 73,4 · 92,0 / 101,2 · 115,9 (jobs 7) | 36,2 · 48,9 / 90,9 · 131,6 (jobs 1) | |
+
+`VERDICT: HOÀN TÁC` ("chưa đủ bằng chứng: +0,0026, [+0,0000, +0,0071], 2 tăng / 0 giảm").
+
+**Nhận xét**
+- ↑ `set_000297` 16 → 17 và `set_000136` 28 → 29, cả hai do block_solver. Kiểm thêm 1 lần chạy không `--init` (`COMBO_NOINIT=1`): `000136` vẫn 29 (block_solver tự làm được), `000297` chỉ 16. Vậy chỉ 1 test có dấu hiệu là nhờ `--init`, và block_solver không tất định nên đây vẫn chưa chắc.
+- So với S5_E001 (song song 2+2): `000260` lấy lại 26 (ta đủ 4 luồng); `000746` mất 30 → 29 (block_solver 4 luồng lần này không ra 30; không tất định).
+- ⚠ Ở e0.1 block_solver chỉ có 10 s đồng hồ, còn phần của ta tính theo lượng việc (~20–25 s 4 luồng). Chế độ này thiệt cho block_solver. Thế mạnh đo được của anh (đối chứng 100 s: +5 bộ / 10 file) nằm ở ngân sách giờ thật dài; dev e0.1 không đo được điều đó.
+- → (đo được) Ở e0.1, bố cục của ta làm điểm xuất phát chỉ thêm nhiều nhất 1 bộ / 40 test so với block_solver tự chạy. (suy luận) Phần thắng thật của block_solver phải đo ở 100 s.
+
+**Quyết định**
+- HOÀN TÁC theo verdict: mã quay về S5_E001 (`git revert`); tag `S5_E002` giữ mã `--init`. Bản tốt nhất chính thức vẫn S4_E008. Hướng "kết hợp hai solver" đã dùng 2/3 suất (PROTOCOL 5b).
+
+**Ý tưởng tiếp**
+- Thí nghiệm thứ 3 của hướng phải đo được thế mạnh giờ thật của block_solver: so ở ngân sách 100 s (sàng lọc 40 file, `--jobs 1`; ~70 phút mỗi cấu hình), ví dụ ta cắt còn ~50 s rồi block_solver `--init` ~50 s, so với ta chạy một mình 100 s.
 
 ---
 
