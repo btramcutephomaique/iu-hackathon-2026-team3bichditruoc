@@ -330,20 +330,6 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) -> Vec<((usize,
         (n, prog)
     };
     let nkinds = if has_small { 3 } else { 2 };
-    // S4_E009: khoi m bo tu cap 180 do (m = 2, 3: 4 / 6 bo), thu tu dien tich giam dan tron lan giua cac bo.
-    // Chan doan dev e0.1: mat do luoi 0,776 (cap 1 lan) -> 0,788 / 0,793; doi lai luong tu hoa tho hon o mep tam.
-    let multi_units: Vec<Vec<Vec<Unit>>> = [2usize, 3]
-        .iter()
-        .map(|&m| {
-            let mut o: Vec<usize> = Vec::new();
-            for _ in 0..m {
-                o.extend(order.iter().copied());
-            }
-            o.sort_by(|a, b| pr.area[*b].partial_cmp(&pr.area[*a]).unwrap());
-            o.iter().map(|&t| pair_vars[t].clone()).collect()
-        })
-        .collect();
-    let kinds_all = nkinds + multi_units.len();
     let mut cands: Vec<((usize, usize), usize, Vec<Item>)> = Vec::new();
     let mut blocks: Vec<((usize, usize), Vec<Item>, tile::Lattice)> = Vec::new();
     for &h in &hd {
@@ -353,13 +339,10 @@ fn solve(args: &Args, pr: &Prob, ctx: &mut Ctx, best: &mut Best) -> Vec<((usize,
         if ctx.stop() {
             break;
         }
-        for kind0 in 0..kinds_all {
-            // khoi nhieu cap (kind0 >= nkinds) xu ly nhu khoi day du (kind 1)
-            let kind = if kind0 >= nkinds { 1 } else { kind0 };
-            let blk = match kind0 {
+        for kind in 0..nkinds {
+            let blk = match kind {
                 0 => tile::build_block(pr, &order, h, ny, ctx),
                 1 => tile::build_block_units(pr, &pair_units, h, ny, ctx),
-                k if k >= nkinds => tile::build_block_units(pr, &multi_units[k - nkinds], h, ny, ctx),
                 _ => {
                     let su: Vec<Vec<Unit>> = skel_order.iter().map(|&t| pair_vars[t].clone()).collect();
                     tile::build_block_units(pr, &su, h, ny, ctx)
