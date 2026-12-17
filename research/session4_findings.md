@@ -2,6 +2,15 @@
 
 Nguồn đầy đủ: `experiments.md` (phiên 4). Mọi số đo dùng seed 1; tầng và effort ghi ở từng dòng. "Đo được" là số lấy từ `experiments/S4_*` hoặc từ sàng lọc `out/s4/` (40 file official chưa dùng). "Suy luận" được ghi rõ ở chỗ dùng.
 
+## Chốt phiên 4 (17/12/2026)
+
+- **Bản tốt nhất cuối phiên: S4_E008** (luồng hợp tác, mặc định 2 luồng, tag `S4_E008`). dev e0.1 0,7938; val e1.0 0,8179 (bản 2 luồng S4_E007); hard e1.0 0,7660 (S4_E006). Holdout chưa chạy; mốc cuối phiên dừng theo quyết định người dùng.
+- Dùng 10/15 suất. Sau S4_E010 có thêm các lần thử không tính suất, đều bỏ: gỡ cửa sổ; xếp từ tấm trống; effort 2.0 (+4 bộ/40 file); nhiễu đổi 2 mảnh lớn từ khảo sát tài liệu (2159 so với 2161).
+- Khảo sát tài liệu (`research/literature_candidates.md`) không tìm ra hướng mới chưa đo. Nén dải (ứng viên A) đã thua hai lần; B thua ở sàng lọc; C, D, E được chính tài liệu xếp ≈ 0.
+- Kết luận: "tile + vá bằng tách chồng lấn" đã chạm trần ở 2 phút trên laptop. Hướng còn lại: nhiều nhân hơn, hoặc bộ xếp tự do mạnh hơn cho test n_ub nhỏ (đồng đội báo 8/10 ở `set_000968`, chưa kiểm).
+
+Phần dưới là ghi chép theo thời gian của phiên (giữ nguyên).
+
 - **Bản tốt nhất: S4_E001** (tag `S4_E001`, mã `8ba61c6`). Thành phần:
   - tile E010 (giai đoạn 1);
   - **giai đoạn 1b** (`solver/src/pblock.rs`), ngân sách √effort × 4·10⁸ work;

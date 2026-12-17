@@ -23,7 +23,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E008, điể
 | S4_E008 | coop threads T=4 | dev · 0.1 | GIỮ | 0.7938 | +0.0047 [+0.0003, +0.0120] | 40/40 | 2685af4 |
 <!-- SUMMARY:END -->
 
-- **Bản tốt nhất hiện tại:** S4_E008 (tag `S4_E008`, mã `d4e1d62`; mặc định 2 luồng): dev e0.1 0,7938 (4 luồng) · val e1.0 0,8179 (S4_E007, 2 luồng, mã giai đoạn 2 khác E008 khi T>1) · hard e1.0 0,7660 (S4_E006, 4 luồng độc lập) · holdout chưa chạy. Giả lập máy mạnh (40 file, e1.0, 4 luồng hợp tác) 0,8194 so với 0,8118 một luồng. val/hard/giờ thật/holdout của bản chốt chỉ chạy một lần ở cuối phiên. Đã dùng 10/15 suất (S4_E009, S4_E010 HOÀN TÁC).
+- **Bản chốt phiên 4: S4_E008** (tag `S4_E008`, mặc định 2 luồng): dev e0.1 0,7938 (4 luồng) · val e1.0 0,8179 (S4_E007, 2 luồng) · hard e1.0 0,7660 (S4_E006, 4 luồng độc lập) · holdout **chưa chạy** (mốc cuối phiên dừng theo quyết định người dùng 17/12; suất holdout còn nguyên). Giả lập máy mạnh (40 file, e1.0, 4 luồng hợp tác) 0,8194 so với 0,8118 một luồng. Đã dùng 10/15 suất; phiên đóng 17/12/2026.
 - **Điểm xuất phát phiên:** S3_E002 (tag `S3_E002`, mã `da14106`), dev e0.1 0,7809 · val e1.0 0,8088 · hard e1.0 0,7588 · holdout 0,8094 · giờ thật lớn nhất 72,3 s (M2 phiên 3). Không chạy lại val/hard/holdout cho S3_E002.
 - **Mốc so sánh:** `bench/baseline/dev_e0.1.json`, `val_e1.json`, `hard_e1.json` = S4_E001 (M1 phiên 4; val/hard chạy 3 luồng).
 - **Ngân sách thời gian:** test chậm nhất một mình 73,3 s, còn ~47 s trước 120 s. Chạy 3 luồng thì CPU mỗi test tăng ~35 % (val: 30/100 test chạm hạn 100 s), nên điểm val/hard 3 luồng có thể hơi thấp hơn khi chạy thật. Thay đổi làm tăng giờ chạy phải đo lại giờ thật `--jobs 1`.
@@ -41,15 +41,17 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E008, điể
 | S4_E007 | Mặc định 2 luồng (an toàn thời gian) | GIỮ (val) | — (chạy thẳng val) | val e1.0 0,8160 → 0,8179 (7/93/0), 5/100 chạm hạn |
 | S4_E008 | Luồng hợp tác (giai đoạn 2 theo vòng trên bố cục tốt nhất chung) | GIỮ (dev) | 0,7891 → 0,7938 | sàng lọc 2164 (≈ E006); giả lập e1.0 4 luồng hạn 1000 s: 722 → 729 (+0,0076) |
 | S4_E009 | Giai đoạn 1: khối 2–3 lần cặp 180° | HOÀN TÁC (sàng lọc) | — (không chạy dev) | sàng lọc 2150 → 2148 (7/6); chẩn đoán: khớp tấm ≈ 0 mất, lưới +0,3 %, mật độ khối +1,5 % bị 1b/giai đoạn 2 hấp thụ |
+| S4_E010 | Giai đoạn 2: thêm hướng lệch trục như sparrow | HOÀN TÁC (sàng lọc) | — (không chạy dev) | sàng lọc 2145 / 2151 so với 2150 |
 
 ### Không nên thử lại
 
 (phiên 4, đo được) khởi động lại nhiều vòng theo seed (S4_E002); ô tuần hoàn dựng từ ngẫu nhiên rồi nén, thay 1b hoặc chia ngân sách với 1b, kể cả bản khớp tấm (S4_E003, S4_E004); gỡ k bộ bên phải rồi chèn lại k+1 ở giai đoạn 2 (S4_E005); khối nhiều bộ từ cặp 180° ở giai đoạn 1 (S4_E009); dò lưới (ax, bx) kỹ hơn (chẩn đoán S4_E009: +0,3 % mật độ); xoay tinh cục bộ; thu cột kiểu sparrow; nhiều cột hơn; giai đoạn 2 dạng dải; ô 2D cho khối nhiều hàng (mục "Sàng lọc sau S4_E001").
+(phiên 4 sau E009, đo được, không tính suất) hướng lệch trục ở giai đoạn 2 (S4_E010); gỡ và xếp lại trong cửa sổ trống nhất; xếp từ tấm trống bằng tách (cùng n với tile); nhiễu đổi chỗ 2 mảnh lớn giữa các lượt tách (2159 so với 2161); nén dần n+1 theo chiều dải (đã đo 2 lần: 708/712, 2129/2150); tăng ngân sách hoặc tăng tốc lõi (effort 2.0: +4 bộ/40 file).
 (từ phiên 3, đo được) chỉ tăng ngân sách giai đoạn 2; thu dần dải kiểu sparrow; chỉnh tham số tách nhỏ (kiểm poles trước, 20 lượt, CD 1 mẫu, giữ mảnh dở của lấp rìa); 16 góc xoay đều toàn cục. Chi tiết: `research/session3_experiments.md` mục "Sàng lọc sau S3_E002".
 
 ### Hướng đáng thử tiếp
 
-(suy luận, sau phiên 4) thay cấu trúc giai đoạn 1: tìm khối/lưới bằng tách chồng lấn trên ô tuần hoàn tự do (không cắt từ tile); sparrow thuần toàn tấm cho test n_ub nhỏ; gỡ bớt bộ rồi tách lại cho test bộ to (chưa thử).
+(suy luận, cuối phiên 4) vá quanh khung tile đã bão hòa; mọi ứng viên trong `research/literature_candidates.md` đã đo hoặc tự xếp ≈ 0. Còn hai đường: (1) **nhiều nhân hơn** (4 luồng hợp tác +0,76 % đo được trên giả lập); (2) **thay cả cách dựng bố cục** cho test n_ub nhỏ bằng cách xếp tự do kiểu sparrow mạnh hơn bộ tách hiện tại (sparrow 20' ≈ +0,05 điểm trên 6 test khó; một đồng đội báo 8/10 ở `set_000968` so với 7/10 của mình, chưa kiểm bằng checker và chưa rõ thời gian chạy), rồi ghép theo từng test với tile (tile thắng ở test dễ).
 
 ## Bước 0 (chuẩn bị phiên 4)
 
@@ -105,45 +107,26 @@ Phát hiện (đo được):
 
 ## Kết luận phiên
 
-> **Tạm chốt, đã mở lại (2026-12-16, quyết định của người dùng):** còn 13 suất và một hướng có cơ sở (dùng sparrow dựng khung khối + lưới), nên phiên 4 tiếp tục từ `S4_E003` theo quy trình nhanh (sàng lọc → dev; thorough chỉ cuối phiên; xem CLAUDE.md "Phiên 4 mở lại"). Holdout chưa chạy, để cuối phiên. Phần dưới là tổng kết ở thời điểm tạm chốt; cập nhật lại khi kết thúc thật.
+Phiên 4 đóng ngày 2026-12-17. Dùng **10/15 suất** (S4_E001–S4_E010), cùng nhiều lần sàng lọc và chẩn đoán không tính suất. Phiên dừng vì hết ý tưởng có bằng chứng (PROTOCOL mục 8). Mốc cuối phiên (val/hard/giờ thật/holdout effort 1.0 cho S4_E008) **không chạy**: người dùng dừng ở val 50/100 vào 17/12 và sẽ đo trên 1000 test BTC ở phiên khác.
 
-Ngày 2026-12-16. Dùng **2/15 suất** (S4_E001 GIỮ, S4_E002 HOÀN TÁC) cùng 7 biến thể sàng lọc không tốn suất. Phiên dừng theo PROTOCOL mục 8, vì hết ý tưởng có bằng chứng: mọi biến thể sau S4_E001 đều nằm trong nhiễu hoặc kém hơn. Người dùng chọn chốt phiên.
+- **Bản tốt nhất: S4_E008** (luồng hợp tác, mặc định 2 luồng; tag `S4_E008`). Số đo seed 1:
 
-- **Bản tốt nhất (thay S3_E002): S4_E001** (tag `S4_E001`, mã `8ba61c6`, tương đương HEAD `36ae9cb` sau revert). Số đo seed 1, 3 luồng:
+  | Tầng | Effort | S3_E002 (đầu phiên) | S4_E001 | Bản 2 luồng (E007) / E008 |
+  |---|---|---|---|---|
+  | dev | 0.1 | 0,7809 | 0,7891 | 0,7938 (E008, 4 luồng) |
+  | val | 1.0 | 0,8088 | 0,8160 | 0,8179 (E007, 2 luồng) |
+  | hard | 1.0 | 0,7588 | 0,7616 | 0,7660 (E006, 4 luồng độc lập) |
+  | holdout | 1.0 | 0,8094 | chưa chạy | chưa chạy |
 
-  | Tầng | Effort | S3_E002 | S4_E001 |
-  |---|---|---|---|
-  | dev | 0.1 | 0,7809 | 0,7891 |
-  | val | 1.0 | 0,8088 | 0,8160 |
-  | hard | 1.0 | 0,7588 | 0,7616 (ĐẠT) |
-  | holdout | 1.0 | 0,8094 | chưa chạy (bắt đầu ở M2 rồi dừng theo yêu cầu người dùng ở ~40/100 test, không ghi và không xem kết quả; suất holdout của S4_E001 còn nguyên) |
-
-  Giờ thật một mình lớn nhất: 72,3 s ở S3_E002, **73,3 s** ở S4_E001.
-- **Cái gì có tác dụng (đo được):** giai đoạn 1b nén cột tuần hoàn cắt từ bố cục tile.
-  - Thắng nằm ở test bộ to, đúng chỗ giai đoạn 2 của phiên 3 yếu: val 16/84/0, layout `set_000707` 35 bộ, `set_000943` 15 → 16.
-  - Cột ít mảnh thu nhiều: 8–12 % với 40–52 mảnh, 28 % với 8 mảnh. Cột nhiều hàng/nhiều mảnh gần như không thu (156 mảnh: 0 %).
-- **Cái gì không có tác dụng (đo được):**
-  - Khởi động lại nhiều vòng theo seed (S4_E002, val e1.0 0/28/5).
-  - Năm biến thể sàng lọc (40 file, 3 seed), ±2–3 bộ quanh 2150, chưa phân biệt được với nhiễu:
-    - xoay tinh cục bộ ±1,2–6°;
-    - thu cột kiểu sparrow;
-    - nhiều cột hơn;
-    - ước lượng knapsack cột;
-    - giai đoạn 2 dạng dải.
-  - Ô 2D cho khối nhiều hàng: −8 bộ.
-- **Bão hòa ngân sách (đo được):** ngân sách ×10 (effort 0.1 → 1.0) chỉ thêm ~5 bộ trên 40 file. Ở effort 0.1, 18/40 file dao động n ↔ n+1 theo seed. Tốt nhất của 11 lần chạy là 725, so với 718 của một lần.
-- **Suy luận:** giới hạn hiện nằm ở **cấu trúc khối lát của giai đoạn 1**, gồm khối 1 bộ, cặp 180° và lưới 2 vector; giai đoạn 1b và 2 chỉ vá quanh nó. Bước tăng tiếp cần một cách dựng bố cục khác hẳn: tìm khối/lưới từ đầu bằng tách chồng lấn trên ô tuần hoàn tự do, hoặc sparrow thuần trên toàn tấm cho test n_ub nhỏ. Cả hai là thay đổi lớn và chưa có bằng chứng.
-- **Holdout:** bắt đầu ở M2 rồi dừng theo yêu cầu người dùng (mức tăng < 1 %, holdout không đổi quyết định). Không có kết quả, không ai xem điểm từng test. Phiên sau dùng suất holdout này cho bản tốt nhất lúc đó.
-- **Bài học quy trình (người dùng nhận xét):** phiên chỉ có 2 thí nghiệm nhưng tốn thời gian như 10, vì ~3 giờ máy dồn vào đo thorough effort 1.0 (M1 giữa phiên, val S4_E002, holdout) cho mức tăng < 1 %. Phiên sau:
-  - thorough chỉ một lần cuối phiên;
-  - vòng chính là sàng lọc 40 file → dev;
-  - chỉ lên val khi tăng rõ;
-  - kiểm dòng `effort` trong log.
-
-  Chi tiết: `research/session4_findings.md` mục "Bài học quy trình".
-- Chi tiết: `research/session4_findings.md`.
-
----
+  Giờ thật một mình lớn nhất: 73,3 s (S4_E001). Bản 2 luồng: val e1.0 có 5/100 test chạm hạn 100 s trên laptop 4 nhân. Cần chốt số luồng theo máy chấm trước khi nộp.
+- **Cái có tác dụng (đo được):**
+  - giai đoạn 1b nén cột tuần hoàn (S4_E001, +0,7 % val, thắng ở test bộ to);
+  - đa luồng (S4_E006–E008): 2 luồng +0,2 % val; 4 luồng hợp tác trên giả lập máy mạnh +0,76 %.
+- **Cái không có tác dụng (đo được):** khởi động lại theo seed; dựng ô tuần hoàn bằng sparrow; gỡ k bộ rồi chèn lại; khối nhiều lần cặp; hướng lệch trục; gỡ cửa sổ; xếp từ tấm trống; nhiễu đổi 2 mảnh lớn; nén dải; ngân sách ×2 (+0,34 %). Chi tiết ở từng mục bên dưới.
+- **Chẩn đoán trần (đo được):** sparrow 2' ngang mình trên 20 test (0,799 so với 0,802, ước từ mật độ); sparrow 20' hơn ~+0,05 trên test khó nhưng không đạt mật độ 0,85 ở test nào. Mình hơn ở test dễ nhờ tuần hoàn, thua ở test n_ub nhỏ vì khe rộng ≥ 50 mm giữa các khối và vì mọi bộ là bản sao cùng một khối.
+- **Kết luận:** trong 2 phút trên laptop, họ phương pháp "tile + vá bằng tách chồng lấn" đã chạm trần (~0,82 val). Bước tăng đáng kể tiếp theo cần: nhiều nhân hơn, hoặc một bộ xếp tự do mạnh hơn cho test n_ub nhỏ (xem "Hướng đáng thử tiếp").
+- **Bài học quy trình:** sàng lọc 40 file × 3 seed (~5–10 phút) là vòng chính; thorough effort 1.0 chỉ một lần cuối; kiểm dòng `effort` trong log; không chép đè file chạy mà phiên khác đang dùng (dùng `SOLVER_EXE` trong `out/s4/screen.py`).
+- Tổng hợp: `research/session4_findings.md`, `research/proposal_brief.md`, khảo sát tài liệu `research/literature_candidates.md`.
 
 ### Chẩn đoán trần bằng sparrow (không tính suất)
 
