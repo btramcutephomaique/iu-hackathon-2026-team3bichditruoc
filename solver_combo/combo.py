@@ -1,0 +1,107 @@
+"""S5_E001: chạy song song hai solver (tile_solver Rust của ta, block_solver C++ của anh Bình),
+chấm lại từng bố cục bằng checker (strict), giữ bố cục hợp lệ có n lớn hơn.
+
+    python solver_combo/combo.py IN.json OUT.json [--effort F] [--seed N] [--deadline-s S] [--threads T]
+
+--threads T: tổng số luồng, chia đều cho hai bên (mặc định 4 -> 2 + 2; T = 2 -> 1 + 1).
+Biến môi trường COMBO_US / COMBO_BN: đường dẫn file chạy (mặc định solver/target/release/tile_solver.exe
+và out/block_solver.exe). Hòa n thì giữ bố cục đến trước.
+Luôn ghi sẵn {"placements":[]} trước; mỗi khi một bên xong và hợp lệ, thay file đích nguyên tử (os.replace).
+"""
+import argparse, json, os, shutil, subprocess, sys, time
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(ROOT, "checker"))
+import checker  # noqa: E402  (đóng băng, chỉ gọi)
+
+
+def exe(env, default):
+    p = os.environ.get(env) or os.path.join(ROOT, default)
+    return p if os.path.isabs(p) else os.path.join(ROOT, p)
+
+
+def write_atomic(path, text):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
+def stats_of(err):
+    for line in reversed(err.splitlines()):
+        if line.startswith("STATS "):
+            try:
+                return json.loads(line[6:])
+            except ValueError:
+                return {}
+    return {}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("input"); ap.add_argument("output")
+    ap.add_argument("--effort", type=float, default=1.0)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--deadline-s", type=float, default=100.0)
+    ap.add_argument("--threads", type=int, default=int(os.environ.get("COMBO_THREADS", "4")))
+    a = ap.parse_args()
+    write_atomic(a.output, '{"placements":[]}\n')
+    t0 = time.time()
+    with open(a.input, encoding="utf-8") as f:
+        problem = json.load(f)
+    th = max(1, a.threads // 2)
+    common = ["--effort", "%g" % a.effort, "--seed", str(a.seed), "--deadline-s", "%g" % a.deadline_s,
+              "--threads", str(th)]
+    jobs = {}
+    for name, path in (("us", exe("COMBO_US", "solver/target/release/tile_solver.exe")),
+                       ("bn", exe("COMBO_BN", "out/block_solver.exe"))):
+        out = a.output + "." + name + ".json"
+        if os.path.exists(out):
+            os.remove(out)
+        errf = open(a.output + "." + name + ".err", "w+", encoding="utf-8", errors="replace")
+        p = subprocess.Popen([path, a.input, out] + common, stdout=subprocess.DEVNULL, stderr=errf)
+        jobs[name] = (p, out, errf)
+    best_n, best_from, cpu, work, hit, info = -1, None, 0.0, 0, False, {}
+    pending = set(jobs)
+    hard = t0 + a.deadline_s + 15.0  # lưới an toàn: cả hai đều tự dừng ở hạn
+    while pending:
+        time.sleep(0.05)
+        for name in sorted(pending):
+            p, out, errf = jobs[name]
+            if p.poll() is None and time.time() < hard:
+                continue
+            if p.poll() is None:
+                p.kill(); p.wait()
+            pending.discard(name)
+            errf.seek(0); err = errf.read(); errf.close()
+            st = stats_of(err)
+            cpu += float(st.get("cpu_s") or 0.0); hit = hit or bool(st.get("deadline_hit"))
+            if name == "us":
+                work = st.get("work") or 0
+            n = 0
+            try:
+                with open(out, encoding="utf-8") as f:
+                    sub = json.load(f)
+                r = checker.check_solution(problem, sub, strict=True)
+                n = r["n"] if r["valid"] else 0
+            except Exception:
+                sub = None
+            info[name] = {"n": n, "t": round(time.time() - t0, 1)}
+            if sub is not None and n > best_n:
+                shutil.copyfile(out, a.output + ".tmp")
+                os.replace(a.output + ".tmp", a.output)
+                best_n, best_from = n, name
+    for name, (p, out, errf) in jobs.items():
+        for x in (out, a.output + "." + name + ".err"):
+            try:
+                os.remove(x)
+            except OSError:
+                pass
+    print("n=%d from=%s us=%s bn=%s" % (best_n, best_from, info.get("us"), info.get("bn")), file=sys.stderr)
+    print("STATS " + json.dumps({"work": work, "cpu_s": round(cpu, 4), "deadline_hit": hit,
+                                 "n_us": info.get("us", {}).get("n"), "n_bn": info.get("bn", {}).get("n")}),
+          file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
