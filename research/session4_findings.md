@@ -111,3 +111,10 @@ Sparrow 0.3.0 chạy ngoại tuyến trên 6 test, k = ceil(0,85·n_ub) bộ, d�
 - Luồng hợp tác (E008: giai đoạn 2 theo vòng, mọi luồng chèn n+1 trên cùng bố cục tốt nhất): sàng lọc 2164 (≈ độc lập ở e0.1), dev 0,7938 (GIỮ). Giả lập máy mạnh (e1.0, 4 luồng, hạn 1000 s, 40 file): 722 → 729 bộ, 0,8118 → 0,8194, 7 tăng / 0 giảm.
 - Suy luận: trên máy ≥ 8 nhân, 4 luồng hợp tác giữ giờ thật ≈ bản 1 luồng; ước val ~0,82–0,825. Đa luồng không đưa được lên 0,83; nút thắt vẫn là cấu trúc khối/lưới của tile.
 
+## Chẩn đoán cấu trúc lát (S4_E009, 17/12/2026, đo được trên dev 40 test e0.1)
+
+- Khớp tấm 6000×1500: n lát ≈ floor(mật độ lưới × tấm / A_bộ); mất mát ≈ 0. Khối tốt nhất cao 1500/k, hàng không đan.
+- Lưới: dò chung (ax, bx) chỉ +0,3 % mật độ.
+- Mật độ lưới theo khối: 1 bộ 0,726; cặp 180° 0,776; khối 2–4 bộ thường 0,733; khối 2/3 lần cặp 0,788/0,793. Nhưng thêm khối nhiều lần cặp (S4_E009) cho sàng lọc 2148 so với 2150: 1b + giai đoạn 2 đã bù phần mật độ này.
+- Suy luận: giới hạn hiện là mật độ cục bộ của hình mảnh (trần sparrow 20' 0,80–0,83), không còn ở cách lát lên tấm.
+

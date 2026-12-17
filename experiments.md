@@ -23,7 +23,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E008, điể
 | S4_E008 | coop threads T=4 | dev · 0.1 | GIỮ | 0.7938 | +0.0047 [+0.0003, +0.0120] | 40/40 | 2685af4 |
 <!-- SUMMARY:END -->
 
-- **Bản tốt nhất hiện tại:** S4_E008 (tag `S4_E008`, mã `d4e1d62`; mặc định 2 luồng): dev e0.1 0,7938 (4 luồng) · val e1.0 0,8179 (S4_E007, 2 luồng, mã giai đoạn 2 khác E008 khi T>1) · hard e1.0 0,7660 (S4_E006, 4 luồng độc lập) · holdout chưa chạy. Giả lập máy mạnh (40 file, e1.0, 4 luồng hợp tác) 0,8194 so với 0,8118 một luồng. val/hard/giờ thật/holdout của bản chốt chỉ chạy một lần ở cuối phiên. Đã dùng 8/15 suất.
+- **Bản tốt nhất hiện tại:** S4_E008 (tag `S4_E008`, mã `d4e1d62`; mặc định 2 luồng): dev e0.1 0,7938 (4 luồng) · val e1.0 0,8179 (S4_E007, 2 luồng, mã giai đoạn 2 khác E008 khi T>1) · hard e1.0 0,7660 (S4_E006, 4 luồng độc lập) · holdout chưa chạy. Giả lập máy mạnh (40 file, e1.0, 4 luồng hợp tác) 0,8194 so với 0,8118 một luồng. val/hard/giờ thật/holdout của bản chốt chỉ chạy một lần ở cuối phiên. Đã dùng 9/15 suất (S4_E009 HOÀN TÁC).
 - **Điểm xuất phát phiên:** S3_E002 (tag `S3_E002`, mã `da14106`), dev e0.1 0,7809 · val e1.0 0,8088 · hard e1.0 0,7588 · holdout 0,8094 · giờ thật lớn nhất 72,3 s (M2 phiên 3). Không chạy lại val/hard/holdout cho S3_E002.
 - **Mốc so sánh:** `bench/baseline/dev_e0.1.json`, `val_e1.json`, `hard_e1.json` = S4_E001 (M1 phiên 4; val/hard chạy 3 luồng).
 - **Ngân sách thời gian:** test chậm nhất một mình 73,3 s, còn ~47 s trước 120 s. Chạy 3 luồng thì CPU mỗi test tăng ~35 % (val: 30/100 test chạm hạn 100 s), nên điểm val/hard 3 luồng có thể hơi thấp hơn khi chạy thật. Thay đổi làm tăng giờ chạy phải đo lại giờ thật `--jobs 1`.
@@ -40,10 +40,11 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E008, điể
 | S4_E006 | 4 luồng độc lập, lấy tốt nhất | GIỮ dev / HOÀN TÁC val | 0,7891 → 0,7951 | sàng lọc 2169; val e1.0 +0,0013 (85/100 chạm hạn trên laptop 4 nhân); hard ĐẠT +0,0044 |
 | S4_E007 | Mặc định 2 luồng (an toàn thời gian) | GIỮ (val) | — (chạy thẳng val) | val e1.0 0,8160 → 0,8179 (7/93/0), 5/100 chạm hạn |
 | S4_E008 | Luồng hợp tác (giai đoạn 2 theo vòng trên bố cục tốt nhất chung) | GIỮ (dev) | 0,7891 → 0,7938 | sàng lọc 2164 (≈ E006); giả lập e1.0 4 luồng hạn 1000 s: 722 → 729 (+0,0076) |
+| S4_E009 | Giai đoạn 1: khối 2–3 lần cặp 180° | HOÀN TÁC (sàng lọc) | — (không chạy dev) | sàng lọc 2150 → 2148 (7/6); chẩn đoán: khớp tấm ≈ 0 mất, lưới +0,3 %, mật độ khối +1,5 % bị 1b/giai đoạn 2 hấp thụ |
 
 ### Không nên thử lại
 
-(phiên 4, đo được) khởi động lại nhiều vòng theo seed (S4_E002); ô tuần hoàn dựng từ ngẫu nhiên rồi nén, thay 1b hoặc chia ngân sách với 1b, kể cả bản khớp tấm (S4_E003, S4_E004); gỡ k bộ bên phải rồi chèn lại k+1 ở giai đoạn 2 (S4_E005); xoay tinh cục bộ; thu cột kiểu sparrow; nhiều cột hơn; giai đoạn 2 dạng dải; ô 2D cho khối nhiều hàng (mục "Sàng lọc sau S4_E001").
+(phiên 4, đo được) khởi động lại nhiều vòng theo seed (S4_E002); ô tuần hoàn dựng từ ngẫu nhiên rồi nén, thay 1b hoặc chia ngân sách với 1b, kể cả bản khớp tấm (S4_E003, S4_E004); gỡ k bộ bên phải rồi chèn lại k+1 ở giai đoạn 2 (S4_E005); khối nhiều bộ từ cặp 180° ở giai đoạn 1 (S4_E009); dò lưới (ax, bx) kỹ hơn (chẩn đoán S4_E009: +0,3 % mật độ); xoay tinh cục bộ; thu cột kiểu sparrow; nhiều cột hơn; giai đoạn 2 dạng dải; ô 2D cho khối nhiều hàng (mục "Sàng lọc sau S4_E001").
 (từ phiên 3, đo được) chỉ tăng ngân sách giai đoạn 2; thu dần dải kiểu sparrow; chỉnh tham số tách nhỏ (kiểm poles trước, 20 lượt, CD 1 mẫu, giữ mảnh dở của lấp rìa); 16 góc xoay đều toàn cục. Chi tiết: `research/session3_experiments.md` mục "Sàng lọc sau S3_E002".
 
 ### Hướng đáng thử tiếp
@@ -162,6 +163,44 @@ Ngày 16/12/2026. Chẩn đoán ngoại tuyến, **không** tính suất thí ng
 (Ước lượng n = floor(9e6·mật độ/A_bộ) giả định mật độ đo ở k bộ giữ nguyên ở số bộ khác — **suy luận**, không đo.) Điểm n/n_ub nếu lấy ước lượng: @20' ≈ 0,807 TB 6 test (S4_E001 trên cùng 6 test: 0,746); @2' ≈ 0,765.
 
 **Kết luận.** Không test nào đạt 0,85 ở cả 2' lẫn 20' (mật độ tốt nhất 0,834 ở set_000250@20'; còn lại 0,796–0,823; ở 2' chỉ 0,78–0,80). Sparrow thuần ở 20' hơn S4_E001 khoảng +0,06 điểm n/n_ub trên 6 test này, nhưng ở 2' (giới hạn của đề) chỉ hơn khoảng +0,02 (0,765 so với 0,746, trong nhiễu một hạt). Vậy trần thực tế của sparrow trên hình mảnh này ≈ 0,80–0,83, thấp hơn mục tiêu 0,85 và thấp hơn 78–93 % công bố ở phần thấp; muốn trên 0,85 cần cấu trúc tuần hoàn (tile) thắng được sparrow, không chỉ chạy sparrow lâu hơn. Mã và log: `out/ext/` (git-ignored).
+
+## S4_E009 · Giai đoạn 1: khối 2–3 bộ dựng từ cặp 180° · HOÀN TÁC (loại ở sàng lọc)
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-17 | ~1 giờ (chẩn đoán ~20 phút máy, sàng lọc ~6 phút) | `abb90ec` (`S4_E009`), hoàn tác bằng revert `27cd184` | chẩn đoán dev 40 test · 0.1 · seed 1 (1 luồng, chỉ giai đoạn 1); sàng lọc 40 file · 0.1 · seed 1–3 (`--threads 1`, jobs 7) | ~60 k |
+
+**Chẩn đoán trước (đo được, dev 40 test, e0.1, seed 1, mã E008 + in gỡ lỗi, không commit; số thô `experiments/S4_E009/diag_fit_dev.json`)**
+- **Khớp tấm gần như không mất gì:** n của bố cục lát ≈ floor(mật độ lưới × 6000·1500 / A_bộ) ở mọi test (tổng n cuối E008 815; tổng floor(ước lượng theo lưới đặc nhất) 816). Khối tốt nhất cao đúng 1500/k, hàng không đan nhau (by ≈ chiều cao khối + khe).
+- **Lưới gần tối ưu:** dò chung ax ∈ [1; 1,5]·ax_min × 32 giá trị bx, mật độ ô TB 0,7781 → 0,7807 (+0,3 %).
+- **Nút thắt là mật độ trong khối** (greedy đặt mảnh trong dải). Mật độ lưới TB theo loại khối: 1 bộ 0,726; cặp 180° (2 bộ) 0,776; khối 2/3/4 bộ thường (không cặp) 0,733/0,733/0,735 (greedy kém đi khi khối to); **khối 2/3 lần cặp (4/6 bộ) 0,788/0,793**. Tổng n bố cục lát (chưa lấp rìa) theo loại: cặp 755; cặp×2 741; cặp×3 734; gộp mọi loại 759 → 767.
+
+**Giả thuyết**
+- Thêm khối 2–3 lần cặp 180° vào ứng viên giai đoạn 1 nâng mật độ lưới ~+1,5 %, thêm bộ sau lấp rìa/1b/giai đoạn 2.
+- Phản biện: khối to lượng tử hóa thô ở mép tấm (đơn lẻ kém hơn: 741 < 755); 1b và giai đoạn 2 có thể đã bù phần mật độ này; ứng viên mới ăn ngân sách giai đoạn 1 (bớt khởi động lại).
+- Dự đoán và điều kiện hủy: sàng lọc (1 luồng, nền S4_E001 = 2150; T=1 của E008 trùng E001) ≥ 2160; hủy nếu ≤ 2152.
+
+**Thay đổi**
+- `solve` (`solver/src/main.rs`): thêm 2 loại khối mỗi h: m = 2, 3 lần bộ, mỗi mảnh là cặp 180° (`pair_vars`), thứ tự diện tích giảm dần trộn giữa các bộ; xử lý như khối cặp (vào danh sách khối cho 1b).
+
+**Kết quả sàng lọc** (số thô `experiments/S4_E009/screen_s*.json`)
+
+| Đo | Nền S4_E001 (T=1) | S4_E009 (T=1) | Δ | File tăng / giảm |
+|---|---|---|---|---|
+| Tổng n 3 seed | 2150 (718/716/716) | 2148 (717/714/717) | −2 | 7 / 6 |
+| Giờ chạy mỗi test (jobs 7, 1 luồng) | | CPU lớn nhất 33,4 s | | |
+
+Giảm: `set_000941` −3, `set_000645` −2; tăng +1 ở 7 file.
+
+**Nhận xét**
+- Mật độ khối tăng ở giai đoạn 1 (+8 bộ trên dev, chỉ đo giai đoạn 1) nhưng mất hết sau lấp rìa + 1b + giai đoạn 2: các bước sau đã bù phần này trên khối cặp đơn, và khối to lượng tử hóa thô hơn.
+- (suy luận) Bốn lối vào cấu trúc lát đã đo: khớp tấm (≈ 0 mất), lưới (+0,3 %), khối nhiều bộ (bị hấp thụ), ô tuần hoàn bằng sparrow (E003/E004, kém). Cùng trần sparrow 0,80–0,83 (20 phút), khả năng cao giới hạn nằm ở mật độ cục bộ của hình mảnh, không còn ở cấu trúc lát.
+
+**Quyết định**
+- Loại ở sàng lọc. **HOÀN TÁC**, dùng 1 suất (9/15). Code ở tag `S4_E009`; nhánh đã revert về S4_E008.
+
+**Ý tưởng tiếp**
+- Không còn đề xuất cấu trúc lát có bằng chứng. Khuyến nghị chạy mốc cuối cho S4_E008 (val/hard/giờ thật/holdout e1.0 một lần, chốt số luồng theo máy chấm).
 
 ## S4_E008 · Luồng hợp tác: giai đoạn 2 theo vòng, mọi luồng cùng đánh vào bố cục tốt nhất · GIỮ (dev)
 
