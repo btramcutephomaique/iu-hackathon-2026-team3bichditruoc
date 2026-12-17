@@ -49,7 +49,7 @@ Trong bash trên máy này: `export PATH="$HOME/.cargo/bin:$PATH"` trước khi 
 
 ### Phiên 4 mở lại (16/12/2026, quyết định của người dùng)
 
-- **Trạng thái:** đã dùng 5/15 suất (S4_E001 GIỮ = bản tốt nhất; S4_E002–S4_E005 HOÀN TÁC; E003–E005 loại ở sàng lọc). Đóng hướng "dựng khung bằng sparrow" (2/3 lượt) và "gỡ k bộ rồi tách lại" (E005). Dừng phiên ở đây vì không còn ý tưởng có bằng chứng (PROTOCOL mục 8); không có bản mới nên không chạy mốc cuối. Holdout của S4_E001 vẫn chưa chạy, chỉ chạy khi người dùng yêu cầu. Thí nghiệm tiếp nếu mở lại: `S4_E006`.
+- **Trạng thái (17/12/2026):** đã dùng 8/15 suất. S4_E006 (4 luồng độc lập: dev GIỮ, val HOÀN TÁC vì 85/100 chạm hạn trên laptop 4 nhân), S4_E007 (mặc định 2 luồng: val e1.0 GIỮ 0,8179), S4_E008 (luồng hợp tác: dev GIỮ 0,7938; giả lập e1.0 4 luồng 40 file 0,8118 → 0,8194) = bản tốt nhất, mặc định 2 luồng. Đa luồng cho ~+0,5–1 %; 0,83+ vẫn cần đổi cấu trúc lát. Chưa chạy val/hard/giờ thật/holdout cho E008 (chỉ cuối phiên; cần chốt số luồng theo máy chấm). Thí nghiệm tiếp: `S4_E009`.
 - **Đã cạn, không thử lại:** vá quanh khung tile (biến thể 1b, giai đoạn 2, seed/khởi động lại, xoay tinh, ô 2D cắt từ tile). Xem `research/session4_findings.md`.
 - **Hướng chính khi mở lại:** dùng sparrow để **dựng khung** (tách chồng lấn trên ô tuần hoàn tự do chứa 1–4 bộ để tìm khối + lưới), tile chỉ để lát. Hướng phụ: sparrow thuần toàn tấm cho n_ub nhỏ; gỡ k bộ rồi tách lại. Nếu là nền riêng thì có tối đa 3 thí nghiệm (luật 5b).
 - **Quy trình mới (bắt buộc; người dùng phàn nàn phiên 4 tốn ~3 giờ máy cho đo thorough mà chỉ tăng < 1 %):**

@@ -103,3 +103,11 @@ Toàn bộ sàng lọc 40 file (7 biến thể, nhiều seed) chỉ ~1 giờ. M�
 ## Chẩn đoán trần bằng sparrow gốc (16/12/2026, không tính suất)
 
 Sparrow 0.3.0 chạy ngoại tuyến trên 6 test, k = ceil(0,85·n_ub) bộ, dải cao 1500, xoay liên tục, khe 1,0005 (1 hạt, 4 luồng, 2' và 20'; 12 lời giải đều VALID qua `checker/`). Mật độ 0,78–0,80 ở 2' và 0,796–0,834 ở 20'; không test nào có L* ≤ 6000, tức **không đạt 0,85 ở cả hai mốc**. Ở 20' sparrow hơn S4_E001 (n/n_ub ≈ 0,81 so với 0,75 trên 6 test, suy luận từ mật độ), ở 2' hơn chỉ ~+0,02 (trong nhiễu). Bảng và lưu ý (khe 0,99969 ở một lời giải, một hạt) trong `experiments.md`. Hệ quả: dựng khung bằng sparrow rồi lát không có trần dư địa lớn hơn ~0,83; 0,85 đòi hỏi cấu trúc tốt hơn cả sparrow 20'.
+
+## Đa luồng (S4_E006–E008, 16–17/12/2026, đo được)
+
+- 4 luồng độc lập (E006): sàng lọc 2150 → 2169, dev +0,0060 (GIỮ); val e1.0 HOÀN TÁC vì trên laptop 4 nhân vật lý 85/100 test chạm hạn 100 s.
+- Mặc định 2 luồng (E007): val e1.0 0,8160 → 0,8179 (7/93/0), 5/100 chạm hạn.
+- Luồng hợp tác (E008: giai đoạn 2 theo vòng, mọi luồng chèn n+1 trên cùng bố cục tốt nhất): sàng lọc 2164 (≈ độc lập ở e0.1), dev 0,7938 (GIỮ). Giả lập máy mạnh (e1.0, 4 luồng, hạn 1000 s, 40 file): 722 → 729 bộ, 0,8118 → 0,8194, 7 tăng / 0 giảm.
+- Suy luận: trên máy ≥ 8 nhân, 4 luồng hợp tác giữ giờ thật ≈ bản 1 luồng; ước val ~0,82–0,825. Đa luồng không đưa được lên 0,83; nút thắt vẫn là cấu trúc khối/lưới của tile.
+

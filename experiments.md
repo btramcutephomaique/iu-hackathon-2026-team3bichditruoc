@@ -7,7 +7,7 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E001, điểm 0.7891; val: S4_E001_val, điểm 0.8160
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E008, điểm 0.7938; val: S4_E007, điểm 0.8179
 
 | Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
 |---|---|---|---|---|---|---|---|
@@ -16,9 +16,14 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E001, điể
 | S4_E001_time | S4_E001 time | slowest_hard · 1 | KHÔNG ÁP DỤNG | 0.7611 | — | 10/10 | a31af5b (dirty) |
 | S4_E001_val | 1b val e1 | val · 1 | GIỮ | 0.8160 | +0.0072 [+0.0031, +0.0121] | 100/100 | 3579db4 |
 | S4_E002 | restart rounds | val · 1 | HOÀN TÁC | 0.8124 | -0.0028 [-0.0063, -0.0003] | 33/33 | 26d9dcb (dirty) |
+| S4_E006 | 4 luong song song | dev · 0.1 | GIỮ | 0.7951 | +0.0060 [+0.0010, +0.0136] | 40/40 | 92d7629 |
+| S4_E006 | 4 luong song song | hard · 1 | ĐẠT | 0.7660 | +0.0044 [+0.0011, +0.0087] | 81/81 | 92d7629 (dirty) |
+| S4_E006 | 4 luong song song | val · 1 | HOÀN TÁC | 0.8173 | +0.0013 [-0.0010, +0.0037] | 100/100 | 92d7629 (dirty) |
+| S4_E007 | 2 luong song song | val · 1 | GIỮ | 0.8179 | +0.0019 [+0.0005, +0.0037] | 100/100 | 998f975 |
+| S4_E008 | coop threads T=4 | dev · 0.1 | GIỮ | 0.7938 | +0.0047 [+0.0003, +0.0120] | 40/40 | 2685af4 |
 <!-- SUMMARY:END -->
 
-- **Bản tốt nhất hiện tại:** S4_E001 (tag `S4_E001`, mã `8ba61c6`): dev e0.1 0,7891 · val e1.0 0,8160 (3 luồng, GIỮ) · hard e1.0 0,7616 (ĐẠT) · giờ thật lớn nhất một mình 73,3 s (`extra_018_many_vertices_1`) · holdout chưa chạy (dừng theo yêu cầu người dùng ở ~40/100 test, không xem kết quả; suất holdout còn nguyên). Số đo seed 1. Phiên 4 tạm chốt ở 2/15 suất rồi mở lại (tiếp từ S4_E003), xem "Kết luận phiên".
+- **Bản tốt nhất hiện tại:** S4_E008 (tag `S4_E008`, mã `d4e1d62`; mặc định 2 luồng): dev e0.1 0,7938 (4 luồng) · val e1.0 0,8179 (S4_E007, 2 luồng, mã giai đoạn 2 khác E008 khi T>1) · hard e1.0 0,7660 (S4_E006, 4 luồng độc lập) · holdout chưa chạy. Giả lập máy mạnh (40 file, e1.0, 4 luồng hợp tác) 0,8194 so với 0,8118 một luồng. val/hard/giờ thật/holdout của bản chốt chỉ chạy một lần ở cuối phiên. Đã dùng 8/15 suất.
 - **Điểm xuất phát phiên:** S3_E002 (tag `S3_E002`, mã `da14106`), dev e0.1 0,7809 · val e1.0 0,8088 · hard e1.0 0,7588 · holdout 0,8094 · giờ thật lớn nhất 72,3 s (M2 phiên 3). Không chạy lại val/hard/holdout cho S3_E002.
 - **Mốc so sánh:** `bench/baseline/dev_e0.1.json`, `val_e1.json`, `hard_e1.json` = S4_E001 (M1 phiên 4; val/hard chạy 3 luồng).
 - **Ngân sách thời gian:** test chậm nhất một mình 73,3 s, còn ~47 s trước 120 s. Chạy 3 luồng thì CPU mỗi test tăng ~35 % (val: 30/100 test chạm hạn 100 s), nên điểm val/hard 3 luồng có thể hơi thấp hơn khi chạy thật. Thay đổi làm tăng giờ chạy phải đo lại giờ thật `--jobs 1`.
@@ -32,6 +37,9 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S4_E001, điể
 | S4_E003 | Giai đoạn 1c: ô tuần hoàn tự do dựng bằng sparrow (thay 1b) | HOÀN TÁC (sàng lọc) | — (không chạy dev) | sàng lọc 2150 → 2143/2135/2136/2142; mật độ ô 0,79–0,80 nhưng ô không khớp tấm |
 | S4_E004 | Giai đoạn 1c khớp tấm (một cột, k theo đích n+1) | HOÀN TÁC (sàng lọc) | — (không chạy dev) | sàng lọc 2150 → 2146 (5/9), trần kết hợp với 1b +8; đóng hướng sau 2/3 lượt |
 | S4_E005 | Giai đoạn 2: gỡ k bộ phải rồi chèn k+1 | HOÀN TÁC (sàng lọc) | — (không chạy dev) | sàng lọc 2150 → 2144 (gỡ 10 %) / 2141 (20 %); mất ở test giai đoạn 2 vốn thắng |
+| S4_E006 | 4 luồng độc lập, lấy tốt nhất | GIỮ dev / HOÀN TÁC val | 0,7891 → 0,7951 | sàng lọc 2169; val e1.0 +0,0013 (85/100 chạm hạn trên laptop 4 nhân); hard ĐẠT +0,0044 |
+| S4_E007 | Mặc định 2 luồng (an toàn thời gian) | GIỮ (val) | — (chạy thẳng val) | val e1.0 0,8160 → 0,8179 (7/93/0), 5/100 chạm hạn |
+| S4_E008 | Luồng hợp tác (giai đoạn 2 theo vòng trên bố cục tốt nhất chung) | GIỮ (dev) | 0,7891 → 0,7938 | sàng lọc 2164 (≈ E006); giả lập e1.0 4 luồng hạn 1000 s: 722 → 729 (+0,0076) |
 
 ### Không nên thử lại
 
@@ -154,6 +162,71 @@ Ngày 16/12/2026. Chẩn đoán ngoại tuyến, **không** tính suất thí ng
 (Ước lượng n = floor(9e6·mật độ/A_bộ) giả định mật độ đo ở k bộ giữ nguyên ở số bộ khác — **suy luận**, không đo.) Điểm n/n_ub nếu lấy ước lượng: @20' ≈ 0,807 TB 6 test (S4_E001 trên cùng 6 test: 0,746); @2' ≈ 0,765.
 
 **Kết luận.** Không test nào đạt 0,85 ở cả 2' lẫn 20' (mật độ tốt nhất 0,834 ở set_000250@20'; còn lại 0,796–0,823; ở 2' chỉ 0,78–0,80). Sparrow thuần ở 20' hơn S4_E001 khoảng +0,06 điểm n/n_ub trên 6 test này, nhưng ở 2' (giới hạn của đề) chỉ hơn khoảng +0,02 (0,765 so với 0,746, trong nhiễu một hạt). Vậy trần thực tế của sparrow trên hình mảnh này ≈ 0,80–0,83, thấp hơn mục tiêu 0,85 và thấp hơn 78–93 % công bố ở phần thấp; muốn trên 0,85 cần cấu trúc tuần hoàn (tile) thắng được sparrow, không chỉ chạy sparrow lâu hơn. Mã và log: `out/ext/` (git-ignored).
+
+## S4_E008 · Luồng hợp tác: giai đoạn 2 theo vòng, mọi luồng cùng đánh vào bố cục tốt nhất · GIỮ (dev)
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-17 | ~1,5 giờ (máy chạy đêm) | `d4e1d62` (`S4_E008`) | sàng lọc 40 file · 0.1 · seed 1–3 (4 luồng solver, jobs 2); giả lập máy mạnh e1.0 seed 1; dev · 0.1 · seed 1 (`THREADS=4`, jobs 7) | ~40 k |
+
+**Giả thuyết**
+- Nguồn: S4_E006 (T luồng độc lập, lấy tốt nhất) chỉ là best-of-k; người dùng đề xuất cho các luồng hợp tác.
+- Giả thuyết: giai đoạn A: T luồng chạy tile + 1b với seed riêng, giữ bố cục tốt nhất. Giai đoạn B: giai đoạn 2 chạy theo vòng; mỗi vòng mọi luồng cùng thử chèn n+1 trên **cùng** bố cục tốt nhất (seed khác nhau), lời giải tốt nhất thành điểm xuất phát chung của vòng sau. Chuỗi n → n+1 → n+2 dài hơn so với mỗi luồng tự đi.
+- Phản biện: ở e0.1 giai đoạn 2 chỉ chạy 1–2 lượt, nên hợp tác không khác độc lập; và chia ngân sách theo vòng có thể cắt mất chuỗi dài của một luồng may mắn.
+- Dự đoán và điều kiện hủy: sàng lọc ≥ 2160, giả lập e1.0 ≥ +5 bộ so với 722 (1 luồng). Hủy nếu sàng lọc ≤ 2150.
+
+**Thay đổi**
+- `main.rs`: `run_a` (tile + 1b) chạy T luồng; `stage2_coop` chạy vòng, mỗi luồng một `attempt2` (thân vòng giai đoạn 2 cũ) trong `std::thread::scope`, ngân sách mỗi luồng `effort·WORK2_FULL`. T = 1 cho output trùng từng byte với S4_E001 (`set_000943` e0.1). Mặc định vẫn 2 luồng (E007).
+
+**Kết quả** (số thô `experiments/S4_E008/screen_t4_s*.json`, `sim_e1_t4_deadline1000.json`, `base_e1_t1.json`)
+
+| Đo | Nền | S4_E008 (4 luồng hợp tác) | Δ | File tăng / giảm |
+|---|---|---|---|---|
+| Sàng lọc 40 file e0.1, 3 seed (tổng n) | 2150 (S4_E001) · 2169 (S4_E006, 4 luồng độc lập) | 2164 (721/719/724) | +14 (so E006: −5, trong nhiễu) | 12 / 0 |
+| Giả lập máy mạnh: 40 file e1.0 seed 1, hạn 1000 s | 722 (1 luồng), điểm TB 0,8118 | 729, điểm TB 0,8194 | +7 (+0,0076) | 7 / 0 |
+| dev e0.1 (verdict) | 0,7891 (S4_E001) | **0,7938** | +0,0047 [+0,0003, +0,0120] | 4 / 36 / 0, 0 xấu mới |
+| Giờ chạy mỗi test (dev, jobs 7 × 4 luồng) | | giờ thật TB 73,4 · lớn nhất 92,0 s / CPU TB 101,2 · lớn nhất 115,9 s; 0 chạm hạn | | |
+| Giờ chạy giả lập e1.0 (jobs 2 × 4 luồng) | | CPU lớn nhất 772 s (tổng 4 luồng) | | |
+
+Dev: `VERDICT: GIỮ` ("không test nào giảm, 4 test tăng; khoảng tin cậy còn chạm 0"). Tăng ở `set_000362` +0,091, `set_000250` +0,048, `set_000961` +0,048, `set_000260` +0,032.
+
+![S4_E008 trên set_000943 (dev, e0.1, seed 1, 4 luồng): 16 bộ / n_ub 20 (S4_E001: 16)](experiments/S4_E008/layout_set_000943.png)
+
+![S4_E008 trên set_000362 (đổi nhiều nhất trên dev, +0,091): 9 bộ / n_ub 11 (S4_E001: 8)](experiments/S4_E008/layout_set_000362.png)
+
+**Nhận xét**
+- (đo được) Ở e0.1 hợp tác ≈ độc lập (2164 so với 2169, trong nhiễu ±3): dev +0,0047 so với +0,0060 của E006. Lợi ích chủ yếu vẫn là best-of-k ở giai đoạn A.
+- (đo được) Ở e1.0 với đủ giờ, 4 luồng hợp tác thêm 7 bộ / 40 file (+0,8 điểm %), 0 file giảm. Đây là mức tăng lớn nhất của phiên 4 sau E001, nhưng vẫn là cỡ +1 %.
+- (suy luận) Trên máy ≥ 8 nhân (mỗi luồng một nhân, không chậm đi), giờ thật mỗi test ≈ bản 1 luồng (52–75 s), nên kết quả giả lập là điều đạt được trong hạn. Cộng vào val 0,8179 (E007) ước ~0,82–0,825; **chưa tới 0,83**. Trên laptop 4 nhân phải dùng 2 luồng (E007) để an toàn thời gian.
+
+**Quyết định**
+- dev **GIỮ** (dùng 1 suất, 8/15). Chưa chạy val/hard (thorough chỉ ở cuối phiên). Mốc dev cập nhật thành S4_E008 (4 luồng). Mặc định nộp vẫn 2 luồng; số luồng cho máy chấm cần chốt (đề xuất: tự chọn ≈ số nhân vật lý, tối đa 4) và đo giờ thật `--jobs 1` các test chậm nhất trên máy đó.
+
+**Ý tưởng tiếp**
+- Đa luồng đã cho phần lớn những gì nó có thể cho (+0,5–1 %). Muốn 0,83+ vẫn cần thay cấu trúc lát (khối/lưới) — nút thắt chung của E001–E008.
+
+## S4_E007 · Mặc định 2 luồng thay 4 (an toàn thời gian) · GIỮ (val, đo ngoài quy trình)
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-17 | ~2,3 giờ máy | `c8e9450` (`S4_E007`), kết quả `2685af4` | val · 1.0 · seed 1 · jobs 1 | ~10 k |
+
+- Thay đổi: `THREADS` mặc định 4 → 2. Lý do: E006 trên laptop 4 nhân vật lý làm 85/100 test val chạm hạn 100 s; một mình `set_000863` e1.0 mất 52,0 / 64,3 / 75,3 s với 1 / 2 / 3 luồng, ≥ 100 s với 4.
+- Kết quả val e1.0: 0,8160 → **0,8179** (+0,0019, CI95 [+0,0005, +0,0037]), 7 / 93 / 0. Giờ chạy mỗi test (jobs 1, 2 luồng): giờ thật TB 78,9 · lớn nhất 100,0 s / CPU TB 156,5 · lớn nhất 199,9 s; **5/100 chạm hạn**. Verdict script: GIỮ.
+- Lỗi quy trình (người dùng nhắc): chạy thẳng val, bỏ sàng lọc và dev; hard bị hủy giữa chừng (không có kết quả). Val này dùng thay cho sàng lọc; mốc val là S4_E007.
+
+## S4_E006 · Đa luồng: T luồng độc lập (tile → 1b → giai đoạn 2), lấy tốt nhất · GIỮ dev, HOÀN TÁC val
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-16/17 | ~5 giờ máy (đêm) | `92d7629` (`S4_E006`), kết quả `d921b8c` | sàng lọc e0.1 seed 1–3; dev · 0.1 · seed 1 (jobs 2); val, hard · 1.0 · seed 1 (jobs 1) | ~30 k |
+
+- Thay đổi: `--threads` / `THREADS` (mặc định 4); luồng k > 0 dùng seed suy ra từ `--seed`; ghi file chỉ khi n tăng (khóa toàn cục); cuối cùng chọn n lớn nhất.
+- Sàng lọc: 2150 → **2169** (+19), 14 tăng / 0 giảm (số thô `experiments/S4_E006/screen_t4_s*.json`).
+- dev e0.1: 0,7891 → 0,7951 (+0,0060 [+0,0010, +0,0136]), 6 / 34 / 0, **GIỮ**. Giờ chạy (jobs 2 × 4 luồng): giờ thật TB 24,8 · lớn nhất 29,8 s / CPU TB 95,0 · lớn nhất 114,8 s.
+- val e1.0: 0,8173 (+0,0013 [−0,0010, +0,0037]), 8 / 91 / 1, **HOÀN TÁC**. Giờ thật TB 99,4 · lớn nhất 100,1 s / CPU TB 393 · lớn nhất 400 s; **85/100 chạm hạn** (4 luồng trên 4 nhân vật lý, mỗi luồng chậm ~2×).
+- hard e1.0: 0,7660 (+0,0044 [+0,0011, +0,0087]), 7 / 74 / 0, ĐẠT; giờ thật TB 85,6 · lớn nhất 101,6 s; 21/81 chạm hạn.
+- Kết luận: đa luồng có ích nhưng phải để mỗi luồng có nhân riêng → E007 (2 luồng), E008 (hợp tác). Mốc dev/hard trả về S4_E001 (commit `998f975`) vì val HOÀN TÁC.
 
 ## S4_E005 · Giai đoạn 2: gỡ k bộ bên phải rồi chèn lại k+1 bộ · HOÀN TÁC (loại ở sàng lọc)
 
