@@ -1,4 +1,4 @@
-# Giao thức nghiên cứu (phiên 4, nhánh `research/s4-hybrid`; luật đo giữ nguyên từ phiên 2)
+# Giao thức nghiên cứu (phiên 5, nhánh `research/s5`; luật đo giữ nguyên từ phiên 2)
 
 Tài liệu này là **nguồn sự thật** về cách đo và cách quyết định. Mọi con số và quy tắc ở đây khớp với `bench.py`, `tools/benchlib.py`, `bench/config.json` (nếu có). Muốn đổi quy tắc: sửa code **và** tài liệu này trong cùng một commit, ghi lý do vào `experiments.md`.
 
@@ -6,7 +6,7 @@ Tài liệu này là **nguồn sự thật** về cách đo và cách quyết đ
 
 Tấm vải 6000 × 1500 mm; một "bộ" là danh sách mảnh (đa giác, có thể lõm, hoặc hình tròn) kèm `quantity`. Xếp được nhiều bộ hoàn chỉnh nhất. Xoay tự do, không lật, khe giữa mọi cặp mảnh ≥ 1 mm, tối đa 2 phút mỗi test. Xếp hạng theo `WA = L·W − n·A_bộ` (nhỏ hơn là tốt), hòa thì chạy nhanh hơn thắng. Chi tiết đề: `docs/CONTEXT.md`.
 
-Hướng phiên 4: tiếp tục **lai** từ S3_E002 (mã `S4_Exxx`), ưu tiên thay đổi cấu trúc của giai đoạn 2 (xem `research/session3_findings.md`). Hướng phiên 3: **lai**: giữ tile E010 làm giai đoạn 1, giai đoạn 2 dùng thời gian còn lại để tối ưu chồng lấn kiểu sparrow (thêm bộ n+1 cho chồng tạm, tách bằng dời/xoay từng mảnh, phạt GLS), nhận bộ mới khi hết chồng và khe ≥ 1 mm. Mã thí nghiệm phiên 3: `S3_Exxx`. Hướng phiên 2 (tham khảo): **lát gạch (tile)**. Dựng một khối gọn (1 bộ, hoặc 2 bộ xoay 180° đan nhau), tìm vector tịnh tiến nhỏ nhất giữ khe ≥ 1 mm, lát khối lên tấm rồi lấp phần rìa bằng greedy. Lõi viết bằng **Rust** (`solver/`), công cụ đo bằng Python. Phiên 1 (Python, bottom-left fill) nằm ở `archive/session1/`, tóm tắt ở `research/session1_findings.md`.
+Hướng phiên 5: chờ người dùng chốt, xuất phát từ S4_E008 (mã `S5_Exxx`). Hướng phiên 4: tiếp tục **lai** từ S3_E002 (mã `S4_Exxx`), ưu tiên thay đổi cấu trúc của giai đoạn 2 (xem `research/session3_findings.md`). Hướng phiên 3: **lai**: giữ tile E010 làm giai đoạn 1, giai đoạn 2 dùng thời gian còn lại để tối ưu chồng lấn kiểu sparrow (thêm bộ n+1 cho chồng tạm, tách bằng dời/xoay từng mảnh, phạt GLS), nhận bộ mới khi hết chồng và khe ≥ 1 mm. Mã thí nghiệm phiên 3: `S3_Exxx`. Hướng phiên 2 (tham khảo): **lát gạch (tile)**. Dựng một khối gọn (1 bộ, hoặc 2 bộ xoay 180° đan nhau), tìm vector tịnh tiến nhỏ nhất giữ khe ≥ 1 mm, lát khối lên tấm rồi lấp phần rìa bằng greedy. Lõi viết bằng **Rust** (`solver/`), công cụ đo bằng Python. Phiên 1 (Python, bottom-left fill) nằm ở `archive/session1/`, tóm tắt ở `research/session1_findings.md`.
 
 ## 2. Hợp đồng CLI của solver
 
