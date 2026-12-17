@@ -260,6 +260,20 @@ Kết luận ngắn: ở đúng ngân sách 2', mình ngang sparrow (−0,003 tr
 
 Suy luận (chưa kiểm bằng thí nghiệm): ở test mình yếu, mất mật độ do **khe rộng bên trong khối/giữa các khối** mà giai đoạn 1b/2 chưa lấp được, vì mảnh còn lại không vừa chính các khe đó mà không phải dịch cả khối. Ở 968, khe ≥ 50 mm chiếm khoảng 17,5 % vùng dùng ≈ 1,7 bộ; nếu lấp được chỉ một nửa thì tăng ~1 bộ (so với thiếu 3 bộ tới n_ub). Hướng thử, nếu muốn dùng suất: lấp/đẩy các khe rộng (ví dụ phát hiện khe ≥ 50 mm rồi cho giai đoạn 2 xoay/dịch cục bộ các mảnh nhỏ vào đó, hoặc xếp lại khối ngay hai bên khe), thay vì chỉnh khung tile. Không phải "sửa rìa/đầu cuối dải".
 
+## Thử trước S4_E010 (không tính suất): gỡ và xếp lại trong cửa sổ trống nhất · bỏ trước sàng lọc
+
+Giả thuyết: phần trống nằm trong khe rộng ≥ 50 mm (chẩn đoán 17/12), nên ở giai đoạn 2 gỡ mọi mảnh có tâm trong cửa sổ ít dày nhất rồi chèn lại cùng bộ n+1, mẫu toàn tấm chỉ trong cửa sổ, sẽ tăng tỉ lệ tách được n+1. Lý do có thể sai: phần trống rải khắp tấm; xếp lại cục bộ bằng tách chồng lấn kém dày hơn lát tile. Biến thể gần với S4_E005 (gỡ k bộ bên phải), khác ở chỗ chọn cửa sổ theo độ trống.
+
+Đo (dev, e0.1, seed 1, 1 luồng, mọi lần thử dùng cửa sổ; tổng phạt chồng lấn nhỏ nhất của giai đoạn 2, càng nhỏ càng gần n+1):
+
+| Test | Cách cũ (toàn tấm) | Cửa sổ, gỡ, rộng chứa 2,5 bộ trống | Cửa sổ, không gỡ, 1 bộ |
+|---|---|---|---|
+| set_000968 | 116 k (30 mảnh chồng) | 210 k (79) | 318 k (59), rộng 1,5 bộ |
+| set_000207 | 45,5 k (67) | 132 k (93) | 158 k (90) |
+| set_000362 | 1,5 k (16) | 6,1 k (38) | 109 k (80) |
+
+Cửa sổ rộng 2 bộ (theo diện tích bộ) còn tệ hơn: 372 k ở 968, vì cửa sổ không đủ diện tích chứa phần gỡ ra cộng bộ mới. Kết luận: mọi biến thể chồng lấn gấp 2–4 lần cách cũ trên cả 3 test, nên không chạy sàng lọc; mã đã gỡ. Phần trống của bố cục tile rải đều, chèn bộ n+1 cần dồn toàn tấm; cục bộ hóa (S4_E005 và lần này) đều thua. Đáng chú ý: set_000362 ở cách cũ chỉ còn 16 mảnh chồng, tổng phạt 1,5 k (gần đạt n+1).
+
 ## S4_E009 · Giai đoạn 1: khối 2–3 bộ dựng từ cặp 180° · HOÀN TÁC (loại ở sàng lọc)
 
 | Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
