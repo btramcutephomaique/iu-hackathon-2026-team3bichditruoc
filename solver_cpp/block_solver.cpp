@@ -55,10 +55,6 @@ struct Solver {
     double L, W, set_area = 0, T_end;
     int per_set = 0, n_ub = 0;
     std::vector<int> big_first;
-    // S5_E002: bố cục ngoài (--init, vd. đầu ra tile_solver), quy về lưới góc 0,5 độ gần nhất: điểm xuất phát n+1
-    std::vector<It> ext;
-    int ext_n = 0;
-    double ext_err = 0;  // dịch chuyển lớn nhất do làm tròn góc (mm)
 
     Solver(const RawProblem& r, const Args& a, const Opt& op) : raw(r), args(a), o(op), L(r.L), W(r.W) {
         T_end = a.deadline_s * std::min(1.0, a.effort);
@@ -480,84 +476,6 @@ struct Solver {
         }
     }
 
-    // ---------------------------------------------------------------- bố cục ngoài (S5_E002)
-    static void skip_to(const std::string& s, size_t& i, char c) { while (i < s.size() && s[i] != c) ++i; }
-    static std::vector<double> nums_in_brackets(const std::string& s, size_t& i) {  // i tại '[' ngoài cùng
-        std::vector<double> v;
-        int depth = 0;
-        for (; i < s.size(); ++i) {
-            char c = s[i];
-            if (c == '[') ++depth;
-            else if (c == ']') { if (--depth == 0) { ++i; break; } }
-            else if (c == '-' || c == '.' || (c >= '0' && c <= '9')) {
-                char* e = nullptr;
-                v.push_back(std::strtod(s.c_str() + i, &e));
-                i = (size_t)(e - s.c_str()) - 1;
-            }
-        }
-        return v;
-    }
-    void load_ext(const std::string& path) {
-        std::ifstream f(path);
-        if (!f) return;
-        std::stringstream ss;
-        ss << f.rdbuf();
-        std::string s = ss.str();
-        std::map<std::string, int> tid;
-        for (int t = 0; t < (int)raw.pieces.size(); ++t) tid[raw.pieces[t].id] = t;
-        Lib lib(ty);
-        const std::string key = "\"piece_id\"";
-        for (size_t i = s.find(key); i != std::string::npos; i = s.find(key, i)) {
-            i += key.size();
-            skip_to(s, i, '"');
-            size_t j = s.find('"', i + 1);
-            if (j == std::string::npos) return;
-            auto it = tid.find(s.substr(i + 1, j - i - 1));
-            if (it == tid.end()) { ext.clear(); return; }
-            int t = it->second;
-            i = j + 1;
-            skip_to(s, i, '[');
-            std::vector<double> v = nums_in_brackets(s, i);
-            const Type& T = ty[t];
-            if (T.circ) {
-                if (v.size() != 2) { ext.clear(); return; }
-                ext.push_back({t, 0, v[0] - T.radius, v[1] - T.radius});
-                continue;
-            }
-            size_t nv = T.orig.size();
-            if (v.size() != 2 * nv) { ext.clear(); return; }
-            // góc quay (Procrustes quanh trọng tâm đỉnh), cùng thứ tự đỉnh như đề
-            P g{0, 0}, h{0, 0};
-            for (size_t k = 0; k < nv; ++k) { g.x += T.orig[k].x / nv; g.y += T.orig[k].y / nv; h.x += v[2 * k] / nv; h.y += v[2 * k + 1] / nv; }
-            double sc = 0, ss2 = 0;
-            for (size_t k = 0; k < nv; ++k) {
-                double ax = T.orig[k].x - g.x, ay = T.orig[k].y - g.y, bx = v[2 * k] - h.x, by = v[2 * k + 1] - h.y;
-                sc += ax * bx + ay * by; ss2 += ax * by - ay * bx;
-            }
-            double th = std::atan2(ss2, sc) * 180 / PI;
-            auto wrap = [](double d) { d = std::fmod(d, 360.0); return d < 0 ? d + 360 : d; };
-            int best_r = 0; double best_e = 1e300;
-            for (int fam = 0; fam < 2; ++fam) {
-                double d = wrap(th - (fam ? T.phi : 0.0));
-                int k = (int)std::lround(d / (360.0 / NROT)) % NROT;
-                double e = std::fabs(wrap(d - k * (360.0 / NROT) + 180) - 180);
-                if (e < best_e) { best_e = e; best_r = fam * NROT + k; }
-            }
-            const Shape& sh = lib.get(t, best_r);
-            auto [sn, cs] = Form::exact_sincos(sh.deg);
-            // đặt sao cho trọng tâm đỉnh trùng: R(deg) g - off + (x, y) = h
-            double x = h.x - (cs * g.x - sn * g.y - sh.off.x), y = h.y - (sn * g.x + cs * g.y - sh.off.y);
-            double rmax = 0;
-            for (auto& q : T.orig) rmax = std::max(rmax, std::hypot(q.x - g.x, q.y - g.y));
-            ext_err = std::max(ext_err, rmax * best_e * PI / 180);
-            x = std::clamp(x, 0.0, std::max(0.0, L - sh.w));
-            y = std::clamp(y, 0.0, std::max(0.0, W - sh.h));
-            ext.push_back({t, best_r, x, y});
-        }
-        ext_n = ext.empty() ? 0 : sets_in(ext);
-        std::fprintf(stderr, "INIT %s: %d manh, n=%d, lech lam tron goc toi da %.2f mm\n", path.c_str(), (int)ext.size(), ext_n, ext_err);
-    }
-
     // ---------------------------------------------------------------- luồng
     void worker(int id, int nthreads) {
         Lib lib(ty);
@@ -624,18 +542,12 @@ struct Solver {
                 std::lock_guard<std::mutex> lk(S.mu);
                 pool = S.pool;
                 cur = S.items;
-                goal = std::max((int)S.best, ext_n) + 1;
+                goal = S.best + 1;
             }
-            if (goal > n_ub) break;
             std::sort(pool.begin(), pool.end(), [](const Block& a, const Block& b) { return a.per_set() < b.per_set(); });
             bool sm = o["small"] == 1 || (o["small"] == 2 && ((id + k) & 1));
             std::vector<It> init;
             std::string how;
-            if (ext_n > 0 && goal == ext_n + 1 && ((id + k) & 1)) {  // S5_E002: nửa số lượt tách n+1 từ bố cục ngoài
-                bool sm2 = o["small"] == 1 || (o["small"] == 2 && ((id + k) & 2));
-                attempt(lib, ext, goal, sm2, rng.next(), T_end, std::string("tach n+1 tu bo cuc ngoai") + (sm2 ? " +manh nho sau" : ""));
-                continue;
-            }
             if (o["elite"] > 0 && k > 0 && rng.f() < 0.7) {
                 {
                     std::lock_guard<std::mutex> lk(S.mu);
@@ -673,12 +585,10 @@ int main(int argc, char** argv) {
     std::clock_t c0 = std::clock();
     Opt o;
     int threads = std::max(1u, std::thread::hardware_concurrency());
-    std::string init_path;
     std::vector<char*> rest{argv[0]};
     for (int i = 1; i < argc; ++i) {
         std::string s = argv[i];
         if (s == "--threads" && i + 1 < argc) threads = std::max(1, std::atoi(argv[++i]));
-        else if (s == "--init" && i + 1 < argc) init_path = argv[++i];
         else if (s == "--set" && i + 1 < argc) {
             std::string kv = argv[++i];
             size_t p = kv.find('=');
@@ -695,7 +605,6 @@ int main(int argc, char** argv) {
     RawProblem raw = JsonParser(ss.str()).parse();
     if (raw.pieces.empty()) return 0;
     Solver sv(raw, args, o);
-    if (!init_path.empty()) sv.load_ext(init_path);
     sv.run(threads);
     std::fprintf(stderr, "n=%d t_best=%.1f how=%s n_ub=%d\n", (int)sv.S.best, sv.S.t_best, sv.S.how.c_str(), sv.n_ub);
     std::fprintf(stderr, "STATS {\"work\":0,\"cpu_s\":%.2f,\"deadline_hit\":false}\n", (double)(std::clock() - c0) / CLOCKS_PER_SEC);
