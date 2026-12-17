@@ -1,0 +1,10 @@
+{
+  "_note": "Buoc 0 (2026-12-15): noise_margin = 0.002 tu do nhieu hai seed cua E001 tren dev (|delta| = 0.0019, CI95 [-0.0058, +0.0099]). Xem experiments.md muc Buoc 0.",
+  "_note_jobs": "2026-12-17: block_solver tu dung het cac luong CPU nen chi chay 1 test mot luc.",
+  "default_jobs": 1,
+  "verdict": {
+    "noise_margin": 0.002
+  },
+  "figure_test": "dataset/official/train/set_000943.json",
+  "_note_figure": "2026-12-15: hinh co dinh = set_000943 (medoid trong so lon nhat o dev, 87; tile con yeu 15/20). Chi ve hinh cho thi nghiem GIU (yeu cau nguoi dung)."
+}

@@ -1,0 +1,522 @@
+{
+ "dataset/official/train/set_000376.json": {
+  "n_max": 43,
+  "cu": {
+   "n": 37,
+   "valid": true,
+   "time": 101.8
+  },
+  "moi": {
+   "n": 38,
+   "valid": true,
+   "time": 103.2
+  }
+ },
+ "dataset/official/train/set_000096.json": {
+  "n_max": 7,
+  "cu": {
+   "n": 6,
+   "valid": true,
+   "time": 83.7
+  },
+  "moi": {
+   "n": 6,
+   "valid": true,
+   "time": 100.2
+  }
+ },
+ "dataset/official/train/set_000015.json": {
+  "n_max": 12,
+  "cu": {
+   "n": 10,
+   "valid": true,
+   "time": 57.9
+  },
+  "moi": {
+   "n": 10,
+   "valid": true,
+   "time": 100.2
+  }
+ },
+ "dataset/official/train/set_000107.json": {
+  "n_max": 37,
+  "cu": {
+   "n": 30,
+   "valid": true,
+   "time": 48.0
+  },
+  "moi": {
+   "n": 31,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000341.json": {
+  "n_max": 10,
+  "cu": {
+   "n": 8,
+   "valid": true,
+   "time": 69.5
+  },
+  "moi": {
+   "n": 8,
+   "valid": true,
+   "time": 101.2
+  }
+ },
+ "dataset/official/train/set_000707.json": {
+  "n_max": 39,
+  "cu": {
+   "n": 35,
+   "valid": true,
+   "time": 100.0
+  },
+  "moi": {
+   "n": 35,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000678.json": {
+  "n_max": 43,
+  "cu": {
+   "n": 34,
+   "valid": true,
+   "time": 57.9
+  },
+  "moi": {
+   "n": 34,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000004.json": {
+  "n_max": 17,
+  "cu": {
+   "n": 13,
+   "valid": true,
+   "time": 56.8
+  },
+  "moi": {
+   "n": 13,
+   "valid": true,
+   "time": 100.2
+  }
+ },
+ "dataset/official/train/set_000000.json": {
+  "n_max": 35,
+  "cu": {
+   "n": 30,
+   "valid": true,
+   "time": 53.1
+  },
+  "moi": {
+   "n": 30,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000943.json": {
+  "n_max": 19,
+  "cu": {
+   "n": 16,
+   "valid": true,
+   "time": 55.4
+  },
+  "moi": {
+   "n": 16,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000746.json": {
+  "n_max": 36,
+  "cu": {
+   "n": 30,
+   "valid": true,
+   "time": 53.8
+  },
+  "moi": {
+   "n": 30,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000791.json": {
+  "n_max": 8,
+  "cu": {
+   "n": 7,
+   "valid": true,
+   "time": 51.7
+  },
+  "moi": {
+   "n": 7,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000250.json": {
+  "n_max": 41,
+  "cu": {
+   "n": 35,
+   "valid": true,
+   "time": 57.6
+  },
+  "moi": {
+   "n": 35,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000158.json": {
+  "n_max": 34,
+  "cu": {
+   "n": 27,
+   "valid": true,
+   "time": 51.9
+  },
+  "moi": {
+   "n": 29,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000912.json": {
+  "n_max": 13,
+  "cu": {
+   "n": 10,
+   "valid": true,
+   "time": 50.5
+  },
+  "moi": {
+   "n": 10,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000405.json": {
+  "n_max": 15,
+  "cu": {
+   "n": 13,
+   "valid": true,
+   "time": 51.2
+  },
+  "moi": {
+   "n": 13,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000968.json": {
+  "n_max": 9,
+  "cu": {
+   "n": 7,
+   "valid": true,
+   "time": 71.5
+  },
+  "moi": {
+   "n": 8,
+   "valid": true,
+   "time": 100.2
+  }
+ },
+ "dataset/official/train/set_000869.json": {
+  "n_max": 29,
+  "cu": {
+   "n": 24,
+   "valid": true,
+   "time": 61.5
+  },
+  "moi": {
+   "n": 24,
+   "valid": true,
+   "time": 100.2
+  }
+ },
+ "dataset/official/train/set_000253.json": {
+  "n_max": 28,
+  "cu": {
+   "n": 22,
+   "valid": true,
+   "time": 55.6
+  },
+  "moi": {
+   "n": 23,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000061.json": {
+  "n_max": 16,
+  "cu": {
+   "n": 13,
+   "valid": true,
+   "time": 50.8
+  },
+  "moi": {
+   "n": 13,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000681.json": {
+  "n_max": 32,
+  "cu": {
+   "n": 26,
+   "valid": true,
+   "time": 57.0
+  },
+  "moi": {
+   "n": 27,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000260.json": {
+  "n_max": 31,
+  "cu": {
+   "n": 25,
+   "valid": true,
+   "time": 51.0
+  },
+  "moi": {
+   "n": 26,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000876.json": {
+  "n_max": 15,
+  "cu": {
+   "n": 13,
+   "valid": true,
+   "time": 64.4
+  },
+  "moi": {
+   "n": 13,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000352.json": {
+  "n_max": 42,
+  "cu": {
+   "n": 34,
+   "valid": true,
+   "time": 61.6
+  },
+  "moi": {
+   "n": 34,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000284.json": {
+  "n_max": 28,
+  "cu": {
+   "n": 22,
+   "valid": true,
+   "time": 50.6
+  },
+  "moi": {
+   "n": 23,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000900.json": {
+  "n_max": 20,
+  "cu": {
+   "n": 16,
+   "valid": true,
+   "time": 55.1
+  },
+  "moi": {
+   "n": 17,
+   "valid": true,
+   "time": 100.2
+  }
+ },
+ "dataset/official/train/set_000664.json": {
+  "n_max": 16,
+  "cu": {
+   "n": 13,
+   "valid": true,
+   "time": 52.3
+  },
+  "moi": {
+   "n": 13,
+   "valid": true,
+   "time": 100.2
+  }
+ },
+ "dataset/official/train/set_000711.json": {
+  "n_max": 32,
+  "cu": {
+   "n": 27,
+   "valid": true,
+   "time": 55.3
+  },
+  "moi": {
+   "n": 27,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000330.json": {
+  "n_max": 35,
+  "cu": {
+   "n": 30,
+   "valid": true,
+   "time": 54.9
+  },
+  "moi": {
+   "n": 29,
+   "valid": true,
+   "time": 100.2
+  }
+ },
+ "dataset/official/train/set_000638.json": {
+  "n_max": 21,
+  "cu": {
+   "n": 17,
+   "valid": true,
+   "time": 55.2
+  },
+  "moi": {
+   "n": 18,
+   "valid": true,
+   "time": 100.2
+  }
+ },
+ "dataset/official/train/set_000362.json": {
+  "n_max": 11,
+  "cu": {
+   "n": 9,
+   "valid": true,
+   "time": 55.0
+  },
+  "moi": {
+   "n": 9,
+   "valid": true,
+   "time": 100.2
+  }
+ },
+ "dataset/official/train/set_000139.json": {
+  "n_max": 16,
+  "cu": {
+   "n": 13,
+   "valid": true,
+   "time": 48.3
+  },
+  "moi": {
+   "n": 14,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000207.json": {
+  "n_max": 23,
+  "cu": {
+   "n": 18,
+   "valid": true,
+   "time": 57.0
+  },
+  "moi": {
+   "n": 19,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000961.json": {
+  "n_max": 21,
+  "cu": {
+   "n": 17,
+   "valid": true,
+   "time": 50.1
+  },
+  "moi": {
+   "n": 18,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000251.json": {
+  "n_max": 30,
+  "cu": {
+   "n": 25,
+   "valid": true,
+   "time": 57.8
+  },
+  "moi": {
+   "n": 25,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000136.json": {
+  "n_max": 34,
+  "cu": {
+   "n": 28,
+   "valid": true,
+   "time": 51.6
+  },
+  "moi": {
+   "n": 29,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000350.json": {
+  "n_max": 11,
+  "cu": {
+   "n": 9,
+   "valid": true,
+   "time": 53.2
+  },
+  "moi": {
+   "n": 9,
+   "valid": true,
+   "time": 100.2
+  }
+ },
+ "dataset/official/train/set_000297.json": {
+  "n_max": 21,
+  "cu": {
+   "n": 17,
+   "valid": true,
+   "time": 49.4
+  },
+  "moi": {
+   "n": 17,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000400.json": {
+  "n_max": 36,
+  "cu": {
+   "n": 30,
+   "valid": true,
+   "time": 62.4
+  },
+  "moi": {
+   "n": 29,
+   "valid": true,
+   "time": 100.1
+  }
+ },
+ "dataset/official/train/set_000753.json": {
+  "n_max": 27,
+  "cu": {
+   "n": 23,
+   "valid": true,
+   "time": 49.7
+  },
+  "moi": {
+   "n": 23,
+   "valid": true,
+   "time": 100.1
+  }
+ }
+}

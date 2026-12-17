@@ -1,0 +1,1907 @@
+{
+ "day_du": {
+  "dataset/official/train/set_000447.json|2": {
+   "n": 31,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": 0.8555,
+   "how": "tach n+1 tu loi giai n +manh nho sau",
+   "t_best": 20.1,
+   "brick": [],
+   "events": [
+    [
+     "5.0",
+     "28",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=3"
+    ],
+    [
+     "20.1",
+     "30",
+     "lat khoi m=2"
+    ],
+    [
+     "20.2",
+     "31",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000447.json|3": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": 0.83,
+   "how": "lat khoi m=2",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "4.1",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "28",
+     "lat khoi m=2"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=3"
+    ],
+    [
+     "20.1",
+     "30",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000447.json|4": {
+   "n": 31,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": 0.8467,
+   "how": "tach n+1 tu loi giai n +manh nho sau",
+   "t_best": 23.1,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "28",
+     "lat khoi m=4"
+    ],
+    [
+     "12.1",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "20.0",
+     "30",
+     "lat khoi m=1"
+    ],
+    [
+     "23.1",
+     "31",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|2": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.8502,
+   "how": "lat khoi m=2",
+   "t_best": 11.9,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "21",
+     "legacy"
+    ],
+    [
+     "12.0",
+     "22",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|3": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.8402,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "22",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|4": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.8333,
+   "how": "lat khoi m=2",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "21",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "22",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|2": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7707,
+   "how": "tach tiep tu loi giai gan kha thi",
+   "t_best": 39.8,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "17",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "18",
+     "lat khoi m=3"
+    ],
+    [
+     "39.9",
+     "19",
+     "tach tiep tu loi giai gan kha thi"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|3": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7787,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "4.2",
+     "18",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "19",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|4": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7779,
+   "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+   "t_best": 22.7,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "18",
+     "legacy"
+    ],
+    [
+     "22.7",
+     "19",
+     "tach n+1 tu khoi m=2 pair +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|2": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7876,
+   "how": "tach tiep tu loi giai gan kha thi",
+   "t_best": 38.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "14",
+     "legacy"
+    ],
+    [
+     "38.0",
+     "15",
+     "tach tiep tu loi giai gan kha thi"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|3": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7989,
+   "how": "legacy",
+   "t_best": 3.8,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|4": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7848,
+   "how": "legacy",
+   "t_best": 3.8,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|2": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.7,
+   "block_density": 0.8319,
+   "how": "tach n+1 tu khoi m=3 don",
+   "t_best": 14.3,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "27",
+     "legacy"
+    ],
+    [
+     "14.4",
+     "28",
+     "tach n+1 tu khoi m=3 don"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|3": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.2,
+   "block_density": 0.8292,
+   "how": "lat khoi m=4",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "4.7",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "28",
+     "lat khoi m=4"
+    ]
+   ]
+  }
+ },
+ "khong_xoay_min": {
+  "dataset/official/train/set_000447.json|2": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.0,
+   "block_density": 0.8271,
+   "how": "lat khoi m=2",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "4.1",
+     "28",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "20.0",
+     "30",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000447.json|3": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.0,
+   "block_density": 0.8355,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "4.4",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "28",
+     "lat khoi m=4"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "20.0",
+     "30",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000447.json|4": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.0,
+   "block_density": 0.8324,
+   "how": "lat khoi m=3",
+   "t_best": 10.1,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "29",
+     "lat khoi m=4"
+    ],
+    [
+     "10.1",
+     "30",
+     "lat khoi m=3"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|2": {
+   "n": 23,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.0,
+   "block_density": 0.8572,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "21",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "22",
+     "lat khoi m=2"
+    ],
+    [
+     "20.0",
+     "23",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|3": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.0,
+   "block_density": 0.8272,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "22",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|4": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.0,
+   "block_density": 0.8382,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "22",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|2": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.0,
+   "block_density": 0.7785,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "4.2",
+     "17",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "18",
+     "lat khoi m=2"
+    ],
+    [
+     "20.0",
+     "19",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|3": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.0,
+   "block_density": 0.7773,
+   "how": "tach n+1 tu khoi m=3 don",
+   "t_best": 21.4,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "18",
+     "legacy"
+    ],
+    [
+     "21.5",
+     "19",
+     "tach n+1 tu khoi m=3 don"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|4": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.0,
+   "block_density": 0.7684,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "18",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "19",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|2": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.0,
+   "block_density": 0.8192,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "14",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "15",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|3": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.0,
+   "block_density": 0.8083,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "14",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "15",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|4": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.0,
+   "block_density": 0.8056,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "14",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "15",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|2": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.0,
+   "block_density": 0.823,
+   "how": "lat khoi m=2",
+   "t_best": 20.1,
+   "brick": [],
+   "events": [
+    [
+     "10.0",
+     "26",
+     "lat khoi m=4"
+    ],
+    [
+     "10.1",
+     "27",
+     "lat khoi m=3"
+    ],
+    [
+     "20.2",
+     "28",
+     "lat khoi m=2"
+    ]
+   ]
+  }
+ },
+ "khong_manh_nho_sau": {
+  "dataset/official/train/set_000447.json|2": {
+   "n": 31,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": 0.8555,
+   "how": "tach n+1 tu loi giai n",
+   "t_best": 20.1,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "28",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=4"
+    ],
+    [
+     "20.1",
+     "30",
+     "lat khoi m=2"
+    ],
+    [
+     "20.1",
+     "31",
+     "tach n+1 tu loi giai n"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000447.json|3": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": 0.8317,
+   "how": "lat khoi m=2",
+   "t_best": 12.0,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=4"
+    ],
+    [
+     "12.0",
+     "30",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000447.json|4": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.1,
+   "block_density": 0.8467,
+   "how": "lat khoi m=2",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "28",
+     "lat khoi m=2"
+    ],
+    [
+     "12.1",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "20.0",
+     "30",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|2": {
+   "n": 23,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.8502,
+   "how": "tach n+1 tu khoi m=1 don",
+   "t_best": 33.6,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "21",
+     "legacy"
+    ],
+    [
+     "11.9",
+     "22",
+     "lat khoi m=2"
+    ],
+    [
+     "33.7",
+     "23",
+     "tach n+1 tu khoi m=1 don"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|3": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.8402,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "22",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|4": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.8333,
+   "how": "lat khoi m=2",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "21",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "22",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|2": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7707,
+   "how": "tach n+1 tu khoi m=2 pair",
+   "t_best": 25.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "17",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "18",
+     "lat khoi m=2"
+    ],
+    [
+     "25.0",
+     "19",
+     "tach n+1 tu khoi m=2 pair"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|3": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7787,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "18",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "19",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|4": {
+   "n": 18,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7779,
+   "how": "legacy",
+   "t_best": 3.9,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "18",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|2": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7876,
+   "how": "tach tiep tu loi giai gan kha thi",
+   "t_best": 46.3,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "14",
+     "legacy"
+    ],
+    [
+     "46.3",
+     "15",
+     "tach tiep tu loi giai gan kha thi"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|3": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7989,
+   "how": "legacy",
+   "t_best": 3.9,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|4": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7848,
+   "how": "tach n+1 tu loi giai n",
+   "t_best": 27.0,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "14",
+     "legacy"
+    ],
+    [
+     "27.1",
+     "15",
+     "tach n+1 tu loi giai n"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|2": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.0,
+   "block_density": 0.8227,
+   "how": "tach n+1 tu khoi m=3 don",
+   "t_best": 22.7,
+   "brick": [],
+   "events": [
+    [
+     "7.6",
+     "27",
+     "legacy"
+    ],
+    [
+     "22.8",
+     "28",
+     "tach n+1 tu khoi m=3 don"
+    ]
+   ]
+  }
+ },
+ "khong_kien_nhan": {
+  "dataset/official/train/set_000447.json|2": {
+   "n": 31,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": 0.8555,
+   "how": "tach n+1 tu loi giai n +manh nho sau",
+   "t_best": 20.1,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "28",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=4"
+    ],
+    [
+     "20.1",
+     "30",
+     "lat khoi m=2"
+    ],
+    [
+     "20.1",
+     "31",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000447.json|3": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": 0.8317,
+   "how": "lat khoi m=2",
+   "t_best": 12.0,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "12.0",
+     "30",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000447.json|4": {
+   "n": 31,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.1,
+   "block_density": 0.8467,
+   "how": "tach n+1 tu loi giai n +manh nho sau",
+   "t_best": 20.4,
+   "brick": [],
+   "events": [
+    [
+     "4.1",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "28",
+     "lat khoi m=2"
+    ],
+    [
+     "12.1",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "20.0",
+     "30",
+     "lat khoi m=1"
+    ],
+    [
+     "20.5",
+     "31",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|2": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.2,
+   "block_density": 0.8502,
+   "how": "lat khoi m=2",
+   "t_best": 11.9,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "21",
+     "legacy"
+    ],
+    [
+     "11.9",
+     "22",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|3": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.8402,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "22",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|4": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.8333,
+   "how": "lat khoi m=2",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "4.1",
+     "21",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "22",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|2": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7727,
+   "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+   "t_best": 20.2,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "17",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "18",
+     "lat khoi m=3"
+    ],
+    [
+     "20.3",
+     "19",
+     "tach n+1 tu khoi m=2 pair +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|3": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7787,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "18",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "19",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|4": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7779,
+   "how": "tach n+1 tu khoi m=2 pair",
+   "t_best": 20.4,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "18",
+     "legacy"
+    ],
+    [
+     "20.4",
+     "19",
+     "tach n+1 tu khoi m=2 pair"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|2": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7862,
+   "how": "legacy",
+   "t_best": 3.7,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|3": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7989,
+   "how": "legacy",
+   "t_best": 4.5,
+   "brick": [],
+   "events": [
+    [
+     "4.5",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|4": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7848,
+   "how": "legacy",
+   "t_best": 3.7,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|2": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.1,
+   "block_density": 0.8319,
+   "how": "tach n+1 tu khoi m=3 don",
+   "t_best": 14.5,
+   "brick": [],
+   "events": [
+    [
+     "4.1",
+     "27",
+     "legacy"
+    ],
+    [
+     "14.5",
+     "28",
+     "tach n+1 tu khoi m=3 don"
+    ]
+   ]
+  }
+ },
+ "khong_elite": {
+  "dataset/official/train/set_000447.json|2": {
+   "n": 31,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": 0.8555,
+   "how": "tach n+1 tu loi giai n +manh nho sau",
+   "t_best": 20.1,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "28",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=4"
+    ],
+    [
+     "20.1",
+     "30",
+     "lat khoi m=2"
+    ],
+    [
+     "20.1",
+     "31",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000447.json|3": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": 0.83,
+   "how": "lat khoi m=2",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "4.5",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "28",
+     "lat khoi m=2"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=3"
+    ],
+    [
+     "20.0",
+     "30",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000447.json|4": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": 0.8467,
+   "how": "lat khoi m=3",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "28",
+     "lat khoi m=4"
+    ],
+    [
+     "12.0",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "20.0",
+     "30",
+     "lat khoi m=3"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|2": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.8502,
+   "how": "lat khoi m=2",
+   "t_best": 11.9,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "21",
+     "legacy"
+    ],
+    [
+     "11.9",
+     "22",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|3": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.8402,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "22",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|4": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.8333,
+   "how": "lat khoi m=2",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "21",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "22",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|2": {
+   "n": 18,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7707,
+   "how": "lat khoi m=2",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "17",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "18",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|3": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7787,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "18",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "19",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|4": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7779,
+   "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+   "t_best": 22.6,
+   "brick": [],
+   "events": [
+    [
+     "4.2",
+     "18",
+     "legacy"
+    ],
+    [
+     "22.6",
+     "19",
+     "tach n+1 tu khoi m=2 pair +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|2": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7862,
+   "how": "legacy",
+   "t_best": 4.0,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|3": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7989,
+   "how": "legacy",
+   "t_best": 3.8,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|4": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7848,
+   "how": "legacy",
+   "t_best": 3.8,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|2": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.1,
+   "block_density": 0.8319,
+   "how": "tach n+1 tu khoi m=3 don",
+   "t_best": 14.7,
+   "brick": [],
+   "events": [
+    [
+     "5.1",
+     "27",
+     "legacy"
+    ],
+    [
+     "14.8",
+     "28",
+     "tach n+1 tu khoi m=3 don"
+    ]
+   ]
+  }
+ },
+ "bo_ca_bon": {
+  "dataset/official/train/set_000447.json|2": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.0,
+   "block_density": 0.8293,
+   "how": "lat khoi m=2",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "28",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "20.1",
+     "30",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000447.json|3": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.0,
+   "block_density": 0.8355,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "28",
+     "lat khoi m=4"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "20.1",
+     "30",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000447.json|4": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.0,
+   "block_density": 0.8324,
+   "how": "lat khoi m=3",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "30",
+     "lat khoi m=3"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|2": {
+   "n": 23,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.0,
+   "block_density": 0.8572,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "21",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "22",
+     "lat khoi m=2"
+    ],
+    [
+     "20.0",
+     "23",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|3": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.0,
+   "block_density": 0.8272,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "22",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|4": {
+   "n": 23,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.0,
+   "block_density": 0.8382,
+   "how": "tach n+1 tu loi giai n",
+   "t_best": 27.7,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "22",
+     "lat khoi m=1"
+    ],
+    [
+     "27.7",
+     "23",
+     "tach n+1 tu loi giai n"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|2": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.0,
+   "block_density": 0.7785,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "17",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "18",
+     "lat khoi m=2"
+    ],
+    [
+     "20.0",
+     "19",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|3": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.0,
+   "block_density": 0.7773,
+   "how": "tach n+1 tu khoi m=3 don",
+   "t_best": 24.0,
+   "brick": [],
+   "events": [
+    [
+     "4.2",
+     "18",
+     "legacy"
+    ],
+    [
+     "24.0",
+     "19",
+     "tach n+1 tu khoi m=3 don"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|4": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.0,
+   "block_density": 0.7662,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "18",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "19",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|2": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.0,
+   "block_density": 0.8192,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "14",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "15",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|3": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.0,
+   "block_density": 0.8083,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "14",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "15",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|4": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.0,
+   "block_density": 0.8056,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "14",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "15",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|2": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.0,
+   "block_density": 0.8238,
+   "how": "lat khoi m=2",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "27",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "28",
+     "lat khoi m=2"
+    ]
+   ]
+  }
+ }
+}

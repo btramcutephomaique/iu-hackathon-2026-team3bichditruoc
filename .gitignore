@@ -9,6 +9,9 @@ archived docs/
 /CONTEXT.md
 # ban clone tam cua dataset BTC (da co ban sach o dataset/official)
 dataset/ITHackathon/
-# ket qua chay solver
+# ket qua chay solver & binary tam
 out/
 *.out.json
+solver/periodic_solver
+solver/block_solver
+bench/last_*.json

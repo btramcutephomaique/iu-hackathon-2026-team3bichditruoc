@@ -1,0 +1,406 @@
+{
+ "note": "Xac nhan truoc khi merge. 100 medoid, khong giao dev/holdout; weight = kich thuoc cum.",
+ "seed": 2026,
+ "tests": [
+  {
+   "path": "dataset/official/train/set_000491.json",
+   "weight": 28.0
+  },
+  {
+   "path": "dataset/official/train/set_000522.json",
+   "weight": 3.0
+  },
+  {
+   "path": "dataset/official/train/set_000230.json",
+   "weight": 4.0
+  },
+  {
+   "path": "dataset/official/train/set_000398.json",
+   "weight": 8.0
+  },
+  {
+   "path": "dataset/official/train/set_000895.json",
+   "weight": 3.0
+  },
+  {
+   "path": "dataset/official/train/set_000682.json",
+   "weight": 8.0
+  },
+  {
+   "path": "dataset/official/train/set_000090.json",
+   "weight": 4.0
+  },
+  {
+   "path": "dataset/official/train/set_000040.json",
+   "weight": 9.0
+  },
+  {
+   "path": "dataset/official/train/set_000511.json",
+   "weight": 8.0
+  },
+  {
+   "path": "dataset/official/train/set_000866.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000043.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000587.json",
+   "weight": 4.0
+  },
+  {
+   "path": "dataset/official/train/set_000298.json",
+   "weight": 15.0
+  },
+  {
+   "path": "dataset/official/train/set_000519.json",
+   "weight": 8.0
+  },
+  {
+   "path": "dataset/official/train/set_000978.json",
+   "weight": 4.0
+  },
+  {
+   "path": "dataset/official/train/set_000091.json",
+   "weight": 3.0
+  },
+  {
+   "path": "dataset/official/train/set_000718.json",
+   "weight": 21.0
+  },
+  {
+   "path": "dataset/official/train/set_000501.json",
+   "weight": 8.0
+  },
+  {
+   "path": "dataset/official/train/set_000273.json",
+   "weight": 7.0
+  },
+  {
+   "path": "dataset/official/train/set_000908.json",
+   "weight": 3.0
+  },
+  {
+   "path": "dataset/official/train/set_000460.json",
+   "weight": 10.0
+  },
+  {
+   "path": "dataset/official/train/set_000579.json",
+   "weight": 6.0
+  },
+  {
+   "path": "dataset/official/train/set_000147.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000845.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000726.json",
+   "weight": 11.0
+  },
+  {
+   "path": "dataset/official/train/set_000784.json",
+   "weight": 10.0
+  },
+  {
+   "path": "dataset/official/train/set_000600.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000852.json",
+   "weight": 3.0
+  },
+  {
+   "path": "dataset/official/train/set_000634.json",
+   "weight": 9.0
+  },
+  {
+   "path": "dataset/official/train/set_000396.json",
+   "weight": 16.0
+  },
+  {
+   "path": "dataset/official/train/set_000734.json",
+   "weight": 3.0
+  },
+  {
+   "path": "dataset/official/train/set_000164.json",
+   "weight": 8.0
+  },
+  {
+   "path": "dataset/official/train/set_000966.json",
+   "weight": 4.0
+  },
+  {
+   "path": "dataset/official/train/set_000367.json",
+   "weight": 18.0
+  },
+  {
+   "path": "dataset/official/train/set_000543.json",
+   "weight": 7.0
+  },
+  {
+   "path": "dataset/official/train/set_000221.json",
+   "weight": 3.0
+  },
+  {
+   "path": "dataset/official/train/set_000183.json",
+   "weight": 5.0
+  },
+  {
+   "path": "dataset/official/train/set_000716.json",
+   "weight": 13.0
+  },
+  {
+   "path": "dataset/official/train/set_000863.json",
+   "weight": 15.0
+  },
+  {
+   "path": "dataset/official/train/set_000421.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000431.json",
+   "weight": 9.0
+  },
+  {
+   "path": "dataset/official/train/set_000478.json",
+   "weight": 6.0
+  },
+  {
+   "path": "dataset/official/train/set_000428.json",
+   "weight": 8.0
+  },
+  {
+   "path": "dataset/official/train/set_000466.json",
+   "weight": 17.0
+  },
+  {
+   "path": "dataset/official/train/set_000650.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000811.json",
+   "weight": 3.0
+  },
+  {
+   "path": "dataset/official/train/set_000759.json",
+   "weight": 17.0
+  },
+  {
+   "path": "dataset/official/train/set_000201.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000749.json",
+   "weight": 3.0
+  },
+  {
+   "path": "dataset/official/train/set_000219.json",
+   "weight": 12.0
+  },
+  {
+   "path": "dataset/official/train/set_000907.json",
+   "weight": 3.0
+  },
+  {
+   "path": "dataset/official/train/set_000616.json",
+   "weight": 15.0
+  },
+  {
+   "path": "dataset/official/train/set_000429.json",
+   "weight": 11.0
+  },
+  {
+   "path": "dataset/official/train/set_000128.json",
+   "weight": 7.0
+  },
+  {
+   "path": "dataset/official/train/set_000524.json",
+   "weight": 5.0
+  },
+  {
+   "path": "dataset/official/train/set_000354.json",
+   "weight": 24.0
+  },
+  {
+   "path": "dataset/official/train/set_000720.json",
+   "weight": 14.0
+  },
+  {
+   "path": "dataset/official/train/set_000288.json",
+   "weight": 18.0
+  },
+  {
+   "path": "dataset/official/train/set_000310.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000281.json",
+   "weight": 17.0
+  },
+  {
+   "path": "dataset/official/train/set_000290.json",
+   "weight": 7.0
+  },
+  {
+   "path": "dataset/official/train/set_000774.json",
+   "weight": 4.0
+  },
+  {
+   "path": "dataset/official/train/set_000306.json",
+   "weight": 11.0
+  },
+  {
+   "path": "dataset/official/train/set_000126.json",
+   "weight": 7.0
+  },
+  {
+   "path": "dataset/official/train/set_000034.json",
+   "weight": 14.0
+  },
+  {
+   "path": "dataset/official/train/set_000656.json",
+   "weight": 14.0
+  },
+  {
+   "path": "dataset/official/train/set_000832.json",
+   "weight": 3.0
+  },
+  {
+   "path": "dataset/official/train/set_000763.json",
+   "weight": 11.0
+  },
+  {
+   "path": "dataset/official/train/set_000266.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000413.json",
+   "weight": 4.0
+  },
+  {
+   "path": "dataset/official/train/set_000210.json",
+   "weight": 9.0
+  },
+  {
+   "path": "dataset/official/train/set_000551.json",
+   "weight": 9.0
+  },
+  {
+   "path": "dataset/official/train/set_000931.json",
+   "weight": 14.0
+  },
+  {
+   "path": "dataset/official/train/set_000762.json",
+   "weight": 8.0
+  },
+  {
+   "path": "dataset/official/train/set_000282.json",
+   "weight": 11.0
+  },
+  {
+   "path": "dataset/official/train/set_000864.json",
+   "weight": 10.0
+  },
+  {
+   "path": "dataset/official/train/set_000905.json",
+   "weight": 7.0
+  },
+  {
+   "path": "dataset/official/train/set_000625.json",
+   "weight": 7.0
+  },
+  {
+   "path": "dataset/official/train/set_000497.json",
+   "weight": 3.0
+  },
+  {
+   "path": "dataset/official/train/set_000174.json",
+   "weight": 14.0
+  },
+  {
+   "path": "dataset/official/train/set_000461.json",
+   "weight": 9.0
+  },
+  {
+   "path": "dataset/official/train/set_000595.json",
+   "weight": 10.0
+  },
+  {
+   "path": "dataset/official/train/set_000870.json",
+   "weight": 6.0
+  },
+  {
+   "path": "dataset/official/train/set_000192.json",
+   "weight": 2.0
+  },
+  {
+   "path": "dataset/official/train/set_000101.json",
+   "weight": 9.0
+  },
+  {
+   "path": "dataset/official/train/set_000842.json",
+   "weight": 16.0
+  },
+  {
+   "path": "dataset/official/train/set_000785.json",
+   "weight": 14.0
+  },
+  {
+   "path": "dataset/official/train/set_000108.json",
+   "weight": 8.0
+  },
+  {
+   "path": "dataset/official/train/set_000745.json",
+   "weight": 18.0
+  },
+  {
+   "path": "dataset/official/train/set_000075.json",
+   "weight": 5.0
+  },
+  {
+   "path": "dataset/official/train/set_000910.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000185.json",
+   "weight": 6.0
+  },
+  {
+   "path": "dataset/official/train/set_000938.json",
+   "weight": 4.0
+  },
+  {
+   "path": "dataset/official/train/set_000848.json",
+   "weight": 22.0
+  },
+  {
+   "path": "dataset/official/train/set_000952.json",
+   "weight": 13.0
+  },
+  {
+   "path": "dataset/official/train/set_000527.json",
+   "weight": 8.0
+  },
+  {
+   "path": "dataset/official/train/set_000555.json",
+   "weight": 8.0
+  },
+  {
+   "path": "dataset/official/train/set_000332.json",
+   "weight": 14.0
+  },
+  {
+   "path": "dataset/official/train/set_000967.json",
+   "weight": 17.0
+  },
+  {
+   "path": "dataset/official/train/set_000979.json",
+   "weight": 15.0
+  }
+ ]
+}

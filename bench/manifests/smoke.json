@@ -1,0 +1,38 @@
+{
+ "note": "Cong kiem tra nhanh moi thi nghiem: khong crash, hop le. 8 test.",
+ "seed": 2026,
+ "tests": [
+  {
+   "path": "dataset/official/train/set_000943.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000876.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000376.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/official/train/set_000096.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/extra/extra_000_circles_only_0.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/extra/extra_017_many_vertices_0.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/extra/extra_023_one_type_40_0.json",
+   "weight": 1.0
+  },
+  {
+   "path": "dataset/tile_cases/tile_016_perfect_tile_0.json",
+   "weight": 1.0
+  }
+ ]
+}

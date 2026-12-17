@@ -1,0 +1,30 @@
+{
+ "note": "6 test tune co n dao dong trong ablation vong 1",
+ "seed": 0,
+ "tests": [
+  {
+   "path": "dataset/official/train/set_000447.json",
+   "weight": 1
+  },
+  {
+   "path": "dataset/official/train/set_000203.json",
+   "weight": 1
+  },
+  {
+   "path": "dataset/official/train/set_000890.json",
+   "weight": 1
+  },
+  {
+   "path": "dataset/official/train/set_000735.json",
+   "weight": 1
+  },
+  {
+   "path": "dataset/official/train/set_000124.json",
+   "weight": 1
+  },
+  {
+   "path": "dataset/official/train/set_000693.json",
+   "weight": 1
+  }
+ ]
+}

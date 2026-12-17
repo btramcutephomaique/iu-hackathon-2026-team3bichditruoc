@@ -1,0 +1,3285 @@
+{
+ "day_du": {
+  "dataset/official/train/set_000447.json|1": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.9,
+   "block_density": 0.8468,
+   "how": "lat khoi m=3",
+   "t_best": 10.1,
+   "brick": [],
+   "events": [
+    [
+     "4.2",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "10.1",
+     "30",
+     "lat khoi m=3"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|1": {
+   "n": 23,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.856,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "23",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000542.json|1": {
+   "n": 7,
+   "valid": true,
+   "n_max": 9,
+   "time": 50.2,
+   "block_density": 0.8029,
+   "how": "legacy",
+   "t_best": 3.9,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "7",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|1": {
+   "n": 18,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7619,
+   "how": "lat khoi m=2",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "4.4",
+     "17",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "18",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000064.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 14,
+   "time": 50.2,
+   "block_density": 0.8105,
+   "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+   "t_best": 21.2,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "11",
+     "legacy"
+    ],
+    [
+     "21.3",
+     "12",
+     "tach n+1 tu khoi m=2 pair +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000092.json|1": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.8336,
+   "how": "lat khoi m=4",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.5",
+     "14",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "15",
+     "lat khoi m=4"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7986,
+   "how": "legacy",
+   "t_best": 3.9,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|1": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.1,
+   "block_density": 0.8311,
+   "how": "lat khoi m=4",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "28",
+     "lat khoi m=4"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000503.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 17,
+   "time": 50.1,
+   "block_density": 0.8248,
+   "how": "legacy",
+   "t_best": 4.1,
+   "brick": [],
+   "events": [
+    [
+     "4.2",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000795.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.2,
+   "block_density": 0.8206,
+   "how": "legacy",
+   "t_best": 3.8,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000074.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.1,
+   "block_density": 0.8332,
+   "how": "legacy",
+   "t_best": 3.7,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000693.json|1": {
+   "n": 33,
+   "valid": true,
+   "n_max": 38,
+   "time": 50.1,
+   "block_density": 0.8696,
+   "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+   "t_best": 20.2,
+   "brick": [],
+   "events": [
+    [
+     "4.1",
+     "31",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "32",
+     "lat khoi m=2"
+    ],
+    [
+     "20.2",
+     "33",
+     "tach n+1 tu khoi m=2 pair +manh nho sau"
+    ]
+   ]
+  }
+ },
+ "khong_xoay_min": {
+  "dataset/official/train/set_000447.json|1": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.0,
+   "block_density": 0.8301,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "4.2",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=3"
+    ],
+    [
+     "20.0",
+     "30",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|1": {
+   "n": 23,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.0,
+   "block_density": 0.8499,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "21",
+     "legacy"
+    ],
+    [
+     "11.8",
+     "22",
+     "lat khoi m=2"
+    ],
+    [
+     "20.0",
+     "23",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000542.json|1": {
+   "n": 7,
+   "valid": true,
+   "n_max": 9,
+   "time": 50.0,
+   "block_density": 0.8011,
+   "how": "legacy",
+   "t_best": 3.6,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "7",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|1": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.0,
+   "block_density": 0.7801,
+   "how": "tach n+1 tu khoi m=2 don",
+   "t_best": 20.1,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "17",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "18",
+     "lat khoi m=3"
+    ],
+    [
+     "20.1",
+     "19",
+     "tach n+1 tu khoi m=2 don"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000064.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 14,
+   "time": 50.0,
+   "block_density": 0.8148,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "11",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "12",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000092.json|1": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.0,
+   "block_density": 0.8322,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.5",
+     "14",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "15",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|1": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.0,
+   "block_density": 0.8125,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "14",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "15",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|1": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.0,
+   "block_density": 0.8365,
+   "how": "lat khoi m=2",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "28",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000503.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 17,
+   "time": 50.0,
+   "block_density": 0.8116,
+   "how": "legacy",
+   "t_best": 4.0,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000795.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.0,
+   "block_density": 0.825,
+   "how": "legacy",
+   "t_best": 3.9,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000074.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.0,
+   "block_density": 0.8265,
+   "how": "legacy",
+   "t_best": 4.3,
+   "brick": [],
+   "events": [
+    [
+     "4.4",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000693.json|1": {
+   "n": 33,
+   "valid": true,
+   "n_max": 38,
+   "time": 50.0,
+   "block_density": 0.8657,
+   "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+   "t_best": 20.3,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "31",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "32",
+     "lat khoi m=3"
+    ],
+    [
+     "20.3",
+     "33",
+     "tach n+1 tu khoi m=2 pair +manh nho sau"
+    ]
+   ]
+  }
+ },
+ "khong_cap_180": {
+  "dataset/official/train/set_000447.json|1": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.1,
+   "block_density": 0.8468,
+   "how": "lat khoi m=3",
+   "t_best": 10.1,
+   "brick": [],
+   "events": [
+    [
+     "4.1",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "10.1",
+     "30",
+     "lat khoi m=3"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|1": {
+   "n": 23,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.856,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "23",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000542.json|1": {
+   "n": 7,
+   "valid": true,
+   "n_max": 9,
+   "time": 50.2,
+   "block_density": 0.7896,
+   "how": "legacy",
+   "t_best": 3.6,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "7",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|1": {
+   "n": 18,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7646,
+   "how": "lat khoi m=2",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "17",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "18",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000064.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 14,
+   "time": 50.2,
+   "block_density": 0.8001,
+   "how": "tach n+1 tu khoi m=2 don",
+   "t_best": 24.5,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "11",
+     "legacy"
+    ],
+    [
+     "24.5",
+     "12",
+     "tach n+1 tu khoi m=2 don"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000092.json|1": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.8336,
+   "how": "lat khoi m=2",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.5",
+     "14",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "15",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7881,
+   "how": "legacy",
+   "t_best": 4.0,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|1": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.1,
+   "block_density": 0.8402,
+   "how": "lat khoi m=4",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "28",
+     "lat khoi m=4"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000503.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 17,
+   "time": 50.1,
+   "block_density": 0.8171,
+   "how": "legacy",
+   "t_best": 3.8,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000795.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.2,
+   "block_density": 0.8206,
+   "how": "legacy",
+   "t_best": 3.8,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000074.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.1,
+   "block_density": 0.8136,
+   "how": "legacy",
+   "t_best": 4.1,
+   "brick": [],
+   "events": [
+    [
+     "4.1",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000693.json|1": {
+   "n": 33,
+   "valid": true,
+   "n_max": 38,
+   "time": 50.1,
+   "block_density": 0.8613,
+   "how": "tach n+1 tu loi giai n +manh nho sau",
+   "t_best": 22.1,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "31",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "32",
+     "lat khoi m=2"
+    ],
+    [
+     "22.2",
+     "33",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ]
+   ]
+  }
+ },
+ "khong_khoi": {
+  "dataset/official/train/set_000447.json|1": {
+   "n": 29,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": null,
+   "how": "tach n+1 tu loi giai n +manh nho sau",
+   "t_best": 15.2,
+   "brick": [],
+   "events": [
+    [
+     "0.0",
+     "1",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "2",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "3",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "4",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "5",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "6",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "7",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "8",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "9",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "10",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "11",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "12",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.2",
+     "13",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.2",
+     "14",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.2",
+     "15",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.3",
+     "16",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.3",
+     "17",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.4",
+     "18",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.4",
+     "19",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.5",
+     "20",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.6",
+     "21",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.7",
+     "22",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.8",
+     "23",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "1.0",
+     "24",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "1.3",
+     "25",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "1.7",
+     "26",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "2.7",
+     "27",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "6.0",
+     "28",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "15.3",
+     "29",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|1": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": null,
+   "how": "tach tiep tu loi giai gan kha thi",
+   "t_best": 27.0,
+   "brick": [],
+   "events": [
+    [
+     "0.0",
+     "1",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "2",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "3",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "4",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "5",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "6",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "7",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "8",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "9",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "10",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "11",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "12",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "13",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "14",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.2",
+     "15",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.2",
+     "16",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.3",
+     "17",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.4",
+     "18",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.6",
+     "19",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.9",
+     "20",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "3.4",
+     "21",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "27.0",
+     "22",
+     "tach tiep tu loi giai gan kha thi"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000542.json|1": {
+   "n": 7,
+   "valid": true,
+   "n_max": 9,
+   "time": 50.1,
+   "block_density": null,
+   "how": "tach n+1 tu loi giai n",
+   "t_best": 0.6,
+   "brick": [],
+   "events": [
+    [
+     "0.0",
+     "1",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "2",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "3",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "4",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "5",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "6",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.6",
+     "7",
+     "tach n+1 tu loi giai n"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|1": {
+   "n": 18,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": null,
+   "how": "tach n+1 tu loi giai n +manh nho sau",
+   "t_best": 5.0,
+   "brick": [],
+   "events": [
+    [
+     "0.0",
+     "1",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "2",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "3",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "4",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "5",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "6",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "7",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "8",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "9",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "10",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "11",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.2",
+     "12",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.2",
+     "13",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.3",
+     "14",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.4",
+     "15",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.5",
+     "16",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "1.1",
+     "17",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "5.0",
+     "18",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000064.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 14,
+   "time": 50.2,
+   "block_density": null,
+   "how": "tach n+1 tu loi giai n",
+   "t_best": 16.5,
+   "brick": [],
+   "events": [
+    [
+     "0.0",
+     "1",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "2",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "3",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "4",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "5",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "6",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "7",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.2",
+     "8",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.3",
+     "9",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.4",
+     "10",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "1.3",
+     "11",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "16.5",
+     "12",
+     "tach n+1 tu loi giai n"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000092.json|1": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": null,
+   "how": "tach n+1 tu loi giai n +manh nho sau",
+   "t_best": 5.8,
+   "brick": [],
+   "events": [
+    [
+     "0.0",
+     "1",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "2",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "3",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "4",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "5",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "6",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "7",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "8",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "9",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.2",
+     "10",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.2",
+     "11",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.3",
+     "12",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.5",
+     "13",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "1.5",
+     "14",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "5.8",
+     "15",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.0,
+   "block_density": null,
+   "how": "tach n+1 tu loi giai n",
+   "t_best": 3.2,
+   "brick": [],
+   "events": [
+    [
+     "0.0",
+     "1",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "2",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "3",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "4",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "5",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "6",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "7",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "8",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "9",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.2",
+     "10",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.3",
+     "11",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.4",
+     "12",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.9",
+     "13",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "3.2",
+     "14",
+     "tach n+1 tu loi giai n"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|1": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.1,
+   "block_density": null,
+   "how": "tach n+1 tu loi giai n",
+   "t_best": 9.9,
+   "brick": [],
+   "events": [
+    [
+     "0.0",
+     "1",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "2",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "3",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "4",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "5",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "6",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "7",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "8",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "9",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "10",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "11",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "12",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "13",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "14",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "15",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "16",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "17",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.2",
+     "18",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.2",
+     "19",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.2",
+     "20",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.3",
+     "21",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.3",
+     "22",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.4",
+     "23",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.5",
+     "24",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.6",
+     "25",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "1.0",
+     "26",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "2.2",
+     "27",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "9.9",
+     "28",
+     "tach n+1 tu loi giai n"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000503.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 17,
+   "time": 50.1,
+   "block_density": null,
+   "how": "legacy",
+   "t_best": 3.7,
+   "brick": [],
+   "events": [
+    [
+     "0.0",
+     "1",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "2",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "3",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "4",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "5",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "6",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "7",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "8",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "9",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.2",
+     "10",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.3",
+     "11",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.5",
+     "12",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "1.0",
+     "13",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "3.7",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000795.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.2,
+   "block_density": null,
+   "how": "legacy",
+   "t_best": 3.8,
+   "brick": [],
+   "events": [
+    [
+     "0.0",
+     "1",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "2",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "3",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "4",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "5",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "6",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "7",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.2",
+     "8",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.2",
+     "9",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.4",
+     "10",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.8",
+     "11",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "3.8",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000074.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.1,
+   "block_density": null,
+   "how": "tach n+1 tu loi giai n +manh nho sau",
+   "t_best": 3.3,
+   "brick": [],
+   "events": [
+    [
+     "0.0",
+     "1",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "2",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "3",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "4",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "5",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "6",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "7",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "8",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.2",
+     "9",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.3",
+     "10",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.6",
+     "11",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "3.4",
+     "12",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000693.json|1": {
+   "n": 32,
+   "valid": true,
+   "n_max": 38,
+   "time": 50.2,
+   "block_density": null,
+   "how": "tach n+1 tu loi giai n +manh nho sau",
+   "t_best": 6.9,
+   "brick": [],
+   "events": [
+    [
+     "0.0",
+     "1",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "2",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "3",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "4",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.0",
+     "5",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.0",
+     "6",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "7",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "8",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "9",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "10",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.1",
+     "11",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.1",
+     "12",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.2",
+     "13",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.2",
+     "14",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.2",
+     "15",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.3",
+     "16",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.3",
+     "17",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.3",
+     "18",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.4",
+     "19",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.4",
+     "20",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.5",
+     "21",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.5",
+     "22",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.6",
+     "23",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.7",
+     "24",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "0.8",
+     "25",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "0.9",
+     "26",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "1.1",
+     "27",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "1.4",
+     "28",
+     "tach n+1 tu loi giai n"
+    ],
+    [
+     "1.8",
+     "29",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ],
+    [
+     "3.6",
+     "31",
+     "legacy"
+    ],
+    [
+     "7.0",
+     "32",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ]
+   ]
+  }
+ },
+ "khong_manh_nho_sau": {
+  "dataset/official/train/set_000447.json|1": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": 0.8468,
+   "how": "lat khoi m=3",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "30",
+     "lat khoi m=3"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|1": {
+   "n": 23,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.856,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "23",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000542.json|1": {
+   "n": 7,
+   "valid": true,
+   "n_max": 9,
+   "time": 50.2,
+   "block_density": 0.7988,
+   "how": "legacy",
+   "t_best": 3.6,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "7",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|1": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7619,
+   "how": "tach tiep tu loi giai gan kha thi",
+   "t_best": 47.5,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "17",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "18",
+     "lat khoi m=4"
+    ],
+    [
+     "47.5",
+     "19",
+     "tach tiep tu loi giai gan kha thi"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000064.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 14,
+   "time": 50.2,
+   "block_density": 0.8105,
+   "how": "tach n+1 tu khoi m=2 pair",
+   "t_best": 23.5,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "11",
+     "legacy"
+    ],
+    [
+     "23.5",
+     "12",
+     "tach n+1 tu khoi m=2 pair"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000092.json|1": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.8336,
+   "how": "lat khoi m=4",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "14",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "15",
+     "lat khoi m=4"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|1": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7986,
+   "how": "tach n+1 tu loi giai n",
+   "t_best": 43.4,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "14",
+     "legacy"
+    ],
+    [
+     "43.5",
+     "15",
+     "tach n+1 tu loi giai n"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|1": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.1,
+   "block_density": 0.8311,
+   "how": "lat khoi m=4",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "28",
+     "lat khoi m=4"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000503.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 17,
+   "time": 50.1,
+   "block_density": 0.8248,
+   "how": "legacy",
+   "t_best": 3.8,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000795.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.2,
+   "block_density": 0.8206,
+   "how": "legacy",
+   "t_best": 3.8,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000074.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.1,
+   "block_density": 0.8332,
+   "how": "legacy",
+   "t_best": 3.7,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000693.json|1": {
+   "n": 33,
+   "valid": true,
+   "n_max": 38,
+   "time": 50.1,
+   "block_density": 0.8696,
+   "how": "tach n+1 tu loi giai n",
+   "t_best": 20.6,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "31",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "32",
+     "lat khoi m=4"
+    ],
+    [
+     "20.7",
+     "33",
+     "tach n+1 tu loi giai n"
+    ]
+   ]
+  }
+ },
+ "co_gach_nghieng": {
+  "dataset/official/train/set_000447.json|1": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": 0.8468,
+   "how": "lat khoi m=3",
+   "t_best": 10.1,
+   "brick": [
+    "BRICK m=1 P/m=191.1 (nua tam) thang n=25 dy=751.0 | tot nhat n=30 goc=0.0 s=0.75 dy=749.1"
+   ],
+   "events": [
+    [
+     "3.9",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=4"
+    ],
+    [
+     "10.1",
+     "30",
+     "lat khoi m=3"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|1": {
+   "n": 23,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.856,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [
+    "BRICK m=2 P/m=257.8 (nua tam) thang n=18 dy=751.0 | tot nhat n=20 goc=-0.5 s=0.08 dy=751.0"
+   ],
+   "events": [
+    [
+     "3.8",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "23",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000542.json|1": {
+   "n": 7,
+   "valid": true,
+   "n_max": 9,
+   "time": 50.2,
+   "block_density": 0.8029,
+   "how": "legacy",
+   "t_best": 3.7,
+   "brick": [
+    "BRICK m=2 P/m=793.7 (nua tam) thang n=5 dy=751.0 | tot nhat n=6 goc=0.0 s=0.17 dy=751.0"
+   ],
+   "events": [
+    [
+     "3.7",
+     "7",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|1": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7619,
+   "how": "tach n+1 tu khoi m=4 gach",
+   "t_best": 44.8,
+   "brick": [
+    "BRICK m=2 P/m=307.3 (nua tam) thang n=16 dy=751.0 | tot nhat n=16 goc=-1.5 s=0.00 dy=751.0"
+   ],
+   "events": [
+    [
+     "3.7",
+     "17",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "18",
+     "lat khoi m=2"
+    ],
+    [
+     "44.8",
+     "19",
+     "tach n+1 tu khoi m=4 gach"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000064.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 14,
+   "time": 50.2,
+   "block_density": 0.807,
+   "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+   "t_best": 22.8,
+   "brick": [
+    "BRICK m=2 P/m=493.9 (nua tam) thang n=9 dy=751.0 | tot nhat n=11 goc=0.0 s=0.58 dy=749.8"
+   ],
+   "events": [
+    [
+     "3.8",
+     "11",
+     "legacy"
+    ],
+    [
+     "22.8",
+     "12",
+     "tach n+1 tu khoi m=2 pair +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000092.json|1": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.8282,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [
+    "BRICK m=2 P/m=387.9 (nua tam) thang n=14 dy=749.4 | tot nhat n=14 goc=0.0 s=0.00 dy=749.4"
+   ],
+   "events": [
+    [
+     "4.0",
+     "14",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "15",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7881,
+   "how": "legacy",
+   "t_best": 3.7,
+   "brick": [
+    "BRICK m=2 P/m=399.1 (nua tam) thang n=12 dy=751.0 | tot nhat n=13 goc=-0.5 s=0.00 dy=751.0"
+   ],
+   "events": [
+    [
+     "3.7",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|1": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.1,
+   "block_density": 0.8301,
+   "how": "lat khoi m=4",
+   "t_best": 10.0,
+   "brick": [
+    "BRICK m=2 P/m=207.5 (nua tam) thang n=22 dy=751.0 | tot nhat n=24 goc=-1.5 s=0.04 dy=751.0"
+   ],
+   "events": [
+    [
+     "3.8",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "28",
+     "lat khoi m=4"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000503.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 17,
+   "time": 50.1,
+   "block_density": 0.8171,
+   "how": "legacy",
+   "t_best": 3.6,
+   "brick": [
+    "BRICK m=2 P/m=407.1 (nua tam) thang n=10 dy=751.0 | tot nhat n=12 goc=-5.0 s=0.00 dy=751.0"
+   ],
+   "events": [
+    [
+     "3.7",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000795.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.2,
+   "block_density": 0.8206,
+   "how": "legacy",
+   "t_best": 4.0,
+   "brick": [
+    "BRICK m=1 P/m=473.5 (nua tam) thang n=9 dy=750.3 | tot nhat n=12 goc=0.0 s=0.46 dy=749.2"
+   ],
+   "events": [
+    [
+     "4.1",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000074.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.2,
+   "block_density": 0.8332,
+   "how": "legacy",
+   "t_best": 3.7,
+   "brick": [
+    "BRICK m=2 P/m=477.0 (nua tam) thang n=9 dy=750.7 | tot nhat n=12 goc=0.0 s=0.42 dy=748.9"
+   ],
+   "events": [
+    [
+     "3.7",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000693.json|1": {
+   "n": 33,
+   "valid": true,
+   "n_max": 38,
+   "time": 50.1,
+   "block_density": 0.8648,
+   "how": "tach n+1 tu loi giai n +manh nho sau",
+   "t_best": 21.2,
+   "brick": [
+    "BRICK m=2 P/m=179.7 (nua tam) thang n=27 dy=751.0 | tot nhat n=32 goc=0.0 s=0.25 dy=749.9"
+   ],
+   "events": [
+    [
+     "3.9",
+     "31",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "32",
+     "lat khoi m=4"
+    ],
+    [
+     "21.2",
+     "33",
+     "tach n+1 tu loi giai n +manh nho sau"
+    ]
+   ]
+  }
+ },
+ "khong_elite": {
+  "dataset/official/train/set_000447.json|1": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.2,
+   "block_density": 0.8468,
+   "how": "lat khoi m=3",
+   "t_best": 10.1,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "10.1",
+     "30",
+     "lat khoi m=3"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|1": {
+   "n": 23,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.856,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "23",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000542.json|1": {
+   "n": 7,
+   "valid": true,
+   "n_max": 9,
+   "time": 50.2,
+   "block_density": 0.8029,
+   "how": "legacy",
+   "t_best": 3.7,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "7",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|1": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7619,
+   "how": "tach n+1 tu khoi m=1 don",
+   "t_best": 36.6,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "17",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "18",
+     "lat khoi m=4"
+    ],
+    [
+     "36.6",
+     "19",
+     "tach n+1 tu khoi m=1 don"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000064.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 14,
+   "time": 50.2,
+   "block_density": 0.8105,
+   "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+   "t_best": 22.6,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "11",
+     "legacy"
+    ],
+    [
+     "22.6",
+     "12",
+     "tach n+1 tu khoi m=2 pair +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000092.json|1": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.8263,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "14",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "15",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.7986,
+   "how": "legacy",
+   "t_best": 3.6,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|1": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.1,
+   "block_density": 0.8311,
+   "how": "lat khoi m=4",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "4.8",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "28",
+     "lat khoi m=4"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000503.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 17,
+   "time": 50.1,
+   "block_density": 0.8227,
+   "how": "legacy",
+   "t_best": 3.7,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000795.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.2,
+   "block_density": 0.8206,
+   "how": "legacy",
+   "t_best": 3.9,
+   "brick": [],
+   "events": [
+    [
+     "4.0",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000074.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.2,
+   "block_density": 0.8332,
+   "how": "legacy",
+   "t_best": 3.9,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000693.json|1": {
+   "n": 33,
+   "valid": true,
+   "n_max": 38,
+   "time": 50.1,
+   "block_density": 0.8696,
+   "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+   "t_best": 20.2,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "31",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "32",
+     "lat khoi m=2"
+    ],
+    [
+     "20.2",
+     "33",
+     "tach n+1 tu khoi m=2 pair +manh nho sau"
+    ]
+   ]
+  }
+ },
+ "khong_kien_nhan": {
+  "dataset/official/train/set_000447.json|1": {
+   "n": 31,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.1,
+   "block_density": 0.8468,
+   "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+   "t_best": 37.4,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "10.1",
+     "30",
+     "lat khoi m=3"
+    ],
+    [
+     "37.4",
+     "31",
+     "tach n+1 tu khoi m=2 pair +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|1": {
+   "n": 23,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.1,
+   "block_density": 0.856,
+   "how": "lat khoi m=1",
+   "t_best": 20.0,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "21",
+     "legacy"
+    ],
+    [
+     "20.0",
+     "23",
+     "lat khoi m=1"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000542.json|1": {
+   "n": 7,
+   "valid": true,
+   "n_max": 9,
+   "time": 50.2,
+   "block_density": 0.7987,
+   "how": "legacy",
+   "t_best": 3.9,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "7",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|1": {
+   "n": 19,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.1,
+   "block_density": 0.7619,
+   "how": "tach n+1 tu khoi m=1 don +manh nho sau",
+   "t_best": 29.1,
+   "brick": [],
+   "events": [
+    [
+     "4.2",
+     "17",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "18",
+     "lat khoi m=4"
+    ],
+    [
+     "29.2",
+     "19",
+     "tach n+1 tu khoi m=1 don +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000064.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 14,
+   "time": 50.2,
+   "block_density": 0.8105,
+   "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+   "t_best": 20.8,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "11",
+     "legacy"
+    ],
+    [
+     "20.9",
+     "12",
+     "tach n+1 tu khoi m=2 pair +manh nho sau"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000092.json|1": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.1,
+   "block_density": 0.8336,
+   "how": "lat khoi m=4",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.6",
+     "14",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "15",
+     "lat khoi m=4"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.2,
+   "block_density": 0.7986,
+   "how": "legacy",
+   "t_best": 3.7,
+   "brick": [],
+   "events": [
+    [
+     "3.7",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|1": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.1,
+   "block_density": 0.8311,
+   "how": "lat khoi m=4",
+   "t_best": 10.0,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "27",
+     "legacy"
+    ],
+    [
+     "10.0",
+     "28",
+     "lat khoi m=4"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000503.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 17,
+   "time": 50.1,
+   "block_density": 0.8248,
+   "how": "legacy",
+   "t_best": 4.1,
+   "brick": [],
+   "events": [
+    [
+     "4.1",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000795.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.2,
+   "block_density": 0.8206,
+   "how": "legacy",
+   "t_best": 3.9,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000074.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.1,
+   "block_density": 0.8281,
+   "how": "legacy",
+   "t_best": 3.8,
+   "brick": [],
+   "events": [
+    [
+     "3.8",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000693.json|1": {
+   "n": 33,
+   "valid": true,
+   "n_max": 38,
+   "time": 50.1,
+   "block_density": 0.8696,
+   "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+   "t_best": 20.2,
+   "brick": [],
+   "events": [
+    [
+     "3.9",
+     "31",
+     "legacy"
+    ],
+    [
+     "10.1",
+     "32",
+     "lat khoi m=2"
+    ],
+    [
+     "20.2",
+     "33",
+     "tach n+1 tu khoi m=2 pair +manh nho sau"
+    ]
+   ]
+  }
+ },
+ "mot_luong": {
+  "dataset/official/train/set_000447.json|1": {
+   "n": 30,
+   "valid": true,
+   "n_max": 36,
+   "time": 50.1,
+   "block_density": 0.842,
+   "how": "tach n+1 tu khoi m=2 pair",
+   "t_best": 28.6,
+   "brick": [],
+   "events": [
+    [
+     "2.3",
+     "27",
+     "legacy"
+    ],
+    [
+     "11.2",
+     "29",
+     "lat khoi m=2"
+    ],
+    [
+     "28.7",
+     "30",
+     "tach n+1 tu khoi m=2 pair"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000203.json|1": {
+   "n": 22,
+   "valid": true,
+   "n_max": 27,
+   "time": 50.0,
+   "block_density": 0.8105,
+   "how": "tach n+1 tu khoi m=2 pair",
+   "t_best": 28.4,
+   "brick": [],
+   "events": [
+    [
+     "2.1",
+     "21",
+     "legacy"
+    ],
+    [
+     "28.4",
+     "22",
+     "tach n+1 tu khoi m=2 pair"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000542.json|1": {
+   "n": 7,
+   "valid": true,
+   "n_max": 9,
+   "time": 50.0,
+   "block_density": 0.7988,
+   "how": "legacy",
+   "t_best": 2.1,
+   "brick": [],
+   "events": [
+    [
+     "2.1",
+     "7",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000890.json|1": {
+   "n": 18,
+   "valid": true,
+   "n_max": 24,
+   "time": 50.0,
+   "block_density": 0.7476,
+   "how": "lat khoi m=2",
+   "t_best": 11.2,
+   "brick": [],
+   "events": [
+    [
+     "2.4",
+     "17",
+     "legacy"
+    ],
+    [
+     "11.2",
+     "18",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000064.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 14,
+   "time": 50.0,
+   "block_density": 0.8111,
+   "how": "tach n+1 tu khoi m=2 pair",
+   "t_best": 34.7,
+   "brick": [],
+   "events": [
+    [
+     "2.3",
+     "11",
+     "legacy"
+    ],
+    [
+     "34.8",
+     "12",
+     "tach n+1 tu khoi m=2 pair"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000092.json|1": {
+   "n": 15,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.0,
+   "block_density": 0.8254,
+   "how": "tach n+1 tu khoi m=2 pair",
+   "t_best": 24.5,
+   "brick": [],
+   "events": [
+    [
+     "2.1",
+     "14",
+     "legacy"
+    ],
+    [
+     "24.5",
+     "15",
+     "tach n+1 tu khoi m=2 pair"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000735.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 18,
+   "time": 50.0,
+   "block_density": 0.7862,
+   "how": "legacy",
+   "t_best": 2.4,
+   "brick": [],
+   "events": [
+    [
+     "2.4",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000124.json|1": {
+   "n": 28,
+   "valid": true,
+   "n_max": 34,
+   "time": 50.0,
+   "block_density": 0.8355,
+   "how": "lat khoi m=2",
+   "t_best": 11.1,
+   "brick": [],
+   "events": [
+    [
+     "2.2",
+     "27",
+     "legacy"
+    ],
+    [
+     "11.1",
+     "28",
+     "lat khoi m=2"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000503.json|1": {
+   "n": 14,
+   "valid": true,
+   "n_max": 17,
+   "time": 50.0,
+   "block_density": 0.8195,
+   "how": "legacy",
+   "t_best": 2.2,
+   "brick": [],
+   "events": [
+    [
+     "2.3",
+     "14",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000795.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.0,
+   "block_density": 0.7986,
+   "how": "legacy",
+   "t_best": 2.5,
+   "brick": [],
+   "events": [
+    [
+     "2.5",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000074.json|1": {
+   "n": 12,
+   "valid": true,
+   "n_max": 15,
+   "time": 50.0,
+   "block_density": 0.8332,
+   "how": "legacy",
+   "t_best": 2.2,
+   "brick": [],
+   "events": [
+    [
+     "2.2",
+     "12",
+     "legacy"
+    ]
+   ]
+  },
+  "dataset/official/train/set_000693.json|1": {
+   "n": 32,
+   "valid": true,
+   "n_max": 38,
+   "time": 50.0,
+   "block_density": 0.8648,
+   "how": "lat khoi m=2",
+   "t_best": 11.2,
+   "brick": [],
+   "events": [
+    [
+     "2.4",
+     "31",
+     "legacy"
+    ],
+    [
+     "11.3",
+     "32",
+     "lat khoi m=2"
+    ]
+   ]
+  }
+ }
+}

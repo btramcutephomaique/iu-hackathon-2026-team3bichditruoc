@@ -37,6 +37,18 @@ python checker/checker.py dataset/official/train/set_000000.json output.json --s
 
 Để so sánh nhiều solver cho công bằng: cùng dataset, cùng checker, giới hạn 120 s mỗi test, solver có hạn chót nội bộ khoảng 90 s, và chỉ so sánh tổng số bộ n trên cùng một tập test. Gợi ý chạy thử: vài chục file `official` trải đều các cỡ, thêm toàn bộ `extra` để kiểm tra không crash và không xuất bố cục sai.
 
+## Solver của nhánh này
+
+Bản dùng để nộp là `solver/block_solver` (C++17, đa luồng). Cần biên dịch ngay trên máy sẽ chạy vì Makefile dùng `-march=native`:
+
+```
+make -C solver
+./solver/block_solver input.json output.json
+python3 tools/run_case.py dataset/official/train/set_000002.json --svg
+```
+
+Lệnh cuối chạy một test khoảng 100 s, chấm bằng checker và lưu vào `out/runs/`. Thêm `--effort 0.1` để chạy thử khoảng 10 s. `solver/main.cpp` là bản cũ, vẫn cần giữ vì `block_solver` dùng nó làm lời giải khởi đầu. Kết quả đo: [`experiments/P003/BAO_CAO.md`](experiments/P003/BAO_CAO.md).
+
 ## Quy ước
 
 - In tọa độ ≥ 9 chữ số thập phân và chừa khe ~1,001 mm.
