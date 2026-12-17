@@ -7,7 +7,11 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Chưa có thí nghiệm nào (chưa có file `experiments/*/result_*.json`).
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): chưa có
+
+| Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
+|---|---|---|---|---|---|---|---|
+| S5_E001 | combo song song tile+block, 2+2 luong | dev · 0.1 | HOÀN TÁC | 0.7935 | -0.0003 [-0.0019, +0.0009] | 40/40 | 1775529 (dirty) |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất chính thức (điểm xuất phát):** S4_E008 (tag `S4_E008`, luồng hợp tác, mặc định 2 luồng). dev e0.1 0,7938 · val e1.0 0,8179 (S4_E007, 2 luồng) · hard e1.0 0,7660 (S4_E006) · **holdout chưa chạy** (suất holdout còn nguyên) · giờ thật lớn nhất một mình 73,3 s (S4_E001; bản 2 luồng chưa đo lại một mình).
@@ -18,6 +22,7 @@ Chưa có thí nghiệm nào (chưa có file `experiments/*/result_*.json`).
 
 | Mã | Tên | Verdict | Điểm TB dev trước → sau | Ghi chú 1 dòng |
 |---|---|---|---|---|
+| S5_E001 | Combo tile 2 luồng + block 2 luồng, lấy n lớn hơn | HOÀN TÁC | 0,7938 → 0,7935 | so với ta 4 luồng; e0.1 thiệt block_solver (10 s) |
 
 ### Không nên thử lại
 
@@ -40,6 +45,48 @@ _(chưa có)_
 ## Kết luận phiên
 
 _(điền cuối phiên)_
+
+---
+
+### S5_E001 · Combo: chạy song song tile_solver (2 luồng) và block_solver (2 luồng), lấy bố cục hợp lệ n lớn hơn · HOÀN TÁC
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-17 | ~40 phút | `1775529` (`S5_E001`) | smoke, dev · 0.1 · 1 · jobs 1 | ~25 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: `docs/KICKSTART_S5.md` mục 2 ý 1; đối chứng 10 file (block_solver 223 bộ, S4_E008 218, không file nào kém).
+- Giả thuyết: chạy song song hai solver (mỗi bên một nửa số luồng) rồi lấy bố cục hợp lệ có n lớn hơn cho n ≥ max(hai bên) trên từng test.
+- Phản biện: hai bên tranh nhân/bộ đệm; block_solver dừng theo đồng hồ thật nên chạy chung yếu đi; máy chấm có thể ít nhân. Ở dev e0.1 phần của ta tất định theo lượng việc nên combo ≥ S4_E008 gần như chắc chắn: dev không đo được rủi ro tranh nhân, phải đo thêm ở 100 s.
+- Dự đoán và điều kiện hủy: dev e0.1 +0,01 trở lên, 0 test giảm; hủy nếu có test xấu mới. Ở 100 s (10 file đối chứng), combo 2+2 luồng ≥ 223 bộ; nếu combo 1+1 luồng < 223 thì ghi rõ cần ≥ 4 nhân.
+
+**Thay đổi** (đúng một thứ)
+- `solver_combo/combo.py` (mới): ghi sẵn file rỗng; chạy hai solver song song, mỗi bên `--threads` = tổng/2 (mặc định 4 → 2 + 2); bên nào xong thì chấm `checker.check_solution(strict=True)`, nếu hợp lệ và n lớn hơn thì thay file đích bằng `os.replace`. Solver Rust (S4_E008) và `block_solver` (Bước 0) giữ nguyên.
+
+**Kết quả** (`experiments/S5_E001/result_dev.json`; smoke ĐẠT 8/8, +1 bộ ở `extra_023_one_type_40_0`)
+
+| Chỉ số | Mốc trước (S4_E008, **4 luồng**, jobs 7) | Sau (combo 2 + 2 luồng, jobs 1) | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,7938 | 0,7935 | −0,0003 |
+| Ghép cặp: tăng / bằng / giảm | | 1 / 38 / 1 | CI95 [−0,0019, +0,0009] |
+| Hợp lệ | 40/40 | 40/40 | 0 xấu mới |
+| Nhóm đuôi tệ nhất | | `max max_piece_frac` 0,791 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 4 luồng tổng) | 73,4 · 92,0 / 101,2 · 115,9 (jobs 7, tranh nhân) | 19,2 · 22,3 / 42,9 · 46,7 | |
+
+`VERDICT: HOÀN TÁC` ("độ lệch trung bình −0,0003 không dương"). Kết quả ghi khi cây git bẩn (chỉ `bench/baseline/smoke_e0.1.json` do smoke ghi mốc), mã solver = commit `1775529`.
+
+**Nhận xét**
+- ↑ `set_000746` 29 → 30: block_solver thắng.
+- ↓ `set_000260` 26 → 25: không phải lỗi wrapper. Mốc dev là S4_E008 **4 luồng**; trong combo phần của ta chỉ 2 luồng (work 6,3·10⁸ so với 1,27·10⁹; chạy riêng 2 luồng cũng ra 25, đo lại 3 lần với các cờ khác nhau, cùng work).
+- ⚠ Ở e0.1 block_solver chỉ có 10 s đồng hồ (hạn × effort), còn phần của ta tính theo lượng việc: dev e0.1 thiệt cho anh Bình. Đối chứng 100 s trên 10 file (Bước chuẩn bị) cho block_solver 2 luồng ≥ ta 2 luồng ở cả 10 file.
+- → (đo được) Cùng tổng 4 luồng, ở e0.1, chia 2 + 2 cho hai solver ≈ dồn 4 luồng cho solver của ta (−0,0003, trong nhiễu). (suy luận) Ở 100 s, kết quả có thể khác vì block_solver mạnh lên theo giờ thật; chưa đo.
+
+**Quyết định**
+- HOÀN TÁC theo verdict: bản tốt nhất chính thức vẫn S4_E008. `solver_combo/combo.py` không phải bản nộp; giữ trong cây làm công cụ đo (không ảnh hưởng solver nào).
+
+**Ý tưởng tiếp**
+- Đo giờ thật 100 s trên 10 file đối chứng: combo 2 + 2 và 1 + 1 luồng (~35 phút, chờ người dùng đồng ý) để biết combo có ≥ max(hai bên) khi tranh nhân thật không.
+- S5_E002 (KICKSTART ý 2): bố cục của ta làm điểm xuất phát n+1 cho block_solver.
 
 ---
 
