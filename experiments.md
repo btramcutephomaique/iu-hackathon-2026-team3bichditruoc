@@ -7,12 +7,14 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): chưa có
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S5_E003_ref, điểm 0.8102
 
 | Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
 |---|---|---|---|---|---|---|---|
 | S5_E001 | combo song song tile+block, 2+2 luong | dev · 0.1 | HOÀN TÁC | 0.7935 | -0.0003 [-0.0019, +0.0009] | 40/40 | 1775529 (dirty) |
 | S5_E002 | tile 4 luong roi block_solver --init tu bo cuc cua ta | dev · 0.1 | HOÀN TÁC | 0.7963 | +0.0026 [+0.0000, +0.0071] | 40/40 | f044d90 |
+| S5_E003 | tile 50 s roi block_solver --init 50 s, 4 luong | dev · 1 | HOÀN TÁC | 0.8175 | +0.0073 [+0.0016, +0.0156] | 40/40 | fc01421 (dirty) |
+| S5_E003_ref | S4_E008 mot minh 4 luong, 100 s | dev · 1 | GIỮ | 0.8102 | — | 40/40 | fc01421 |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất chính thức (điểm xuất phát):** S4_E008 (tag `S4_E008`, luồng hợp tác, mặc định 2 luồng). dev e0.1 0,7938 · val e1.0 0,8179 (S4_E007, 2 luồng) · hard e1.0 0,7660 (S4_E006) · **holdout chưa chạy** (suất holdout còn nguyên) · giờ thật lớn nhất một mình 73,3 s (S4_E001; bản 2 luồng chưa đo lại một mình).
@@ -46,6 +48,49 @@ _(chưa có)_
 ## Kết luận phiên
 
 _(điền cuối phiên)_
+
+---
+
+### S5_E003 · Nối tiếp chia giờ thật: tile 50 s rồi block_solver `--init` 50 s (4 luồng), so với tile một mình 100 s · HOÀN TÁC
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-18 | ~2,5 giờ máy | `fc01421` (`S5_E003`) | smoke e0.1; dev · **1.0** · 1 · jobs 1 (mốc mới `dev_e1` = S5_E003_ref) | ~25 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: S5_E001/E002 (dev e0.1 không đo được thế mạnh giờ thật của block_solver); đối chứng 100 s 10 file (block_solver ≥ ta ở cả 10).
+- Giả thuyết: ở ngân sách thật (100 s, 4 luồng), ta 50 s + block_solver `--init` 50 s cho nhiều bộ hơn ta 100 s.
+- Phản biện: ta mất nửa giờ (giai đoạn 2 cần chuỗi dài, S4_E002); block_solver chỉ còn 50 s.
+- Dự đoán và điều kiện hủy: ≥ +0,005 dev e1.0, ≥ 5 test tăng; hủy nếu ≥ 2 test giảm.
+
+**Thay đổi** (đúng một thứ so với S5_E002: chia giờ thật thay vì effort)
+- `solver_combo/combo.py`: `--split 0.5`: ta `--deadline-s 50`, block_solver `--deadline-s (100 − đã dùng − 2)` với `--init`; khởi động block_solver ngay khi ta xong, chấm bố cục của ta trong lúc đó. Áp lại mã `--init` của S5_E002.
+- Mốc mới: chạy S4_E008 một mình `--threads 4` dev e1.0 `--jobs 1` (`experiments/S5_E003_ref`), thành `bench/baseline/dev_e1.json`.
+
+**Kết quả** (`experiments/S5_E003/result_dev.json`, `experiments/S5_E003_ref/result_dev.json`)
+
+| Chỉ số | Mốc: S4_E008 4 luồng 100 s | Sau: combo 50 + 50 s | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,8102 | 0,8175 | +0,0073 |
+| Tổng n | 821 | 829 | +8 |
+| Ghép cặp: tăng / bằng / giảm | | 9 / 30 / 1 | CI95 [+0,0016, +0,0156] |
+| Hợp lệ | 40/40 | 40/40 | 0 xấu mới |
+| Nhóm đuôi tệ nhất | `max log_reflex` 0,800 | `max max_piece_frac` 0,791 (từ 0,814) | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 4 luồng) | 100,0 · 100,0 / 357,1 · 392,9 (39/40 chạm hạn) | 99,9 · 101,5 / 242,9 · 248,0 | |
+
+`VERDICT: HOÀN TÁC` ("chưa đủ bằng chứng: +0,0073, [+0,0016, +0,0156], 9 tăng / 1 giảm"): cận dưới CI 0,0016 < `noise_margin` 0,002, và có 1 test giảm nên không dùng được nhánh (b).
+
+**Nhận xét**
+- ↑ `set_000791` 6 → 7 (n_ub 8, trọng số 13), `set_000139` 13 → 14 (trọng số 43), `set_000158`, `set_000136`, `set_000253`, `set_000746`, `set_000250`, `set_000000`, `set_000707` mỗi test +1. Bench không lưu bên nào thắng (n_us/n_bn), nên chưa tách được phần do `--init` với phần block_solver tự làm.
+- ↓ `set_000678` 35 → 34 (n_ub 43, trọng số 1): test bộ nhỏ, chỗ tile mạnh, ta mất nửa giờ.
+- ⚠ Mốc A: ta 4 luồng trên laptop 4 nhân chạm hạn 100 s ở 39/40 test (CPU 357 s/test), tức ta bị cắt. Đây là điều kiện nộp thật trên máy này.
+- → (đo được) Ở 100 s, chia nửa giờ cho block_solver hơn ta chạy một mình khoảng +1 % (+8 bộ / 40 test), gần ngưỡng nhưng chưa qua `noise_margin`. (suy luận) block_solver mạnh hơn ta trên mỗi giây ở test bộ vừa (n_ub 8–40).
+
+**Quyết định**
+- HOÀN TÁC theo verdict; mã revert, tag `S5_E003` giữ mã. Bản tốt nhất chính thức vẫn S4_E008. Hướng "kết hợp hai solver" đã dùng hết 3/3 suất mà chưa GIỮ → **bỏ hướng** (PROTOCOL 5b).
+
+**Ý tưởng tiếp**
+- (theo người dùng) đọc kỹ mã hai bên tìm cải tiến thử nhanh, nền của anh Bình hoặc của ta; không có thì dừng phiên. Ứng viên rẻ nhất: đo block_solver một mình 100 s 4 luồng trên dev e1.0 so với mốc `dev_e1` (không cần sửa mã, ~70 phút).
 
 ---
 
