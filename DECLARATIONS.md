@@ -14,6 +14,7 @@ Thể lệ yêu cầu khai báo trung thực. Agent ghi vào đây **mỗi** cô
 
 ## Mã nguồn mở / mã có sẵn được dùng lại
 | 2026-12-16 | sparrow 0.3.0 (MIT, github.com/JeroenGar/sparrow) và jagua-rs 2.0.0 (MPL-2.0, crates.io) | tải về `out/ext/` (git-ignored), build bằng cargo | **chỉ công cụ đo ngoại tuyến** để ước lượng trần mật độ (chẩn đoán trong `experiments.md`) | Không: không nằm trong solver nộp, không chép mã nào vào `solver/` |
+| 2026-12-17 | `block_solver` (C++17) của **Nguyễn Gia Bình, thành viên nhóm**, nhánh `experiment/periodic-block-compression` commit `b9c0bdd` (`block_solver.cpp`, `main.cpp`, `engine.hpp`, `sparrow.hpp`, `geom.hpp`, `json.hpp`) | chép vào `solver_cpp/` (phiên 5) | so sánh và kết hợp với solver Rust của ta (thí nghiệm S5_*); vá ghi file an toàn cho Windows (`solver_cpp/atomic_write.hpp`, Claude viết) | Có thể (nếu S5 giữ hướng kết hợp). Mã của thành viên nhóm, không phải mã bên ngoài. `sparrow.hpp`/`engine.hpp` là mã tự viết theo mô tả thuật toán trong bài báo sparrow (Gardeyn và cs.), không có header giấy phép hay chuỗi bản quyền (đã grep); viết bằng C++, còn sparrow/jagua-rs là Rust, nên không phải bản chép (chưa đối chiếu từng dòng). Theo báo cáo P003 của anh, mã viết với sự hỗ trợ của Claude Code. |
 
 Ghi chú 2026-12-15 (phiên 2, bước 0): đã **đọc** mã nguồn jagua-rs (MPL-2.0) và README sparrow (MIT) trên GitHub để đánh giá; **không** tải, không dùng, không chép mã nào. Kernel hình học trong `solver/src/geom.rs` do Claude viết (khoảng cách đoạn-đoạn, điểm trong đa giác bằng đếm giao: thuật toán giáo khoa).
 
