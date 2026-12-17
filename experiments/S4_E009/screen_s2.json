@@ -1,0 +1,202 @@
+{
+"dataset/official\\train\\set_000357.json": [
+24,
+31,
+22.5156
+],
+"dataset/official\\train\\set_000176.json": [
+20,
+24,
+26.9375
+],
+"dataset/official\\train\\set_000315.json": [
+16,
+20,
+21.2188
+],
+"dataset/official\\train\\set_000782.json": [
+30,
+35,
+24.9219
+],
+"dataset/official\\train\\set_000489.json": [
+19,
+24,
+21.0
+],
+"dataset/official\\train\\set_000645.json": [
+24,
+30,
+24.0312
+],
+"dataset/official\\train\\set_000102.json": [
+16,
+19,
+22.3281
+],
+"dataset/official\\train\\set_000439.json": [
+21,
+25,
+22.4062
+],
+"dataset/official\\train\\set_000296.json": [
+18,
+23,
+24.5312
+],
+"dataset/official\\train\\set_000487.json": [
+12,
+16,
+24.1094
+],
+"dataset/official\\train\\set_000127.json": [
+16,
+20,
+28.4531
+],
+"dataset/official\\train\\set_000112.json": [
+20,
+24,
+22.1875
+],
+"dataset/official\\train\\set_000345.json": [
+22,
+28,
+26.4375
+],
+"dataset/official\\train\\set_000276.json": [
+18,
+22,
+22.1719
+],
+"dataset/official\\train\\set_000933.json": [
+10,
+12,
+22.0469
+],
+"dataset/official\\train\\set_000941.json": [
+17,
+21,
+23.2812
+],
+"dataset/official\\train\\set_000599.json": [
+15,
+18,
+23.6719
+],
+"dataset/official\\train\\set_000987.json": [
+9,
+12,
+21.4531
+],
+"dataset/official\\train\\set_000996.json": [
+23,
+29,
+26.4375
+],
+"dataset/official\\train\\set_000003.json": [
+16,
+20,
+25.9844
+],
+"dataset/official\\train\\set_000448.json": [
+15,
+19,
+22.7344
+],
+"dataset/official\\train\\set_000097.json": [
+29,
+36,
+24.4219
+],
+"dataset/official\\train\\set_000364.json": [
+11,
+14,
+21.5312
+],
+"dataset/official\\train\\set_000671.json": [
+22,
+29,
+22.9531
+],
+"dataset/official\\train\\set_000263.json": [
+22,
+27,
+25.9531
+],
+"dataset/official\\train\\set_000264.json": [
+9,
+11,
+20.625
+],
+"dataset/official\\train\\set_000440.json": [
+15,
+18,
+25.3125
+],
+"dataset/official\\train\\set_000069.json": [
+17,
+21,
+22.8438
+],
+"dataset/official\\train\\set_000395.json": [
+31,
+38,
+25.0156
+],
+"dataset/official\\train\\set_000216.json": [
+10,
+12,
+22.6875
+],
+"dataset/official\\train\\set_000025.json": [
+13,
+17,
+22.9219
+],
+"dataset/official\\train\\set_000674.json": [
+27,
+33,
+22.875
+],
+"dataset/official\\train\\set_000550.json": [
+9,
+12,
+23.0781
+],
+"dataset/official\\train\\set_000840.json": [
+25,
+30,
+28.5312
+],
+"dataset/official\\train\\set_000492.json": [
+13,
+17,
+23.6719
+],
+"dataset/official\\train\\set_000523.json": [
+13,
+16,
+25.5469
+],
+"dataset/official\\train\\set_000666.json": [
+11,
+14,
+24.5781
+],
+"dataset/official\\train\\set_000993.json": [
+21,
+26,
+27.1094
+],
+"dataset/official\\train\\set_000120.json": [
+15,
+19,
+23.7656
+],
+"dataset/official\\train\\set_000502.json": [
+20,
+25,
+23.0625
+]
+}
