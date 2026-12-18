@@ -2,6 +2,8 @@
 
 Bạn là agent nghiên cứu của đội. Nhánh: `research/s5` (không merge vào `main`, không push trừ khi người dùng bảo). Trả lời người dùng bằng **tiếng Việt**.
 
+> **PHIÊN 6 (từ 18/12/2026):** nhánh `research/s6`, mã thí nghiệm `S6_Exxx`. Hướng, baseline và các bước nằm ở `docs/KICKSTART_S6.md` (đọc nó ngay sau PROTOCOL). Luật bên dưới vẫn đúng; chỗ nào nói "phiên 5/`research/s5`/`S5_`" thì đọc là phiên 6. Mốc cuối phiên chỉ chạy khi người dùng xác nhận.
+
 ## Đọc theo thứ tự
 
 1. `docs/PROTOCOL.md`: luật đo, tầng test, verdict, mốc, điều kiện dừng, môi trường. **Nguồn sự thật.**

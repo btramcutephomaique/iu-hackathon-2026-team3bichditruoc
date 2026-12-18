@@ -1,16 +1,11 @@
-// periodic_solver: Section 4.2 Periodic Block (m=1..4, 2DISPP height W=1500)
-// + Double Lattice (Costa 2009, 180-deg alternating)
-// + Boundary Removal & Global Compression
-// + Residual Strip Fill & Global Separation (4.1).
-//
-// CLI contract (bench.py v2):
-//   periodic_solver INPUT.json OUTPUT.json [--effort F] [--seed N] [--deadline-s S]
-//   stderr last line: STATS {"work":..,"cpu_s":..,"deadline_hit":..,"best_work":..}
+// Lời giải khởi đầu cho block_solver: khối tuần hoàn m=1..4, double lattice 180 độ, lấp dải dư, tách chồng lấn toàn cục.
+// Kèm đọc input, ghi output và kiểm tra bố cục. Bản chạy độc lập trước đây (periodic_solver) nằm ở tag P002-ban-cu.
+#pragma once
 
+#include "atomic_write.hpp"
 #include "geom.hpp"
 #include "json.hpp"
 #include "sparrow.hpp"
-#include "atomic_write.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -53,7 +48,7 @@ static Args parse_args(int argc, char** argv) {
         }
     }
     if (pos.size() != 2) {
-        std::cerr << "Usage: periodic_solver INPUT.json OUTPUT.json [--effort F] [--seed N] [--deadline-s S]\n";
+        std::cerr << "Usage: block_solver INPUT.json OUTPUT.json [--effort F] [--seed N] [--deadline-s S]\n";
         std::exit(2);
     }
     a.input = pos[0];
@@ -184,7 +179,7 @@ static void write_output(const std::string& path, const Prob& pr, int n, const s
         }
     }
     std::fputs("\n]}\n", fp);
-    finish_atomic_write(fp, tmp, path);  // S5 Bước 0: thay std::rename (không ghi đè trên Windows)
+    finish_atomic_write(fp, tmp, path);
 }
 
 struct Best {
@@ -633,36 +628,3 @@ static void solve_all(const Args& args, const Prob& pr, Ctx& ctx, Best& best) {
         attempt++;
     }
 }
-
-#ifndef PERIODIC_NO_MAIN
-int main(int argc, char** argv) {
-    std::clock_t cpu0 = std::clock();
-    Args args = parse_args(argc, argv);
-
-    // Write valid empty fallback immediately
-    {
-        FILE* fp = std::fopen(args.output.c_str(), "wb");
-        if (fp) {
-            std::fputs("{\"placements\":[]}\n", fp);
-            std::fclose(fp);
-        }
-    }
-
-    Prob pr = load_problem(args.input);
-    uint64_t limit = (uint64_t)std::max(1.0, args.effort * WORK_FULL);
-    Ctx ctx(limit, args.deadline_s, GAP);
-    Best best;
-
-    if (!pr.qty.empty()) {
-        solve_all(args, pr, ctx, best);
-    }
-
-    double cpu_s = (double)(std::clock() - cpu0) / (double)CLOCKS_PER_SEC;
-    std::cerr << "n=" << best.n << " best_work=" << best.work << "\n";
-    std::cerr << "STATS {\"work\":" << ctx.work
-              << ",\"cpu_s\":" << std::fixed << std::setprecision(4) << cpu_s
-              << ",\"deadline_hit\":" << (ctx.hit ? "true" : "false")
-              << ",\"best_work\":" << best.work << "}\n";
-    return 0;
-}
-#endif  // PERIODIC_NO_MAIN

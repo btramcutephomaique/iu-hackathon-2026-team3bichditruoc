@@ -1,4 +1,4 @@
-# Giao thức nghiên cứu (phiên 5, nhánh `research/s5`; luật đo giữ nguyên từ phiên 2)
+# Giao thức nghiên cứu (phiên 6, nhánh `research/s6`; luật đo giữ nguyên từ phiên 2, thêm mục 5c)
 
 Tài liệu này là **nguồn sự thật** về cách đo và cách quyết định. Mọi con số và quy tắc ở đây khớp với `bench.py`, `tools/benchlib.py`, `bench/config.json` (nếu có). Muốn đổi quy tắc: sửa code **và** tài liệu này trong cùng một commit, ghi lý do vào `experiments.md`.
 
@@ -75,6 +75,14 @@ Test nào cũng chấm bằng `checker/checker.py` (đóng băng, **không sửa
 
 - **Hướng mới trên nền riêng:** tối đa 3 thí nghiệm; sau 3 lần chưa có VERDICT GIỮ so với bản tốt nhất chính thức thì bỏ hướng, quay về bản chính thức. Trước khi mở nền phải ghi vì sao bản đầu có thể yếu và thí nghiệm nào dự kiến khắc phục. Bản tốt nhất chính thức không bao giờ bị thay bằng bản kém hơn.
 - **Thay đổi chỉ nhằm an toàn thời gian:** nhận nếu cận dưới CI95 ≥ −noise_margin và không có test xấu mới.
+
+## 5c. So sánh nhiều seed (phiên 6, 18/12/2026)
+
+Solver phiên 6 (block_solver v2, `solver_cpp/`) bị chặn theo **giờ thật** và đa luồng nên không tái lập theo seed: một lượt dev e1.0 lệch ~0,0036 điểm giữa hai seed (S6_E001 vs S6_E001b). Vì vậy:
+
+- Mọi so sánh dev e1.0 có ít nhất **2 seed mỗi bên**, chạy `--threads 4 --jobs 1 --no-save` (không ghi đè `bench/baseline/`).
+- Verdict: `python tools/seed_verdict.py --a <ứng viên seed1> <seed2> --b <mốc seed1> <seed2>`. Công cụ gộp trung bình n và score từng test rồi gọi đúng `bench.decide()` (luật mục 5), với `noise_margin` = `verdict.noise_margin_seeds` (0,0025 = 0,0036/√2) trong `bench/config.json`. Dòng `VERDICT:` của nó thay cho dòng của `bench.py` ở các lượt này.
+- Thay đổi chỉ nhằm vận hành/an toàn (mục 5b): nhận nếu cận dưới CI95 ≥ −noise_margin_seeds và không có test xấu mới.
 
 ## 6. Mốc kiểm tra (milestone)
 

@@ -14,8 +14,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 START, END = "<!-- SUMMARY:START -->", "<!-- SUMMARY:END -->"
-# Phien 5: chi tom tat thu muc experiments/S5_* (phien 4 nam o research/session4_experiments.md).
-PREFIX = "S5_"
+# Phien 6: chi tom tat thu muc experiments/S6_* (phien 5 nam o research/session5_experiments.md).
+PREFIX = "S6_"
 
 
 def build():

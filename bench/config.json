@@ -1,8 +1,10 @@
 {
   "_note": "Buoc 0 (2026-12-15): noise_margin = 0.002 tu do nhieu hai seed cua E001 tren dev (|delta| = 0.0019, CI95 [-0.0058, +0.0099]). Xem experiments.md muc Buoc 0.",
   "verdict": {
-    "noise_margin": 0.002
+    "noise_margin": 0.002,
+    "noise_margin_seeds": 0.0025
   },
   "figure_test": "dataset/official/train/set_000943.json",
-  "_note_figure": "2026-12-15: hinh co dinh = set_000943 (medoid trong so lon nhat o dev, 87; tile con yeu 15/20). Chi ve hinh cho thi nghiem GIU (yeu cau nguoi dung)."
+  "_note_figure": "2026-12-15: hinh co dinh = set_000943 (medoid trong so lon nhat o dev, 87; tile con yeu 15/20). Chi ve hinh cho thi nghiem GIU (yeu cau nguoi dung).",
+  "_note_s6": "2026-12-18 (phien 6): noise_margin_seeds = 0.0025 cho tools/seed_verdict.py (gop >=2 seed moi ben). Do nhieu v2 dev e1.0 seed2-seed1 = +0.0036 [-0.0005,+0.0085], 6/32/2; hieu hai trung binh 2 seed co do lech ~0.0036/sqrt(2)."
 }

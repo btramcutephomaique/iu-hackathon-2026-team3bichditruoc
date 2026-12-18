@@ -11,8 +11,8 @@
 //   elite=0/1 thử lại n+1 từ lời giải gần khả thi nhất (xáo nhẹ), thay vì luôn làm lại từ đầu
 //   pat=0/1   kiên nhẫn hơn khi chỉ còn ít mảnh va chạm;  thr=T số luồng (như --threads)
 //   mmax=K     cỡ khối lớn nhất; frac=F phần thời gian cho khối; leg=F effort của bước legacy
-#define PERIODIC_NO_MAIN
-#include "main.cpp"
+#include "atomic_write.hpp"
+#include "seed_solver.hpp"
 #include "engine.hpp"
 #include <map>
 #include <mutex>
@@ -148,7 +148,7 @@ struct Solver {
             }
         }
         std::fputs("\n]}\n", fp);
-        finish_atomic_write(fp, tmp, args.output);  // S5 Bước 0: thay std::rename (không ghi đè trên Windows)
+        finish_atomic_write(fp, tmp, args.output);
     }
     // Giữ đúng n bộ đủ; nộp nếu tốt hơn.
     int sets_in(const std::vector<It>& v) const {
