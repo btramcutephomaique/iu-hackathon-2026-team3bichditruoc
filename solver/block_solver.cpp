@@ -21,7 +21,7 @@ using namespace eng;
 
 struct Opt {
     std::map<std::string, double> v{{"rot", 1}, {"block", 1}, {"pair", 2}, {"brick", 0}, {"small", 2},
-                                    {"mmax", 4}, {"frac", 0.4}, {"leg", 0.04}, {"log", 0}, {"elite", 1}, {"pat", 1}, {"thr", 0}, {"ng", 40}, {"nl", 25}};
+                                    {"mmax", 4}, {"frac", 0.4}, {"leg", 0.04}, {"log", 0}, {"elite", 1}, {"pat", 1}, {"thr", 0}, {"ng", 40}, {"nl", 25}, {"ang", 8}};
     double operator[](const char* k) const { return v.at(k); }
 };
 
@@ -79,6 +79,13 @@ struct Solver {
             }
             set_area += t.area * t.qty;
             per_set += t.qty;
+            if (o["ang"] == 2 && !t.circ) {  // the dung: hep nhat ma van lot kho vai
+                double bw = 1e300;
+                for (int r : {0, NROT / 4, NROT, NROT + NROT / 4}) {
+                    Form f = Form::from_poly(t.simp, (r % NROT) * (360.0 / NROT) + (r >= NROT ? t.phi : 0.0), {});
+                    if (f.h <= W && f.w < bw - 1e-9) { bw = f.w; t.r0 = r; }
+                }
+            }
             ty.push_back(t);
         }
         n_ub = (int)((L + 1) * (W + 1) / set_area);
@@ -184,6 +191,7 @@ struct Solver {
     PairU best_pair(Lib& lib, int t) {
         PairU best{0, 0, 0, 1e300};
         for (int r : {0, NROT}) {
+            if (ty[t].r0 >= 0 && r / NROT != ty[t].r0 / NROT) continue;
             const Shape &a = lib.get(t, r), &b = lib.get(t, Lib::rot180(r));
             for (int dir = 0; dir < 36; ++dir) {
                 double th = dir * PI / 18, ux = std::cos(th), uy = std::sin(th), cx = (a.w - b.w) / 2, cy = (a.h - b.h) / 2;
@@ -218,6 +226,7 @@ struct Solver {
                     for (int k = 0; k < 120 && !stop(); ++k) {
                         int q = rng.below(4) * (NROT / 4);
                         int ra = Lib::turn(rb, q), rr = Lib::rot180(ra);
+                        if (ty[t].r0 >= 0 && ra != ty[t].r0 && rr != ty[t].r0) continue;
                         const Shape &a0 = e.lib.get(t, rb), &b0 = e.lib.get(t, Lib::rot180(rb));
                         const Shape &a = e.lib.get(t, ra), &b = e.lib.get(t, rr);
                         if (!e.fits(t, ra)) continue;
@@ -309,7 +318,7 @@ struct Solver {
                 double x = std::fmod(a.x + cut, out.P) * (Pn / out.P);
                 if (e.fits(a.t, a.r)) { e.push({a.t, a.r, x, a.y}); continue; }
                 for (int q = 0; q < 40; ++q) {  // quá rộng so với chu kỳ mới: đổi hướng
-                    int r = q < 20 ? Lib::turn(a.r, rng.below(61) - 30) : e.base_rot();
+                    int r = q < 20 ? Lib::turn(a.r, rng.below(61) - 30) : e.base_rot(a.t);
                     if (!e.fits(a.t, r)) continue;
                     const Shape &s0 = lib.get(a.t, a.r), &s1 = lib.get(a.t, r);
                     e.push({a.t, r, x + s0.ref.x - s1.ref.x, a.y + s0.ref.y - s1.ref.y});

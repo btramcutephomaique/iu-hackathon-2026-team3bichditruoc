@@ -39,15 +39,29 @@ python checker/checker.py dataset/official/train/set_000000.json output.json --s
 
 ## Solver của nhánh này
 
-Bản dùng để nộp là `solver/block_solver` (C++17, đa luồng). Cần biên dịch ngay trên máy sẽ chạy vì Makefile dùng `-march=native`:
+Bản dùng để nộp là `solver/block_solver_ml.py`: một model nhỏ chọn 2 cấu hình chạy thử 12 s, rồi `block_solver` (C++17, đa luồng) chạy mặc định 90 s, và bố cục nhiều bộ nhất được giữ lại. Tổng cộng khoảng 104 s mỗi test.
+
+Cần Python 3 (không cần cài thêm thư viện) và phải biên dịch ngay trên máy sẽ chạy, vì Makefile dùng `-march=native`:
 
 ```
 make -C solver
-./solver/block_solver input.json output.json
-python3 tools/run_case.py dataset/official/train/set_000002.json --svg
+python3 solver/block_solver_ml.py input.json output.json
+python3 tools/run_case.py dataset/official/train/set_000002.json --solver "python3 solver/block_solver_ml.py" --svg
 ```
 
-Lệnh cuối chạy một test khoảng 100 s, chấm bằng checker và lưu vào `out/runs/`. Thêm `--effort 0.1` để chạy thử khoảng 10 s. Báo cáo: [`experiments/P003/BAO_CAO.md`](experiments/P003/BAO_CAO.md).
+Lệnh cuối chạy một test, chấm bằng checker và lưu vào `out/runs/`. Thêm `--effort 0.1` để chạy thử khoảng 10 s.
+
+Trên 60 file giữ riêng, bản này được 1198 bộ, bản không model được 1195 bộ và nhanh hơn 14 s. Hai cấu hình cố định cũng được 1198 bộ, nên mức tăng đến từ lượt chạy thêm, không phải từ cách chọn của model. Báo cáo: [`experiments/P004/BAO_CAO.md`](experiments/P004/BAO_CAO.md).
+
+### Chạy không có model
+
+Dùng thẳng `block_solver`, khoảng 100 s mỗi test, không cần Python:
+
+```
+./solver/block_solver input.json output.json
+```
+
+Báo cáo: [`experiments/P003/BAO_CAO.md`](experiments/P003/BAO_CAO.md).
 
 ### Các mốc
 
@@ -55,6 +69,7 @@ Lệnh cuối chạy một test khoảng 100 s, chấm bằng checker và lưu v
 |---|---|---|---|
 | P002 | `periodic_solver`, bản cũ, 1 luồng | 819 | tag `P002-ban-cu` |
 | P003 | `block_solver`, bản cải tiến, đa luồng | 832 | nhánh này |
+| P004 | `block_solver_ml.py`, thêm model chọn cấu hình | chưa đo trên tập này | nhánh này |
 
 Code bản cũ không còn ở nhánh này. Xem lại bằng `git show P002-ban-cu:solver/main.cpp`, hoặc lấy cả bản ra thư mục riêng: `git worktree add ../ban-cu P002-ban-cu`, rồi `make -C ../ban-cu/solver periodic_solver`.
 

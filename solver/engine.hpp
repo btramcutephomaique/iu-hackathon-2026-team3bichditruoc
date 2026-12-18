@@ -123,6 +123,7 @@ struct Type {
     std::vector<Pole> poles;
     double area = 0, sf = 1, phi = 0;
     int qty = 1;
+    int r0 = -1;  // P004: >= 0 thi chi dung goc r0 va r0 + 180
 };
 
 struct Lib {  // mỗi luồng một bản (dựng lười, không khoá)
@@ -400,7 +401,8 @@ struct Engine {
         for (auto& c : coll) for (auto& q : c) s += q.second;
         return s * 0.5;
     }
-    int base_rot() {  // 8 góc gốc
+    int base_rot(int t) {  // 8 góc gốc, hoac 2 goc neu r0 >= 0
+        if (lib.ty[t].r0 >= 0) return rng.next() & 1 ? lib.ty[t].r0 : Lib::rot180(lib.ty[t].r0);
         return (rng.next() & 1 ? NROT : 0) + rng.below(4) * (NROT / 4);
     }
     struct Cand { double v; int r; double x, y; };
@@ -457,14 +459,14 @@ struct Engine {
             double x, y;
             const Shape* s;
             if (k < ng) {
-                r = fine && rng.f() < 0.3 ? rng.below(2 * NROT) : base_rot();
+                r = fine && rng.f() < 0.3 ? rng.below(2 * NROT) : base_rot(t);
                 s = &lib.get(t, r);
                 if (!fits(t, r)) continue;
                 x = rng.f() * (per ? CL : CL - s->w);
                 y = rng.f() * (CW - s->h);
             } else {
                 double u = rng.f();
-                r = u < 0.6 ? it[i].r : (fine && u < 0.8) ? Lib::turn(it[i].r, rng.below(21) - 10) : u < 0.9 ? Lib::rot180(it[i].r) : base_rot();
+                r = u < 0.6 ? it[i].r : (fine && u < 0.8) ? Lib::turn(it[i].r, rng.below(21) - 10) : u < 0.9 ? Lib::rot180(it[i].r) : base_rot(t);
                 s = &lib.get(t, r);
                 if (!fits(t, r)) continue;
                 double rad = 0.35 * size;
@@ -495,7 +497,7 @@ struct Engine {
     }
     void insert(int t, Stop& stop, int ng = 150) {
         for (int k = 0; k < 64; ++k) {
-            int r = base_rot();
+            int r = base_rot(t);
             const Shape& s = lib.get(t, r);
             if (!fits(t, r)) continue;
             int i = push({t, r, rng.f() * std::max(0.0, CL - s.w), rng.f() * std::max(0.0, CW - s.h)});

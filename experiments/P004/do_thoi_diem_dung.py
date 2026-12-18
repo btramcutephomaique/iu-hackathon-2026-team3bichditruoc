@@ -9,7 +9,7 @@ Dừng bằng Ctrl+C; chạy lại lệnh cũ thì chỉ làm phần còn thiế
 import argparse, json, os, re, shutil, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SOLVER = os.path.join(ROOT, "out", "p004", "block_solver")     # bản P004, không bật công tắc nào nên chạy như bản gốc
+SOLVER = os.path.join(ROOT, "solver", "block_solver")
 
 
 def doc(path, giay):
@@ -76,7 +76,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--giay", type=float, default=100)
     ap.add_argument("--so_file", type=int, default=40)
-    ap.add_argument("--ra", default=os.path.join(ROOT, "out", "p004", "moc_thoi_gian.jsonl"))
+    ap.add_argument("--ra", default=os.path.join(ROOT, "experiments", "P004", "moc_thoi_gian.jsonl"))
     ap.add_argument("--xem", action="store_true")
     a = ap.parse_args()
     man = json.load(open(os.path.join(ROOT, "bench", "manifests", "dev.json"), encoding="utf-8"))["tests"]
@@ -84,7 +84,7 @@ def main():
     kq = doc(a.ra, a.giay)
     if not a.xem:
         if not os.path.exists(SOLVER):
-            sys.exit("Không thấy %s. Hãy chạy bash out/chay_p004.sh một lần để biên dịch." % SOLVER)
+            sys.exit("Không thấy %s. Hãy biên dịch trước: make -C solver" % SOLVER)
         if shutil.which("caffeinate"):
             subprocess.Popen(["caffeinate", "-i", "-s", "-w", str(os.getpid())])
         con = [f for f in files if f not in kq]
