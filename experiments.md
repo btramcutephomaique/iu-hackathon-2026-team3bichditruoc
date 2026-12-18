@@ -12,6 +12,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S6_E001b, đi�
 | Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
 |---|---|---|---|---|---|---|---|
 | S6_E001 | v2 anh Binh seed1 4 luong | dev · 1 | HOÀN TÁC | 0.8194 | +0.0092 [+0.0004, +0.0202] | 40/40 | 5a8decb |
+| S6_E001 | v2 hop le hard e0.1 | hard · 0.1 | ĐẠT | 0.7612 | — | 81/81 | 2b7482c |
 | S6_E001b | v2 anh Binh seed2 4 luong | dev · 1 | GIỮ | 0.8230 | +0.0128 [+0.0043, +0.0233] | 40/40 | 5a8decb (dirty) |
 <!-- SUMMARY:END -->
 
@@ -56,7 +57,9 @@ Ngày 2026-12-18, nhánh `research/s6` tạo từ `5a8decb` (đóng phiên 5).
 
 "CPU" của v2 đo bằng `clock()`, trên Windows là giờ thật, nên không phát hiện được máy ngủ (sửa ở bước 1). Hai seed khác nhau ở 8/40 file, mỗi file ±1 bộ: `set_000253` 23/22, `000869` 23/24, `000746` 30/31, `000638` 17/18, `000330` 30/29, `000678` 34/35, `000207` 18/19, `000681` 26/27 (n_ub 22–43; không file n_ub ≤ 16 nào lệch).
 
-Kết luận Bước 0: nhận v2 làm baseline phiên 6 (hai seed đều ≥ S4_E008, một seed qua ngưỡng). Kiểm hợp lệ `hard` (gồm 45 `extra`) ở effort 0,1: xem bên dưới.
+**Kiểm hợp lệ `hard` effort 0,1** (`experiments/S6_E001/result_hard.json`, exe `out/s6/base.exe` = v2 vá, `--threads 4`, `--jobs 1`, seed 1, commit `2b7482c`): **ĐẠT, 81/81 hợp lệ**, điểm TB 0,7612 (extra 45/45: 0,7082; official nặng 16/16: 0,7926; tile_cases 20/20: 0,8553). Giờ thật TB 9,1 · lớn nhất 10,1 s / "CPU" (= giờ thật) TB 9,1 · lớn nhất 10,1 s; 4 luồng. Khe nhỏ nhất 1,0005 mm. Nhóm yếu: `extra:concave` 0,506, `tiny_huge` 0,625, `circles_only` 0,643. Không so được với mốc `hard_e1` (S4_E001, e1.0). `hard`/`extra` ở effort 1.0 để dành mốc cuối phiên.
+
+Kết luận Bước 0: nhận v2 làm baseline phiên 6 (hai seed dev e1.0 đều ≥ S4_E008, một seed qua ngưỡng; hard e0,1 81/81 hợp lệ).
 
 ## Mốc
 
