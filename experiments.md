@@ -14,6 +14,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S6_E001b, đi�
 | S6_E001 | v2 anh Binh seed1 4 luong | dev · 1 | HOÀN TÁC | 0.8194 | +0.0092 [+0.0004, +0.0202] | 40/40 | 5a8decb |
 | S6_E001 | v2 hop le hard e0.1 | hard · 0.1 | ĐẠT | 0.7612 | — | 81/81 | 2b7482c |
 | S6_E001b | v2 anh Binh seed2 4 luong | dev · 1 | GIỮ | 0.8230 | +0.0128 [+0.0043, +0.0233] | 40/40 | 5a8decb (dirty) |
+| S6_E002 | van hanh seed1 | dev · 1 | HOÀN TÁC | 0.8202 | +0.0100 [+0.0018, +0.0203] | 40/40 | 4e80a16 |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất chính thức:** từ phiên 6 là block_solver v2 (`solver_cpp/`, commit gốc `72eb573` của anh Nguyễn Gia Bình + vá ghi file nguyên tử), 4 luồng, 100 s. Dev e1.0 hai seed: 0,8194 / 0,8230 (tổng n 827 / 831). S4_E008 (Rust, `solver/`) là bản tốt nhất cũ: dev e1.0 4 luồng 0,8102 (một seed). **Holdout chưa chạy** (suất còn nguyên).
@@ -24,6 +25,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S6_E001b, đi�
 
 | Mã | Tên | Verdict | Điểm TB dev trước → sau | Ghi chú 1 dòng |
 |---|---|---|---|---|
+| S6_E002 | vận hành (gác giờ, luồng, AVX2 lúc chạy, STATS) | chưa nhận (1 seed) | 0,8212 (TB 2 seed) → 0,8202 | CI [−0,0036, +0,0012]; mọi file trong khoảng 2 seed mốc |
 
 ### Không nên thử lại
 
@@ -70,6 +72,46 @@ _(chưa có; val/hard e1.0 và holdout chỉ chạy ở mốc cuối, chờ ngư
 _(chưa có)_
 
 ---
+
+### S6_E002 · Bước 1 vận hành: gác hạn giờ, giới hạn luồng, AVX2 chọn lúc chạy, STATS có t_best · CHƯA NHẬN (1 seed, cận dưới CI −0,0036 < −0,0025)
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-18 | ~2 giờ | `4e80a16` (`S6_E002`) | smoke e0.1 · dev 1.0 · seed 1 (seed 2 bỏ theo yêu cầu người dùng rút ngắn) | ~60 k |
+
+**Giả thuyết**
+- Nguồn: KICKSTART_S6 mục 3 bước 1; rủi ro S2–S6 trong `research/s6_v2_analysis.md`.
+- Giả thuyết: các thay đổi vận hành không đổi điểm (trong nhiễu) và loại rủi ro vượt giờ, CPU lạ, container ít CPU.
+- Phản biện: bỏ `-march=native` làm chậm lõi (tự động véc-tơ hóa AVX2 ở chỗ khác ngoài `pole_loss`), có thể mất 1–2 bộ/40.
+- Dự đoán và điều kiện nhận (PROTOCOL 5b/5c): cận dưới CI ≥ −0,0025, không test xấu mới, 40/40 hợp lệ.
+
+**Thay đổi** (một gói vận hành, không đổi thuật toán)
+- `solver_cpp/runtime.hpp` (mới), `block_solver.cpp`, `engine.hpp`: người gác `_Exit` ở T_end + 8 s (≤ 116 s) sau khi lấy khóa ghi file; luồng = min(`--threads` hoặc 8, CPU theo affinity/cgroup); build không `-march=native`, `pole_loss` chọn AVX2+FMA lúc chạy; STATS có `work` (số lần đánh giá vị trí), CPU thật, `deadline_hit` (người gác bắn), `wall_s`, `t_best`, `hist`. `bench.py` lưu thêm trường `stats`.
+- Kiểm tay: bản cài treo giả (`-DS6_TEST_HANG`) thoát ở 11,0 s với T_end 3 s, file hợp lệ n = 15; `start /affinity 3` → 2 luồng; thông lượng đo xen kẽ cặp (12 file × 2 lượt, 1 luồng): bản chung 0,975–0,987× native, bản `x86-64-v3` ≈ native (đo theo lô trước đó nhiễu ±15 %, không dùng).
+
+**Kết quả** (`experiments/S6_E002/result_dev.json`, `verdict_dev.json`)
+
+| Chỉ số | Mốc v2 (S6_E001, 2 seed) | S6_E002 (1 seed) | Δ |
+|---|---|---|---|
+| Tổng n | 827 / 831 | 827 | |
+| Điểm TB n/n_ub | 0,8194 / 0,8230 (gộp 0,8212) | 0,8202 | −0,0010 so với TB 2 seed, CI95 [−0,0036, +0,0012] |
+| Ghép cặp so TB 2 seed: tăng / bằng / giảm | | 2 / 32 / 6 | mọi file lệch đều là ±0,5 bộ ở 8 file vốn dao động giữa 2 seed mốc |
+| So từng seed mốc | | +0,0007 [−0,0015, +0,0040] 1/38/1 (seed 1); −0,0028 [−0,0071, +0,0003] 1/34/5 (seed 2) | |
+| Hợp lệ · khe nhỏ nhất · người gác bắn | 40/40 · 1,0005 | 40/40 · 1,0005 · 0/40 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 4 luồng) | 100,1 · 100,1 / (clock = giờ thật) | 100,1 · 100,1 / 385,5 · 398,7 | CPU thật nay đo được (≈ 3,9 nhân) |
+
+**Phân bố `t_best` (S6_E002, 40 file dev, e1.0)** — dữ liệu cho bước 2 (`out/s6/tbest.py`):
+- t_best/T_end: trung vị 0,20, p75 0,41, p90 0,45, lớn nhất 0,72. Nguồn lần cải thiện cuối: legacy 17/40, tách n+1 15/40, lát khối 7/40, tách tiếp 1/40.
+- Nếu dừng ở 50 % T_end: mất 3 bộ (3 file: `set_000158` 29 ở 71,7 s, `set_000753` 23 ở 68,5 s, `set_000943` 16 ở 55,7 s); ở 70 %: mất 1; ở 80 %: mất 0. Dừng ở 40 % mất 15 (pha khối kết thúc ở 0,4·T_end).
+- → Pha n+1 (60 % giờ) thêm bộ sau 50 % giờ ở đúng 3/40 file: xác nhận ở e1.0 nhận định của P003.
+
+**Quyết định**
+- Luật nhận thay đổi vận hành (PROTOCOL 5b/5c): cận dưới CI −0,0036 < −0,0025 ⇒ **chưa nhận** theo số. `seed_verdict.py` (A = 1 seed lặp đôi): `VERDICT: HOÀN TÁC (do lech trung binh -0.0010 khong duong)`.
+- Lưu ý: chỉ 1 seed nên CI chứa cả nhiễu seed của ứng viên; cả 40 file đều nằm trong khoảng [min, max] của 2 seed mốc. Chờ người dùng chọn: chạy seed 2 (~67 phút) hay quyết định khác.
+
+**Ý tưởng tiếp**
+- B1 dừng sớm: luật "dừng khi t ≥ 0,8·T_end" mất 0 bộ trên 40 file; "t ≥ 0,6 T và không cải thiện trong 0,15 T" mất 2 bộ, giờ TB 0,60 T.
+- Legacy là nguồn cuối ở 17/40 file: khối + n+1 không vượt được lời giải legacy ở gần nửa số file.
 
 ## Mẫu một mục thí nghiệm (sao chép, điền, đặt mục mới nhất lên trên cùng, ngay dưới đường kẻ này)
 

@@ -1,0 +1,37 @@
+{
+ "a": [
+  "experiments/S6_E002/result_dev.json",
+  "experiments/S6_E002/result_dev.json"
+ ],
+ "b": [
+  "experiments/S6_E001/result_dev.json",
+  "experiments/S6_E001b/result_dev.json"
+ ],
+ "score_a": 0.8201550047476965,
+ "score_b": 0.8211903823909329,
+ "compare": {
+  "n_common": 40,
+  "wins": 2,
+  "ties": 32,
+  "losses": 6,
+  "mean_delta": -0.0010353776432365006,
+  "ci_low": -0.0036108965177220464,
+  "ci_high": 0.0011997408499012344,
+  "new_bad": [],
+  "win_tests": [
+   "dataset/official/train/set_000253.json",
+   "dataset/official/train/set_000869.json"
+  ],
+  "loss_tests": [
+   "dataset/official/train/set_000746.json",
+   "dataset/official/train/set_000638.json",
+   "dataset/official/train/set_000330.json",
+   "dataset/official/train/set_000678.json",
+   "dataset/official/train/set_000207.json",
+   "dataset/official/train/set_000681.json"
+  ]
+ },
+ "noise_margin": 0.0025,
+ "verdict": "HOÀN TÁC",
+ "reason": "do lech trung binh -0.0010 khong duong"
+}
