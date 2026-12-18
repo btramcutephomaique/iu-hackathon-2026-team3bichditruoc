@@ -25,7 +25,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S6_E001b, đi�
 
 | Mã | Tên | Verdict | Điểm TB dev trước → sau | Ghi chú 1 dòng |
 |---|---|---|---|---|
-| S6_E002 | vận hành (gác giờ, luồng, AVX2 lúc chạy, STATS) | chưa nhận (1 seed) | 0,8212 (TB 2 seed) → 0,8202 | CI [−0,0036, +0,0012]; mọi file trong khoảng 2 seed mốc |
+| S6_E002 | vận hành (gác giờ, luồng, AVX2 lúc chạy, STATS) | giữ vì an toàn (số chưa đủ luật, 1 seed) | 0,8212 (TB 2 seed) → 0,8202 | CI [−0,0036, +0,0012]; mọi file trong khoảng 2 seed mốc |
 
 ### Không nên thử lại
 
@@ -73,7 +73,7 @@ _(chưa có)_
 
 ---
 
-### S6_E002 · Bước 1 vận hành: gác hạn giờ, giới hạn luồng, AVX2 chọn lúc chạy, STATS có t_best · CHƯA NHẬN (1 seed, cận dưới CI −0,0036 < −0,0025)
+### S6_E002 · Bước 1 vận hành: gác hạn giờ, giới hạn luồng, AVX2 chọn lúc chạy, STATS có t_best · GIỮ vì an toàn (số chưa đủ luật: 1 seed, cận dưới CI −0,0036 < −0,0025)
 
 | Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
 |---|---|---|---|---|
@@ -107,7 +107,8 @@ _(chưa có)_
 
 **Quyết định**
 - Luật nhận thay đổi vận hành (PROTOCOL 5b/5c): cận dưới CI −0,0036 < −0,0025 ⇒ **chưa nhận** theo số. `seed_verdict.py` (A = 1 seed lặp đôi): `VERDICT: HOÀN TÁC (do lech trung binh -0.0010 khong duong)`.
-- Lưu ý: chỉ 1 seed nên CI chứa cả nhiễu seed của ứng viên; cả 40 file đều nằm trong khoảng [min, max] của 2 seed mốc. Chờ người dùng chọn: chạy seed 2 (~67 phút) hay quyết định khác.
+- Lưu ý: chỉ 1 seed nên CI chứa cả nhiễu seed của ứng viên; cả 40 file đều nằm trong khoảng [min, max] của 2 seed mốc.
+- Quyết định (người dùng yêu cầu rút ngắn và làm tiếp đến bước 3): **giữ** gói vận hành làm nền cho bước 2–3, vì là yêu cầu an toàn nộp bài và không đổi thuật toán; ghi rõ là verdict số chưa đạt. Mốc so sánh điểm vẫn là cặp S6_E001/S6_E001b (cùng thuật toán).
 
 **Ý tưởng tiếp**
 - B1 dừng sớm: luật "dừng khi t ≥ 0,8·T_end" mất 0 bộ trên 40 file; "t ≥ 0,6 T và không cải thiện trong 0,15 T" mất 2 bộ, giờ TB 0,60 T.
