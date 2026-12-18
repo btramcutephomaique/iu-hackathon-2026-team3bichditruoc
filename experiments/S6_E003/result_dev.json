@@ -1,0 +1,1562 @@
+{
+ "label": "dev",
+ "kind": "decision",
+ "created": "2026-12-19 00:26:29",
+ "exp": "S6_E003",
+ "title": "them khoi khi ket seed1",
+ "git_commit": "12c3023",
+ "git_dirty": false,
+ "solver": "out/s6/e004.exe --threads 4 --set more=1",
+ "effort": 1.0,
+ "seed": 1,
+ "jobs": 1,
+ "time_limit": 120,
+ "early_stopped": false,
+ "tests": {
+  "dataset/official/train/set_000284.json": {
+   "test": "dataset/official/train/set_000284.json",
+   "status": "ok",
+   "n": 23,
+   "WA": 1823585.1586025022,
+   "n_ub": 28,
+   "score": 0.8214285714285714,
+   "weight": 20.0,
+   "tail": false,
+   "group": "",
+   "time": 100.05036187171936,
+   "cpu_s": 395.41,
+   "work": 128028934,
+   "deadline_hit": false,
+   "min_gap": 1.000579110926219,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.04,
+    "t_end": 100.0,
+    "n": 23,
+    "t_best": 41.61,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+    "hist": [
+     [
+      2.2,
+      21
+     ],
+     [
+      20.0,
+      22
+     ],
+     [
+      41.6,
+      23
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000876.json": {
+   "test": "dataset/official/train/set_000876.json",
+   "status": "ok",
+   "n": 13,
+   "WA": 1641820.55021,
+   "n_ub": 15,
+   "score": 0.8666666666666667,
+   "weight": 73.0,
+   "tail": false,
+   "group": "",
+   "time": 100.06288242340088,
+   "cpu_s": 397.09,
+   "work": 143225777,
+   "deadline_hit": false,
+   "min_gap": 1.0005235832176878,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.05,
+    "t_end": 100.0,
+    "n": 13,
+    "t_best": 40.49,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "tach n+1 tu khoi m=1 don",
+    "hist": [
+     [
+      3.5,
+      12
+     ],
+     [
+      40.5,
+      13
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000362.json": {
+   "test": "dataset/official/train/set_000362.json",
+   "status": "ok",
+   "n": 9,
+   "WA": 2248496.241632998,
+   "n_ub": 11,
+   "score": 0.8181818181818182,
+   "weight": 28.0,
+   "tail": false,
+   "group": "",
+   "time": 100.0758650302887,
+   "cpu_s": 391.16,
+   "work": 177893537,
+   "deadline_hit": false,
+   "min_gap": 1.0005009999858885,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.06,
+    "t_end": 100.0,
+    "n": 9,
+    "t_best": 3.93,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      3.9,
+      9
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000350.json": {
+   "test": "dataset/official/train/set_000350.json",
+   "status": "ok",
+   "n": 9,
+   "WA": 2286809.443782001,
+   "n_ub": 12,
+   "score": 0.75,
+   "weight": 34.0,
+   "tail": false,
+   "group": "",
+   "time": 100.08035326004028,
+   "cpu_s": 390.16,
+   "work": 115369762,
+   "deadline_hit": false,
+   "min_gap": 1.0005009999919139,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.07,
+    "t_end": 100.0,
+    "n": 9,
+    "t_best": 4.01,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      4.0,
+      9
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000711.json": {
+   "test": "dataset/official/train/set_000711.json",
+   "status": "ok",
+   "n": 27,
+   "WA": 1708787.2407029988,
+   "n_ub": 33,
+   "score": 0.8181818181818182,
+   "weight": 29.0,
+   "tail": false,
+   "group": "",
+   "time": 100.05400228500366,
+   "cpu_s": 389.77,
+   "work": 172438036,
+   "deadline_hit": false,
+   "min_gap": 1.0005009999899812,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.04,
+    "t_end": 100.0,
+    "n": 27,
+    "t_best": 3.79,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      3.8,
+      27
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000400.json": {
+   "test": "dataset/official/train/set_000400.json",
+   "status": "ok",
+   "n": 29,
+   "WA": 1929931.9666024996,
+   "n_ub": 36,
+   "score": 0.8055555555555556,
+   "weight": 24.0,
+   "tail": false,
+   "group": "",
+   "time": 100.03796052932739,
+   "cpu_s": 392.52,
+   "work": 204231159,
+   "deadline_hit": false,
+   "min_gap": 1.000500999999531,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.03,
+    "t_end": 100.0,
+    "n": 29,
+    "t_best": 4.2,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      4.2,
+      29
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000341.json": {
+   "test": "dataset/official/train/set_000341.json",
+   "status": "ok",
+   "n": 8,
+   "WA": 2173625.906556,
+   "n_ub": 10,
+   "score": 0.8,
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:max log_reflex",
+   "time": 100.08764123916626,
+   "cpu_s": 391.02,
+   "work": 150636909,
+   "deadline_hit": false,
+   "min_gap": 1.0005009999554204,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.07,
+    "t_end": 100.0,
+    "n": 8,
+    "t_best": 4.64,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      4.6,
+      8
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000900.json": {
+   "test": "dataset/official/train/set_000900.json",
+   "status": "ok",
+   "n": 17,
+   "WA": 1525574.9703355012,
+   "n_ub": 20,
+   "score": 0.85,
+   "weight": 47.0,
+   "tail": false,
+   "group": "",
+   "time": 100.07224941253662,
+   "cpu_s": 390.22,
+   "work": 145897442,
+   "deadline_hit": false,
+   "min_gap": 1.000682605726646,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.06,
+    "t_end": 100.0,
+    "n": 17,
+    "t_best": 40.01,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "lat khoi m=1",
+    "hist": [
+     [
+      3.9,
+      16
+     ],
+     [
+      40.0,
+      17
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000158.json": {
+   "test": "dataset/official/train/set_000158.json",
+   "status": "ok",
+   "n": 29,
+   "WA": 1452918.9101520004,
+   "n_ub": 34,
+   "score": 0.8529411764705882,
+   "weight": 27.0,
+   "tail": false,
+   "group": "",
+   "time": 100.04577159881592,
+   "cpu_s": 391.67,
+   "work": 131019847,
+   "deadline_hit": false,
+   "min_gap": 1.0005710273553843,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.03,
+    "t_end": 100.0,
+    "n": 29,
+    "t_best": 76.54,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "tach tiep tu loi giai gan kha thi",
+    "hist": [
+     [
+      3.5,
+      26
+     ],
+     [
+      20.0,
+      28
+     ],
+     [
+      76.5,
+      29
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000096.json": {
+   "test": "dataset/official/train/set_000096.json",
+   "status": "ok",
+   "n": 6,
+   "WA": 2121490.474974001,
+   "n_ub": 7,
+   "score": 0.8571428571428571,
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:min log_n_ub",
+   "time": 100.06955313682556,
+   "cpu_s": 396.14,
+   "work": 171631904,
+   "deadline_hit": false,
+   "min_gap": 1.000976493956499,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.06,
+    "t_end": 100.0,
+    "n": 6,
+    "t_best": 20.01,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "lat khoi m=2",
+    "hist": [
+     [
+      3.6,
+      5
+     ],
+     [
+      20.0,
+      6
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000968.json": {
+   "test": "dataset/official/train/set_000968.json",
+   "status": "ok",
+   "n": 8,
+   "WA": 1841555.0290120002,
+   "n_ub": 10,
+   "score": 0.8,
+   "weight": 41.0,
+   "tail": false,
+   "group": "",
+   "time": 100.07605457305908,
+   "cpu_s": 393.7,
+   "work": 127704409,
+   "deadline_hit": false,
+   "min_gap": 1.000799860528262,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.06,
+    "t_end": 100.0,
+    "n": 8,
+    "t_best": 41.88,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "tach n+1 tu khoi m=2 don +manh nho sau",
+    "hist": [
+     [
+      3.9,
+      7
+     ],
+     [
+      41.9,
+      8
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000253.json": {
+   "test": "dataset/official/train/set_000253.json",
+   "status": "ok",
+   "n": 23,
+   "WA": 1826153.5968694985,
+   "n_ub": 28,
+   "score": 0.8214285714285714,
+   "weight": 11.0,
+   "tail": false,
+   "group": "",
+   "time": 100.06030130386353,
+   "cpu_s": 391.56,
+   "work": 96881284,
+   "deadline_hit": false,
+   "min_gap": 1.000597065372504,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.05,
+    "t_end": 100.0,
+    "n": 23,
+    "t_best": 40.4,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "tach n+1 tu khoi m=2 pair",
+    "hist": [
+     [
+      3.8,
+      21
+     ],
+     [
+      20.0,
+      22
+     ],
+     [
+      40.4,
+      23
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000869.json": {
+   "test": "dataset/official/train/set_000869.json",
+   "status": "ok",
+   "n": 23,
+   "WA": 2051925.2648290014,
+   "n_ub": 29,
+   "score": 0.7931034482758621,
+   "weight": 33.0,
+   "tail": false,
+   "group": "",
+   "time": 100.06050300598145,
+   "cpu_s": 393.47,
+   "work": 164539930,
+   "deadline_hit": false,
+   "min_gap": 1.0005009999513277,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.05,
+    "t_end": 100.0,
+    "n": 23,
+    "t_best": 4.77,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      4.8,
+      23
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000707.json": {
+   "test": "dataset/official/train/set_000707.json",
+   "status": "ok",
+   "n": 34,
+   "WA": 1394827.1643910017,
+   "n_ub": 40,
+   "score": 0.85,
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:min log_reflex",
+   "time": 100.09193968772888,
+   "cpu_s": 395.92,
+   "work": 190038351,
+   "deadline_hit": false,
+   "min_gap": 1.000922561623827,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.06,
+    "t_end": 100.0,
+    "n": 34,
+    "t_best": 20.01,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "lat khoi m=2",
+    "hist": [
+     [
+      3.7,
+      33
+     ],
+     [
+      20.0,
+      34
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000352.json": {
+   "test": "dataset/official/train/set_000352.json",
+   "status": "ok",
+   "n": 34,
+   "WA": 2030817.8047879972,
+   "n_ub": 43,
+   "score": 0.7906976744186046,
+   "weight": 1.0,
+   "tail": false,
+   "group": "",
+   "time": 100.04872488975525,
+   "cpu_s": 395.88,
+   "work": 200961488,
+   "deadline_hit": false,
+   "min_gap": 1.0005009999968024,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.04,
+    "t_end": 100.0,
+    "n": 34,
+    "t_best": 3.79,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      3.8,
+      34
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000791.json": {
+   "test": "dataset/official/train/set_000791.json",
+   "status": "ok",
+   "n": 7,
+   "WA": 1737093.5003540013,
+   "n_ub": 8,
+   "score": 0.875,
+   "weight": 13.0,
+   "tail": false,
+   "group": "",
+   "time": 100.07502818107605,
+   "cpu_s": 393.02,
+   "work": 135712133,
+   "deadline_hit": false,
+   "min_gap": 1.0005191094310883,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.06,
+    "t_end": 100.0,
+    "n": 7,
+    "t_best": 63.93,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "tach tiep tu loi giai gan kha thi",
+    "hist": [
+     [
+      3.5,
+      6
+     ],
+     [
+      63.9,
+      7
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000000.json": {
+   "test": "dataset/official/train/set_000000.json",
+   "status": "ok",
+   "n": 30,
+   "WA": 1472150.6739450013,
+   "n_ub": 35,
+   "score": 0.8571428571428571,
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:min types",
+   "time": 100.03316116333008,
+   "cpu_s": 395.95,
+   "work": 147289583,
+   "deadline_hit": false,
+   "min_gap": 1.0012211058269695,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.02,
+    "t_end": 100.0,
+    "n": 30,
+    "t_best": 20.01,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "lat khoi m=4",
+    "hist": [
+     [
+      3.8,
+      29
+     ],
+     [
+      20.0,
+      30
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000250.json": {
+   "test": "dataset/official/train/set_000250.json",
+   "status": "ok",
+   "n": 35,
+   "WA": 1501421.5394625012,
+   "n_ub": 42,
+   "score": 0.8333333333333334,
+   "weight": 5.0,
+   "tail": false,
+   "group": "",
+   "time": 100.06978845596313,
+   "cpu_s": 394.58,
+   "work": 150110975,
+   "deadline_hit": false,
+   "min_gap": 1.0005441543329825,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.06,
+    "t_end": 100.0,
+    "n": 35,
+    "t_best": 20.02,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "lat khoi m=2",
+    "hist": [
+     [
+      4.0,
+      32
+     ],
+     [
+      20.0,
+      35
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000136.json": {
+   "test": "dataset/official/train/set_000136.json",
+   "status": "ok",
+   "n": 29,
+   "WA": 1564179.7448695013,
+   "n_ub": 35,
+   "score": 0.8285714285714286,
+   "weight": 22.0,
+   "tail": false,
+   "group": "",
+   "time": 100.04634094238281,
+   "cpu_s": 395.84,
+   "work": 175729141,
+   "deadline_hit": false,
+   "min_gap": 1.0012306481076112,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.03,
+    "t_end": 100.0,
+    "n": 29,
+    "t_best": 20.01,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "lat khoi m=2",
+    "hist": [
+     [
+      3.5,
+      28
+     ],
+     [
+      20.0,
+      29
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000746.json": {
+   "test": "dataset/official/train/set_000746.json",
+   "status": "ok",
+   "n": 30,
+   "WA": 1629501.269460001,
+   "n_ub": 36,
+   "score": 0.8333333333333334,
+   "weight": 10.0,
+   "tail": false,
+   "group": "",
+   "time": 100.03505063056946,
+   "cpu_s": 389.42,
+   "work": 137113139,
+   "deadline_hit": false,
+   "min_gap": 1.0009890074011025,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.02,
+    "t_end": 100.0,
+    "n": 30,
+    "t_best": 23.51,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "tach n+1 tu khoi m=4 pair",
+    "hist": [
+     [
+      3.0,
+      28
+     ],
+     [
+      20.0,
+      29
+     ],
+     [
+      23.5,
+      30
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000405.json": {
+   "test": "dataset/official/train/set_000405.json",
+   "status": "ok",
+   "n": 13,
+   "WA": 1738001.0134199997,
+   "n_ub": 16,
+   "score": 0.8125,
+   "weight": 37.0,
+   "tail": false,
+   "group": "",
+   "time": 100.06274032592773,
+   "cpu_s": 397.03,
+   "work": 169454159,
+   "deadline_hit": false,
+   "min_gap": 1.0018472044187594,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.05,
+    "t_end": 100.0,
+    "n": 13,
+    "t_best": 40.26,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "tach n+1 tu khoi m=2 pair +manh nho sau",
+    "hist": [
+     [
+      3.4,
+      12
+     ],
+     [
+      40.3,
+      13
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000260.json": {
+   "test": "dataset/official/train/set_000260.json",
+   "status": "ok",
+   "n": 26,
+   "WA": 1584192.6618269999,
+   "n_ub": 31,
+   "score": 0.8387096774193549,
+   "weight": 17.0,
+   "tail": false,
+   "group": "",
+   "time": 100.0461847782135,
+   "cpu_s": 396.0,
+   "work": 126482161,
+   "deadline_hit": false,
+   "min_gap": 1.0022808357571116,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.03,
+    "t_end": 100.0,
+    "n": 26,
+    "t_best": 40.68,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "tach n+1 tu loi giai n +manh nho sau",
+    "hist": [
+     [
+      3.0,
+      24
+     ],
+     [
+      20.0,
+      25
+     ],
+     [
+      40.7,
+      26
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000638.json": {
+   "test": "dataset/official/train/set_000638.json",
+   "status": "ok",
+   "n": 18,
+   "WA": 1646306.7211620007,
+   "n_ub": 22,
+   "score": 0.8181818181818182,
+   "weight": 15.0,
+   "tail": false,
+   "group": "",
+   "time": 100.07735681533813,
+   "cpu_s": 394.59,
+   "work": 148757519,
+   "deadline_hit": false,
+   "min_gap": 1.0077837879780231,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.06,
+    "t_end": 100.0,
+    "n": 18,
+    "t_best": 72.01,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "lat khoi m=1",
+    "hist": [
+     [
+      3.5,
+      17
+     ],
+     [
+      72.0,
+      18
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000251.json": {
+   "test": "dataset/official/train/set_000251.json",
+   "status": "ok",
+   "n": 25,
+   "WA": 1796882.4489999954,
+   "n_ub": 31,
+   "score": 0.8064516129032258,
+   "weight": 24.0,
+   "tail": false,
+   "group": "",
+   "time": 100.03235340118408,
+   "cpu_s": 395.55,
+   "work": 197760751,
+   "deadline_hit": false,
+   "min_gap": 1.0005009999713366,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.02,
+    "t_end": 100.0,
+    "n": 25,
+    "t_best": 3.54,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      3.5,
+      25
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000961.json": {
+   "test": "dataset/official/train/set_000961.json",
+   "status": "ok",
+   "n": 18,
+   "WA": 1473088.4497170001,
+   "n_ub": 21,
+   "score": 0.8571428571428571,
+   "weight": 19.0,
+   "tail": false,
+   "group": "",
+   "time": 100.04691529273987,
+   "cpu_s": 395.61,
+   "work": 151604279,
+   "deadline_hit": false,
+   "min_gap": 1.0009131207881126,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.04,
+    "t_end": 100.0,
+    "n": 18,
+    "t_best": 20.01,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "lat khoi m=3",
+    "hist": [
+     [
+      3.0,
+      17
+     ],
+     [
+      20.0,
+      18
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000943.json": {
+   "test": "dataset/official/train/set_000943.json",
+   "status": "ok",
+   "n": 16,
+   "WA": 1878635.757215999,
+   "n_ub": 20,
+   "score": 0.8,
+   "weight": 87.0,
+   "tail": false,
+   "group": "",
+   "time": 100.05156993865967,
+   "cpu_s": 397.97,
+   "work": 111610043,
+   "deadline_hit": false,
+   "min_gap": 1.0111769419127012,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.04,
+    "t_end": 100.0,
+    "n": 16,
+    "t_best": 40.01,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "lat khoi m=1",
+    "hist": [
+     [
+      4.1,
+      15
+     ],
+     [
+      40.0,
+      16
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000107.json": {
+   "test": "dataset/official/train/set_000107.json",
+   "status": "ok",
+   "n": 31,
+   "WA": 1713615.4967550002,
+   "n_ub": 38,
+   "score": 0.8157894736842105,
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:min pieces",
+   "time": 100.03625535964966,
+   "cpu_s": 396.5,
+   "work": 158591718,
+   "deadline_hit": false,
+   "min_gap": 1.0005009999999928,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.03,
+    "t_end": 100.0,
+    "n": 31,
+    "t_best": 3.06,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      3.1,
+      31
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000015.json": {
+   "test": "dataset/official/train/set_000015.json",
+   "status": "ok",
+   "n": 10,
+   "WA": 1941544.3737499984,
+   "n_ub": 12,
+   "score": 0.8333333333333334,
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:max pieces",
+   "time": 100.06403160095215,
+   "cpu_s": 394.28,
+   "work": 152170735,
+   "deadline_hit": false,
+   "min_gap": 1.0005009999997583,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.05,
+    "t_end": 100.0,
+    "n": 10,
+    "t_best": 3.14,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      3.1,
+      10
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000061.json": {
+   "test": "dataset/official/train/set_000061.json",
+   "status": "ok",
+   "n": 13,
+   "WA": 2022736.5403985009,
+   "n_ub": 16,
+   "score": 0.8125,
+   "weight": 28.0,
+   "tail": false,
+   "group": "",
+   "time": 100.0412929058075,
+   "cpu_s": 392.0,
+   "work": 146344470,
+   "deadline_hit": false,
+   "min_gap": 1.000502430160824,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.03,
+    "t_end": 100.0,
+    "n": 13,
+    "t_best": 3.67,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      3.7,
+      13
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000376.json": {
+   "test": "dataset/official/train/set_000376.json",
+   "status": "ok",
+   "n": 37,
+   "WA": 1543844.8660120014,
+   "n_ub": 44,
+   "score": 0.8409090909090909,
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:max log_n_ub",
+   "time": 100.03662371635437,
+   "cpu_s": 397.48,
+   "work": 194078144,
+   "deadline_hit": false,
+   "min_gap": 1.000677018442521,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.03,
+    "t_end": 100.0,
+    "n": 37,
+    "t_best": 20.65,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "tach n+1 tu khoi m=3 don",
+    "hist": [
+     [
+      3.1,
+      35
+     ],
+     [
+      20.0,
+      36
+     ],
+     [
+      20.7,
+      37
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000753.json": {
+   "test": "dataset/official/train/set_000753.json",
+   "status": "ok",
+   "n": 23,
+   "WA": 1453363.060694999,
+   "n_ub": 27,
+   "score": 0.8518518518518519,
+   "weight": 40.0,
+   "tail": false,
+   "group": "",
+   "time": 100.05229878425598,
+   "cpu_s": 398.52,
+   "work": 146072990,
+   "deadline_hit": false,
+   "min_gap": 1.0006907776587943,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.04,
+    "t_end": 100.0,
+    "n": 23,
+    "t_best": 89.24,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "tach tiep tu loi giai gan kha thi",
+    "hist": [
+     [
+      3.4,
+      22
+     ],
+     [
+      89.2,
+      23
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000330.json": {
+   "test": "dataset/official/train/set_000330.json",
+   "status": "ok",
+   "n": 29,
+   "WA": 1852698.3336355016,
+   "n_ub": 36,
+   "score": 0.8055555555555556,
+   "weight": 17.0,
+   "tail": false,
+   "group": "",
+   "time": 100.09120440483093,
+   "cpu_s": 390.38,
+   "work": 128743549,
+   "deadline_hit": false,
+   "min_gap": 1.000500999947576,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.08,
+    "t_end": 100.0,
+    "n": 29,
+    "t_best": 3.11,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      3.1,
+      29
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000139.json": {
+   "test": "dataset/official/train/set_000139.json",
+   "status": "ok",
+   "n": 14,
+   "WA": 1579032.3459559986,
+   "n_ub": 16,
+   "score": 0.875,
+   "weight": 43.0,
+   "tail": false,
+   "group": "",
+   "time": 100.06800603866577,
+   "cpu_s": 357.41,
+   "work": 109082719,
+   "deadline_hit": false,
+   "min_gap": 1.0006495550324555,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.06,
+    "t_end": 100.0,
+    "n": 14,
+    "t_best": 40.41,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "tach n+1 tu khoi m=1 don",
+    "hist": [
+     [
+      4.4,
+      13
+     ],
+     [
+      40.4,
+      14
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000664.json": {
+   "test": "dataset/official/train/set_000664.json",
+   "status": "ok",
+   "n": 13,
+   "WA": 1835337.3898105007,
+   "n_ub": 16,
+   "score": 0.8125,
+   "weight": 41.0,
+   "tail": false,
+   "group": "",
+   "time": 100.13317346572876,
+   "cpu_s": 380.97,
+   "work": 102729886,
+   "deadline_hit": false,
+   "min_gap": 1.0005009999999288,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.11,
+    "t_end": 100.0,
+    "n": 13,
+    "t_best": 4.85,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      4.9,
+      13
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000912.json": {
+   "test": "dataset/official/train/set_000912.json",
+   "status": "ok",
+   "n": 10,
+   "WA": 2306708.330070002,
+   "n_ub": 13,
+   "score": 0.7692307692307693,
+   "weight": 18.0,
+   "tail": false,
+   "group": "",
+   "time": 100.06635642051697,
+   "cpu_s": 390.14,
+   "work": 115156345,
+   "deadline_hit": false,
+   "min_gap": 1.000549549265861,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.05,
+    "t_end": 100.0,
+    "n": 10,
+    "t_best": 4.34,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      4.3,
+      10
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000678.json": {
+   "test": "dataset/official/train/set_000678.json",
+   "status": "ok",
+   "n": 34,
+   "WA": 2037959.5059439987,
+   "n_ub": 43,
+   "score": 0.7906976744186046,
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:max max_piece_frac",
+   "time": 100.04407548904419,
+   "cpu_s": 386.95,
+   "work": 142322836,
+   "deadline_hit": false,
+   "min_gap": 1.0094609363851725,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.03,
+    "t_end": 100.0,
+    "n": 34,
+    "t_best": 20.01,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "lat khoi m=2",
+    "hist": [
+     [
+      4.4,
+      33
+     ],
+     [
+      20.0,
+      34
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000297.json": {
+   "test": "dataset/official/train/set_000297.json",
+   "status": "ok",
+   "n": 17,
+   "WA": 1893547.497323499,
+   "n_ub": 21,
+   "score": 0.8095238095238095,
+   "weight": 35.0,
+   "tail": false,
+   "group": "",
+   "time": 100.05571174621582,
+   "cpu_s": 385.38,
+   "work": 90871517,
+   "deadline_hit": false,
+   "min_gap": 1.0022898932194435,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.04,
+    "t_end": 100.0,
+    "n": 17,
+    "t_best": 20.01,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "lat khoi m=2",
+    "hist": [
+     [
+      6.2,
+      16
+     ],
+     [
+      20.0,
+      17
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000207.json": {
+   "test": "dataset/official/train/set_000207.json",
+   "status": "ok",
+   "n": 19,
+   "WA": 1881262.3725639973,
+   "n_ub": 24,
+   "score": 0.7916666666666666,
+   "weight": 32.0,
+   "tail": false,
+   "group": "",
+   "time": 100.05146527290344,
+   "cpu_s": 393.47,
+   "work": 177943778,
+   "deadline_hit": false,
+   "min_gap": 1.004224463406167,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.04,
+    "t_end": 100.0,
+    "n": 19,
+    "t_best": 72.01,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "lat khoi m=1",
+    "hist": [
+     [
+      4.3,
+      18
+     ],
+     [
+      72.0,
+      19
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000681.json": {
+   "test": "dataset/official/train/set_000681.json",
+   "status": "ok",
+   "n": 27,
+   "WA": 1657207.2112560002,
+   "n_ub": 33,
+   "score": 0.8181818181818182,
+   "weight": 20.0,
+   "tail": false,
+   "group": "",
+   "time": 100.05086731910706,
+   "cpu_s": 394.27,
+   "work": 159000454,
+   "deadline_hit": false,
+   "min_gap": 1.0006375006744541,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.04,
+    "t_end": 100.0,
+    "n": 27,
+    "t_best": 72.01,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "lat khoi m=1",
+    "hist": [
+     [
+      4.5,
+      26
+     ],
+     [
+      72.0,
+      27
+     ]
+    ]
+   }
+  },
+  "dataset/official/train/set_000004.json": {
+   "test": "dataset/official/train/set_000004.json",
+   "status": "ok",
+   "n": 13,
+   "WA": 2248520.4607540024,
+   "n_ub": 17,
+   "score": 0.7647058823529411,
+   "weight": 1.0,
+   "tail": true,
+   "group": "duoi:max types",
+   "time": 100.08422923088074,
+   "cpu_s": 394.58,
+   "work": 200803763,
+   "deadline_hit": false,
+   "min_gap": 1.000500999952692,
+   "errors": [],
+   "stats": {
+    "wall_s": 100.07,
+    "t_end": 100.0,
+    "n": 13,
+    "t_best": 3.67,
+    "threads": 4,
+    "avail_cpus": 8,
+    "avx2": true,
+    "how": "legacy",
+    "hist": [
+     [
+      3.7,
+      13
+     ]
+    ]
+   }
+  }
+ },
+ "summary": {
+  "n_tests": 40,
+  "n_ok": 40,
+  "sum_n": 829,
+  "sum_WA": 72047151.288797,
+  "mean_score": 0.8211785250371945,
+  "wmean_score": 0.8218030948440623,
+  "tail_mean_score": 0.8233023521093216,
+  "group_mean_score": {
+   "duoi:max log_n_ub": 0.8409090909090909,
+   "duoi:max log_reflex": 0.8,
+   "duoi:max max_piece_frac": 0.7906976744186046,
+   "duoi:max pieces": 0.8333333333333334,
+   "duoi:max types": 0.7647058823529411,
+   "duoi:min log_n_ub": 0.8571428571428571,
+   "duoi:min log_reflex": 0.85,
+   "duoi:min pieces": 0.8157894736842105,
+   "duoi:min types": 0.8571428571428571
+  },
+  "time_avg": 100.06065614819526,
+  "time_max": 100.13317346572876,
+  "cpu_avg": 392.33949999999993,
+  "cpu_max": 398.52,
+  "deadline_hits": 0
+ },
+ "verdict": "GIỮ",
+ "reason": "can duoi khoang tin cay +0.0025 > nguong 0.0020",
+ "compare": {
+  "n_common": 40,
+  "wins": 13,
+  "ties": 22,
+  "losses": 5,
+  "mean_delta": 0.01159931734032386,
+  "ci_low": 0.0025053124056542042,
+  "ci_high": 0.022546696719723754,
+  "new_bad": [],
+  "win_tests": [
+   "dataset/official/train/set_000900.json",
+   "dataset/official/train/set_000158.json",
+   "dataset/official/train/set_000253.json",
+   "dataset/official/train/set_000707.json",
+   "dataset/official/train/set_000791.json",
+   "dataset/official/train/set_000000.json",
+   "dataset/official/train/set_000250.json",
+   "dataset/official/train/set_000136.json",
+   "dataset/official/train/set_000746.json",
+   "dataset/official/train/set_000753.json",
+   "dataset/official/train/set_000139.json",
+   "dataset/official/train/set_000207.json",
+   "dataset/official/train/set_000681.json"
+  ],
+  "loss_tests": [
+   "dataset/official/train/set_000400.json",
+   "dataset/official/train/set_000869.json",
+   "dataset/official/train/set_000352.json",
+   "dataset/official/train/set_000678.json",
+   "dataset/official/train/set_000004.json"
+  ],
+  "delta_by_test": {
+   "dataset/official/train/set_000284.json": 0.0,
+   "dataset/official/train/set_000876.json": 0.0,
+   "dataset/official/train/set_000362.json": 0.0,
+   "dataset/official/train/set_000350.json": 0.0,
+   "dataset/official/train/set_000711.json": 0.0,
+   "dataset/official/train/set_000400.json": -0.02777777777777779,
+   "dataset/official/train/set_000341.json": 0.0,
+   "dataset/official/train/set_000900.json": 0.04999999999999993,
+   "dataset/official/train/set_000158.json": 0.02941176470588236,
+   "dataset/official/train/set_000096.json": 0.0,
+   "dataset/official/train/set_000968.json": 0.0,
+   "dataset/official/train/set_000253.json": 0.0357142857142857,
+   "dataset/official/train/set_000869.json": -0.03448275862068961,
+   "dataset/official/train/set_000707.json": 0.025000000000000022,
+   "dataset/official/train/set_000352.json": -0.023255813953488413,
+   "dataset/official/train/set_000791.json": 0.125,
+   "dataset/official/train/set_000000.json": 0.02857142857142847,
+   "dataset/official/train/set_000250.json": 0.023809523809523836,
+   "dataset/official/train/set_000136.json": 0.02857142857142858,
+   "dataset/official/train/set_000746.json": 0.02777777777777779,
+   "dataset/official/train/set_000405.json": 0.0,
+   "dataset/official/train/set_000260.json": 0.0,
+   "dataset/official/train/set_000638.json": 0.0,
+   "dataset/official/train/set_000251.json": 0.0,
+   "dataset/official/train/set_000961.json": 0.0,
+   "dataset/official/train/set_000943.json": 0.0,
+   "dataset/official/train/set_000107.json": 0.0,
+   "dataset/official/train/set_000015.json": 0.0,
+   "dataset/official/train/set_000061.json": 0.0,
+   "dataset/official/train/set_000376.json": 0.0,
+   "dataset/official/train/set_000753.json": 0.03703703703703709,
+   "dataset/official/train/set_000330.json": 0.0,
+   "dataset/official/train/set_000139.json": 0.0625,
+   "dataset/official/train/set_000664.json": 0.0,
+   "dataset/official/train/set_000912.json": 0.0,
+   "dataset/official/train/set_000678.json": -0.023255813953488413,
+   "dataset/official/train/set_000297.json": 0.0,
+   "dataset/official/train/set_000207.json": 0.04166666666666663,
+   "dataset/official/train/set_000681.json": 0.030303030303030387,
+   "dataset/official/train/set_000004.json": -0.05882352941176472
+  }
+ }
+}

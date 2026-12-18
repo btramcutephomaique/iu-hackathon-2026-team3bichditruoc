@@ -7,7 +7,7 @@
 ## Tóm tắt
 
 <!-- SUMMARY:START -->
-Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S6_E001b, điểm 0.8230
+Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S6_E003, điểm 0.8218
 
 | Mã | Tên | Tầng · effort | Verdict | Điểm TB (n/n_ub) | Δ so với mốc [CI95] | Hợp lệ | Commit |
 |---|---|---|---|---|---|---|---|
@@ -15,6 +15,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S6_E001b, đi�
 | S6_E001 | v2 hop le hard e0.1 | hard · 0.1 | ĐẠT | 0.7612 | — | 81/81 | 2b7482c |
 | S6_E001b | v2 anh Binh seed2 4 luong | dev · 1 | GIỮ | 0.8230 | +0.0128 [+0.0043, +0.0233] | 40/40 | 5a8decb (dirty) |
 | S6_E002 | van hanh seed1 | dev · 1 | HOÀN TÁC | 0.8202 | +0.0100 [+0.0018, +0.0203] | 40/40 | 4e80a16 |
+| S6_E003 | them khoi khi ket seed1 | dev · 1 | GIỮ | 0.8218 | +0.0116 [+0.0025, +0.0225] | 40/40 | 12c3023 |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất chính thức:** từ phiên 6 là block_solver v2 (`solver_cpp/`, commit gốc `72eb573` của anh Nguyễn Gia Bình + vá ghi file nguyên tử), 4 luồng, 100 s. Dev e1.0 hai seed: 0,8194 / 0,8230 (tổng n 827 / 831). S4_E008 (Rust, `solver/`) là bản tốt nhất cũ: dev e1.0 4 luồng 0,8102 (một seed). **Holdout chưa chạy** (suất còn nguyên).
@@ -25,6 +26,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S6_E001b, đi�
 
 | Mã | Tên | Verdict | Điểm TB dev trước → sau | Ghi chú 1 dòng |
 |---|---|---|---|---|
+| S6_E003 | dựng thêm khối khi kẹt (`more=1`) | HOÀN TÁC (mã giữ, tắt) | 0,8212 (TB 2 seed) → 0,8212 (seed 1) | sàng lọc +2 bộ/40; CI [−0,0017, +0,0031] |
 | S6_E002 | vận hành (gác giờ, luồng, AVX2 lúc chạy, STATS) | giữ vì an toàn (số chưa đủ luật, 1 seed) | 0,8212 (TB 2 seed) → 0,8202 | CI [−0,0036, +0,0012]; mọi file trong khoảng 2 seed mốc |
 
 ### Không nên thử lại
@@ -70,6 +72,46 @@ _(chưa có; val/hard e1.0 và holdout chỉ chạy ở mốc cuối, chờ ngư
 ## Kết luận phiên
 
 _(chưa có)_
+
+---
+
+### S6_E003 · Bước 3 (C3): dựng thêm khối khi kẹt trong pha n+1 (`more=1`) · HOÀN TÁC (giữ mã, mặc định tắt)
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-19 | ~2,5 giờ | `12c3023` (`S6_E003`) | sàng lọc 40 file chưa dùng e0.25 · 2 seed; dev 1.0 · seed 1 | ~50 k |
+
+**Giả thuyết**
+- Nguồn: phân bố `t_best` (S6_E002): sau pha khối (0,4·T_end) gần như không còn cải thiện; pha n+1 chỉ thử lại trên kho khối cũ.
+- Giả thuyết: khi kẹt `stall`·T_end (0,12) giây, luồng lẻ (hoặc luồng đơn, xen kẽ) dựng thêm 1 khối m khác, lát nó và đưa vào kho n+1 → thêm bộ ở file nhỏ (trọng số dev lớn).
+- Phản biện: lấy bớt giờ của tách n+1 (vốn là nguồn cuối ở 15/40 file); khối mới thường không tốt hơn khối cũ (P/m gần như bằng nhau ở lần thử tay).
+- Dự đoán: +6–10 bộ/40 file ở sàng lọc; dev +0,003. Điều kiện hủy: sàng lọc < +5 bộ hoặc cận dưới CI dev âm.
+- B2 (`frac=0.6`), B3 (`div`) bỏ theo yêu cầu người dùng đi thẳng bước 3; B1 chỉ mô phỏng (S6_E002).
+
+**Thay đổi** (`solver_cpp/block_solver.cpp`, mặc định không đổi)
+- Tùy chọn `more` (0), `stall` (0,12): luồng dựng khối giới hạn mỗi lần thử n+1 ở `stall`·T_end để còn quay lại kiểm "kẹt"; khi kẹt và còn ≥ T_blk/2 giây thì dựng khối m = `pref[...]`, `optimize_block` T_blk/2, `offer_tiles`, thêm vào kho.
+- Tùy chọn `div` (B3, 0 = tắt) cũng nằm trong commit này, chưa đo.
+- Kiểm tay `set_000876` e0.15 1 luồng: bản đầu không bao giờ dựng thêm (lần thử n+1 chiếm hết giờ) → thêm giới hạn thời gian mỗi lần thử; bản sửa dựng khối m=3 ở 10,8 s.
+
+**Kết quả**
+
+| Chỉ số | Mốc | S6_E003 | Δ |
+|---|---|---|---|
+| Kiểm proxy: dev e0.25 (base2, seed 1) so với dev e1.0 (TB 3 lượt) | 818 bộ | | 31/40 file trùng n, tương quan điểm 0,85 → dùng được để sàng lọc |
+| Sàng lọc 40 file chưa dùng, e0.25, 4 luồng, seed 1 / 2 | 720 / 720 (base2) | 723 / 721 | +2 bộ TB (7 file khác, 6 tăng · 1 giảm ở một seed) — dưới ngưỡng ~6–10 |
+| dev e1.0 seed 1: tổng n · điểm TB · TB có trọng số | 827 / 831 (S6_E001/b) | 829 · 0,8212 · 0,8218 | |
+| `seed_verdict.py` so TB 2 seed v2 (A = seed 1 lặp đôi) | | +0,0006 CI95 [−0,0017, +0,0031], 4 / 32 / 4 | **HOÀN TÁC** (chưa đủ bằng chứng) |
+| So S6_E002 (cùng nền vận hành, 1 seed) | | +0,0016 [−0,0029, +0,0064], 3 / 36 / 1 | HOÀN TÁC |
+| Hợp lệ | 40/40 | 40/40 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 4 luồng) | 100,1 · 100,1 / 385,5 · 398,7 | 100,1 · 100,1 / 392,3 · 398,5 | |
+
+- Dòng `VERDICT: GIỮ` của `bench.py` là so với mốc cũ S4_E008 (+0,0116), không phải so với v2 → không dùng.
+
+**Quyết định**
+- HOÀN TÁC theo `seed_verdict.py`: mức tăng nằm trong nhiễu seed. Mã giữ lại sau tùy chọn, mặc định `more=0` (bản nộp không đổi hành vi). Seed 2 không chạy (tín hiệu sàng lọc dưới ngưỡng, người dùng yêu cầu rút ngắn).
+
+**Ý tưởng tiếp**
+- Hướng "thêm khối" chỉ cho +2 bộ/40 ở 25 s: kho khối không phải nút thắt. Legacy vẫn là nguồn cuối ở 17/40 file → nút thắt là chất lượng bước tách n+1 (vượt n của legacy), không phải số khối.
 
 ---
 
