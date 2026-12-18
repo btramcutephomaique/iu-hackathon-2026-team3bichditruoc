@@ -14,6 +14,7 @@
 #include "atomic_write.hpp"
 #include "seed_solver.hpp"
 #include "engine.hpp"
+#include "runtime.hpp"
 #include <map>
 #include <mutex>
 #include <thread>
@@ -43,6 +44,7 @@ struct Shared {
     std::vector<Near> near;  // gần khả thi, tốt nhất trước
     double t_best = 0;
     std::string how = "legacy";
+    std::vector<std::pair<double, int>> hist;  // S6: (giây, n) mỗi lần cải thiện, cho STATS
 };
 
 struct Solver {
@@ -172,6 +174,7 @@ struct Solver {
         S.items = k;
         S.how = how;
         S.t_best = clk.s();
+        S.hist.push_back({S.t_best, n});
         S.best = n;
         write(k, fs);
         if (o["log"] > 0) std::fprintf(stderr, "  [%.1fs] n=%d  %s\n", clk.s(), n, how.c_str());
@@ -478,6 +481,9 @@ struct Solver {
 
     // ---------------------------------------------------------------- luồng
     void worker(int id, int nthreads) {
+#ifdef S6_TEST_HANG  // chỉ để kiểm người gác: luồng 0 treo sau 1 s
+        if (id == 0) { std::this_thread::sleep_for(std::chrono::seconds(1)); for (;;) std::this_thread::sleep_for(std::chrono::seconds(1)); }
+#endif
         Lib lib(ty);
         Rand rng(args.seed * 1000003ULL + id * 7919ULL);
         if (id == 0 && o["leg"] > 0) {
@@ -581,14 +587,32 @@ struct Solver {
     }
 };
 
+// S6 bước 1: dòng kết quả cuối (gọi khi giữ S.mu hoặc khi các luồng đã dừng).
+static void print_stats(const Solver& sv, int threads, int avail, double wall, bool watchdog) {
+    std::string hist = "[";
+    for (size_t i = 0; i < sv.S.hist.size(); ++i)
+        hist += (i ? "," : "") + std::string("[") + std::to_string(std::round(sv.S.hist[i].first * 10) / 10).substr(0, 8) + "," + std::to_string(sv.S.hist[i].second) + "]";
+    hist += "]";
+    std::fprintf(stderr, "n=%d t_best=%.1f how=%s n_ub=%d\n", (int)sv.S.best, sv.S.t_best, sv.S.how.c_str(), sv.n_ub);
+    std::fprintf(stderr,
+                 "STATS {\"work\":%llu,\"cpu_s\":%.2f,\"deadline_hit\":%s,\"wall_s\":%.2f,\"t_end\":%.2f,\"n\":%d,\"t_best\":%.2f,"
+                 "\"threads\":%d,\"avail_cpus\":%d,\"avx2\":%s,\"how\":%s,\"hist\":%s}\n",
+                 (unsigned long long)eng::g_evals.load(), rt::process_cpu_s(), watchdog ? "true" : "false", wall, sv.T_end, (int)sv.S.best,
+                 sv.S.t_best, threads, avail, eng::g_avx2 ? "true" : "false", json_escape(sv.S.how).c_str(), hist.c_str());
+    std::fflush(stderr);
+}
+
 int main(int argc, char** argv) {
-    std::clock_t c0 = std::clock();
+    eng::Clock pclk;  // từ lúc tiến trình bắt đầu
+    eng::g_avx2 = rt::cpu_has_avx2();
     Opt o;
-    int threads = std::max(1u, std::thread::hardware_concurrency());
+    // S6 bước 1: số luồng = min(--threads (mặc định 8), số CPU thật sự được dùng: affinity / hạn mức cgroup).
+    const int avail = rt::usable_cpus();
+    int threads = 8;
     std::vector<char*> rest{argv[0]};
     for (int i = 1; i < argc; ++i) {
         std::string s = argv[i];
-        if (s == "--threads" && i + 1 < argc) threads = std::max(1, std::atoi(argv[++i]));
+        if (s == "--threads" && i + 1 < argc) threads = std::max(1, std::min(64, std::atoi(argv[++i])));
         else if (s == "--set" && i + 1 < argc) {
             std::string kv = argv[++i];
             size_t p = kv.find('=');
@@ -596,7 +620,8 @@ int main(int argc, char** argv) {
             o.v[kv.substr(0, p)] = std::atof(kv.c_str() + p + 1);
         } else rest.push_back(argv[i]);
     }
-    if (o["thr"] > 0) threads = (int)o["thr"];
+    if (o["thr"] > 0) threads = std::max(1, std::min(64, (int)o["thr"]));
+    threads = std::max(1, std::min(threads, avail));
     Args args = parse_args((int)rest.size(), rest.data());
     if (FILE* fp = std::fopen(args.output.c_str(), "wb")) { std::fputs("{\"placements\":[]}\n", fp); std::fclose(fp); }
     std::ifstream ifs(args.input);
@@ -605,8 +630,20 @@ int main(int argc, char** argv) {
     RawProblem raw = JsonParser(ss.str()).parse();
     if (raw.pieces.empty()) return 0;
     Solver sv(raw, args, o);
+    // S6 bước 1: người gác cứng. File đích luôn hợp lệ (ghi nguyên tử dưới S.mu), nên khi quá hạn
+    // T_end + 8 s (tối đa 116 s nếu T_end <= 108) thì lấy S.mu (đợi tối đa 2 s) rồi _Exit, không chờ các luồng.
+    const double hard_s = sv.T_end + std::min(8.0, std::max(1.0, 116.0 - sv.T_end));
+    std::thread([&sv, &pclk, hard_s, threads, avail] {
+        while (pclk.s() < hard_s) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        std::unique_lock<std::mutex> lk(sv.S.mu, std::defer_lock);
+        for (int k = 0; k < 100 && !lk.try_lock(); ++k) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        print_stats(sv, threads, avail, pclk.s(), true);
+        std::_Exit(0);
+    }).detach();
     sv.run(threads);
-    std::fprintf(stderr, "n=%d t_best=%.1f how=%s n_ub=%d\n", (int)sv.S.best, sv.S.t_best, sv.S.how.c_str(), sv.n_ub);
-    std::fprintf(stderr, "STATS {\"work\":0,\"cpu_s\":%.2f,\"deadline_hit\":false}\n", (double)(std::clock() - c0) / CLOCKS_PER_SEC);
-    return 0;
+    {
+        std::lock_guard<std::mutex> lk(sv.S.mu);
+        print_stats(sv, threads, avail, pclk.s(), false);
+    }
+    std::_Exit(0);  // không đợi luồng gác
 }

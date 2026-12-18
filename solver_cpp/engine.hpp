@@ -10,11 +10,17 @@
 #include <cmath>
 #include <memory>
 #include <vector>
-#ifdef __AVX2__
+#if defined(__x86_64__) || defined(__i386__)
 #include <immintrin.h>
+#define ENG_X86 1
 #endif
 
 namespace eng {
+
+// S6 bước 1: không biên dịch -march=native nữa; pole_loss chọn bản AVX2 lúc chạy (main đặt g_avx2).
+inline bool g_avx2 = false;
+// S6 bước 1: lượng việc = tổng số lần đánh giá vị trí (Engine::evals) của mọi Engine đã xong, để in STATS.
+inline std::atomic<uint64_t> g_evals{0};
 
 constexpr int NROT = 720;  // 0,5 độ
 constexpr int MAXP = 8;  // đúng một thanh ghi AVX2
@@ -184,9 +190,9 @@ struct Lib {  // mỗi luồng một bản (dựng lười, không khoá)
 struct It { int t = 0, r = 0; double x = 0, y = 0; };
 
 // Mức phạt theo cực: > 0. hard = true nếu có hai cực cách nhau < g (chắc chắn vi phạm).
-inline double pole_loss(const Shape& a, const Shape& b, double dx, double dy, double g, double eps, bool& hard) {
+#ifdef ENG_X86
+__attribute__((target("avx2,fma"))) inline double pole_loss_avx2(const Shape& a, const Shape& b, double dx, double dy, double g, double eps, bool& hard) {
     const float e = (float)eps, e2 = e * e, gg = (float)g;
-#ifdef __AVX2__
     const __m256 bx = _mm256_add_ps(_mm256_loadu_ps(b.px), _mm256_set1_ps((float)dx));
     const __m256 by = _mm256_add_ps(_mm256_loadu_ps(b.py), _mm256_set1_ps((float)dy));
     const __m256 br = _mm256_loadu_ps(b.pr), brg = _mm256_add_ps(br, _mm256_set1_ps(gg));
@@ -207,7 +213,12 @@ inline double pole_loss(const Shape& a, const Shape& b, double dx, double dy, do
     _mm256_store_ps(tm, mxv);
     float q = 0.f, worst = -1e30f;
     for (int j = 0; j < 8; ++j) { q += ts[j]; worst = std::max(worst, tm[j]); }
-#else
+    hard = worst > 0.f;
+    return q;
+}
+#endif
+inline double pole_loss_scalar(const Shape& a, const Shape& b, double dx, double dy, double g, double eps, bool& hard) {
+    const float e = (float)eps, e2 = e * e, gg = (float)g;
     float q = 0.f, worst = -1e30f;
     for (int i = 0; i < a.np; ++i)
         for (int j = 0; j < b.np; ++j) {
@@ -216,9 +227,14 @@ inline double pole_loss(const Shape& a, const Shape& b, double dx, double dy, do
             q += (pen >= e ? pen : e2 / (2.f * e - pen)) * std::min(a.pr[i], b.pr[j]);
             worst = std::max(worst, pen);
         }
-#endif
     hard = worst > 0.f;
     return q;
+}
+inline double pole_loss(const Shape& a, const Shape& b, double dx, double dy, double g, double eps, bool& hard) {
+#ifdef ENG_X86
+    if (g_avx2) return pole_loss_avx2(a, b, dx, dy, g, eps, hard);
+#endif
+    return pole_loss_scalar(a, b, dx, dy, g, eps, hard);
 }
 
 inline bool poly_near_circle(const Shape& p, double cx, double cy, double r, double g) {
@@ -288,6 +304,9 @@ struct Engine {
         ny = std::max(1, (int)(CW / cs));
         cell.resize((size_t)nx * ny);
     }
+    ~Engine() { g_evals.fetch_add(evals, std::memory_order_relaxed); }
+    Engine(const Engine&) = delete;
+    Engine& operator=(const Engine&) = delete;
     std::vector<signed char> self_ok;  // miền tuần hoàn: mảnh rộng hơn P có lồng được với bản lặp của chính nó?
     bool fits(int t, int r) {
         const Shape& s = lib.get(t, r);

@@ -100,6 +100,9 @@ def run_one(item, solver_cmd, out_dir, time_limit, effort, seed, legacy):
     err_text = (err or b"").decode("utf-8", "replace")
     stats = parse_stats(err_text)
     res.update(cpu_s=stats.get("cpu_s"), work=stats.get("work"), deadline_hit=stats.get("deadline_hit"))
+    extra = {k: v for k, v in stats.items() if k not in ("cpu_s", "work", "deadline_hit")}
+    if extra:  # phien 6: t_best, hist, wall_s, threads... (chi luu de phan tich, khong dung cho verdict)
+        res["stats"] = extra
     if proc.returncode != 0 or not os.path.exists(out_path):
         tail = err_text.strip().splitlines()[-3:]
         res.update(status="crash", errors=["ma thoat %s; %s" % (proc.returncode, " | ".join(tail))])

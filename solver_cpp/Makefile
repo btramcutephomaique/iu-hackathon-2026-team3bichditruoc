@@ -1,9 +1,9 @@
 CXX = clang++
-CXXFLAGS = -std=c++17 -O3 -DNDEBUG -Wall -Wextra -march=native -fopenmp-simd -pthread
+CXXFLAGS = -std=c++17 -O3 -DNDEBUG -Wall -Wextra -fopenmp-simd -pthread
 
 all: block_solver
 
-block_solver: block_solver.cpp engine.hpp atomic_write.hpp seed_solver.hpp geom.hpp json.hpp sparrow.hpp
+block_solver: block_solver.cpp engine.hpp atomic_write.hpp runtime.hpp seed_solver.hpp geom.hpp json.hpp sparrow.hpp
 	$(CXX) $(CXXFLAGS) block_solver.cpp -o block_solver
 
 clean:
