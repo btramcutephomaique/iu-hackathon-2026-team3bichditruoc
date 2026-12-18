@@ -11,6 +11,8 @@
 //   elite=0/1 thử lại n+1 từ lời giải gần khả thi nhất (xáo nhẹ), thay vì luôn làm lại từ đầu
 //   pat=0/1   kiên nhẫn hơn khi chỉ còn ít mảnh va chạm;  thr=T số luồng (như --threads)
 //   mmax=K     cỡ khối lớn nhất; frac=F phần thời gian cho khối; leg=F effort của bước legacy
+//   more=1    (S6 C3) sau pha khối, luồng lẻ dựng thêm khối mới khi không cải thiện trong stall*T_end giây
+//   div=D     (S6) n+1: trong các khối có P/m <= (1+D%) khối chặt nhất, đưa khối có m chia hết goal lên đầu (0 = tắt)
 #include "atomic_write.hpp"
 #include "seed_solver.hpp"
 #include "engine.hpp"
@@ -23,7 +25,7 @@ using namespace eng;
 
 struct Opt {
     std::map<std::string, double> v{{"rot", 1}, {"block", 1}, {"pair", 2}, {"brick", 0}, {"small", 2},
-                                    {"mmax", 4}, {"frac", 0.4}, {"leg", 0.04}, {"log", 0}, {"elite", 1}, {"pat", 1}, {"thr", 0}, {"ng", 40}, {"nl", 25}};
+                                    {"mmax", 4}, {"frac", 0.4}, {"leg", 0.04}, {"log", 0}, {"elite", 1}, {"pat", 1}, {"thr", 0}, {"ng", 40}, {"nl", 25}, {"div", 0}, {"more", 0}, {"stall", 0.12}};
     double operator[](const char* k) const { return v.at(k); }
 };
 
@@ -520,9 +522,9 @@ struct Solver {
             if (m * per_set <= 160 && m <= std::max(1, n_ub)) ms.push_back(m);
         if (ms.empty()) ms.push_back(1);
         bool use_blk = o["block"] > 0 && n_ub >= 3 && min_period() < L / 2;
+        static const int pref[] = {2, 4, 3, 2, 4, 3, 1, 2};
         if (use_blk) {
             // cỡ 2,3,4,1 rồi lặp lại; mỗi luồng 2 khối
-            static const int pref[] = {2, 4, 3, 2, 4, 3, 1, 2};
             int rounds = 2;
             for (int k = 0; k < rounds; ++k) {
                 double now = clk.s(), until = now + (T_blk - now) / (rounds - k);
@@ -539,9 +541,32 @@ struct Solver {
             }
         }
         if ((double)std::max(1, (int)S.best) * per_set > 2500) return;
+        int extra_blocks = 0;
         for (int k = 0; clk.s() < T_end; ++k) {
             int goal = S.best + 1;
             if (goal > n_ub) break;
+            // S6 C3: kẹt (không cải thiện trong stall*T_end) thì luồng lẻ (hoặc luồng duy nhất, xen kẽ) dựng một khối mới
+            // cùng thời lượng một vòng khối gốc, lát thử và thêm vào pool làm điểm xuất phát n+1.
+            const bool builder = o["more"] > 0 && use_blk && (id % 2 == 1 || nthreads == 1);
+            // luồng dựng khối: mỗi lần thử n+1 tối đa stall*T_end giây để còn quay lại kiểm "kẹt"
+            const double att_until = builder ? std::min(T_end, clk.s() + o["stall"] * T_end) : T_end;
+            if (builder && (nthreads > 1 || (k & 1))) {
+                double now = clk.s(), dur = T_blk / 2, last;
+                { std::lock_guard<std::mutex> lk(S.mu); last = S.t_best; }
+                if (now - std::max(last, T_blk) >= o["stall"] * T_end && now + dur <= T_end) {
+                    int m = std::min(pref[(id + (2 + extra_blocks) * nthreads + 3) % 8], ms.back());
+                    bool pr = m % 2 == 0 && ((id / 2 + extra_blocks + 1) & 1);
+                    ++extra_blocks;
+                    Block b;
+                    if (optimize_block(lib, m, pr, rng.next(), now + dur, b)) {
+                        offer_tiles(lib, b);
+                        std::lock_guard<std::mutex> lk(S.mu);
+                        S.pool.push_back(b);
+                        if (o["log"] > 0) std::fprintf(stderr, "  [%.1fs] khoi them m=%d %s P/m=%.2f\n", clk.s(), m, b.how, b.per_set());
+                    }
+                    continue;
+                }
+            }
             std::vector<Block> pool;
             std::vector<It> cur;
             {
@@ -551,6 +576,10 @@ struct Solver {
                 goal = S.best + 1;
             }
             std::sort(pool.begin(), pool.end(), [](const Block& a, const Block& b) { return a.per_set() < b.per_set(); });
+            if (o["div"] > 0 && !pool.empty()) {  // S6 B3: trong các khối gần chặt nhất (P/m <= 1+div %), ưu tiên khối có m | goal
+                double lim = pool[0].per_set() * (1 + o["div"] / 100);
+                std::stable_partition(pool.begin(), pool.end(), [&](const Block& b) { return b.per_set() <= lim && goal % b.m == 0; });
+            }
             bool sm = o["small"] == 1 || (o["small"] == 2 && ((id + k) & 1));
             std::vector<It> init;
             std::string how;
@@ -563,7 +592,7 @@ struct Solver {
                 }
                 if (!init.empty()) {
                     int sw = rng.below(4);  // 0: chỉ đặt lại trọng số
-                    attempt(lib, init, goal, false, rng.next(), T_end, "tach tiep tu loi giai gan kha thi", sw);
+                    attempt(lib, init, goal, false, rng.next(), att_until, "tach tiep tu loi giai gan kha thi", sw);
                     continue;
                 }
             }
@@ -576,7 +605,7 @@ struct Solver {
                 how = "tach n+1 tu loi giai n";
             }
             if (sm) how += " +manh nho sau";
-            attempt(lib, init, goal, sm, rng.next(), T_end, how);
+            attempt(lib, init, goal, sm, rng.next(), att_until, how);
         }
     }
 
