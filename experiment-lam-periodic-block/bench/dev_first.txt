@@ -1,0 +1,43 @@
+# stratified first-run dev set (tag in comment above each)
+# min_types: types=6 pcs=12 maxv=74 n_ub=35 concave_frac=0.67
+dataset/official/train/set_000000.json
+# max_types: types=16 pcs=30 maxv=89 n_ub=17 concave_frac=0.81
+dataset/official/train/set_000004.json
+# min_pcs: types=6 pcs=9 maxv=81 n_ub=38 concave_frac=0.67
+dataset/official/train/set_000107.json
+# max_pcs: types=16 pcs=40 maxv=81 n_ub=12 concave_frac=0.69
+dataset/official/train/set_000015.json
+# min_maxv: types=10 pcs=22 maxv=52 n_ub=34 concave_frac=0.80
+dataset/official/train/set_000506.json
+# max_maxv: types=16 pcs=36 maxv=96 n_ub=11 concave_frac=0.69
+dataset/official/train/set_000011.json
+# min_A: types=7 pcs=14 maxv=81 n_ub=44 concave_frac=0.71
+dataset/official/train/set_000376.json
+# max_A: types=11 pcs=31 maxv=89 n_ub=6 concave_frac=1.00
+dataset/official/train/set_000563.json
+# min_conc: types=9 pcs=18 maxv=96 n_ub=31 concave_frac=0.33
+dataset/official/train/set_000274.json
+# max_conc: types=7 pcs=10 maxv=89 n_ub=29 concave_frac=1.00
+dataset/official/train/set_000012.json
+# nub_q10: types=8 pcs=17 maxv=96 n_ub=12 concave_frac=0.88
+dataset/official/train/set_000144.json
+# nub_q30: types=12 pcs=29 maxv=76 n_ub=16 concave_frac=0.58
+dataset/official/train/set_000927.json
+# nub_q50: types=13 pcs=29 maxv=89 n_ub=21 concave_frac=0.77
+dataset/official/train/set_000303.json
+# nub_q70: types=9 pcs=20 maxv=89 n_ub=27 concave_frac=0.89
+dataset/official/train/set_000263.json
+# nub_q90: types=8 pcs=18 maxv=89 n_ub=36 concave_frac=0.75
+dataset/official/train/set_000435.json
+# random: types=14 pcs=28 maxv=89 n_ub=17 concave_frac=0.57
+dataset/official/train/set_000654.json
+# random: types=13 pcs=24 maxv=81 n_ub=40 concave_frac=0.62
+dataset/official/train/set_000114.json
+# random: types=8 pcs=15 maxv=89 n_ub=17 concave_frac=0.88
+dataset/official/train/set_000025.json
+# random: types=15 pcs=32 maxv=96 n_ub=9 concave_frac=0.67
+dataset/official/train/set_000759.json
+# synthetic: circles
+bench/synthetic/circles.json
+# synthetic: 256 vertices + U pocket
+bench/synthetic/concave_256.json

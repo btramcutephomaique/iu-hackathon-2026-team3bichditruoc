@@ -1,0 +1,56 @@
+# bench50: 28 official (19 stratified + 968/362/207 "khó" + 707 "dễ" theo nhóm + 5 random seed 1) + 20 extra (13 kịch bản) + 2 synthetic
+# official stratified
+dataset/official/train/set_000000.json
+dataset/official/train/set_000004.json
+dataset/official/train/set_000107.json
+dataset/official/train/set_000015.json
+dataset/official/train/set_000506.json
+dataset/official/train/set_000011.json
+dataset/official/train/set_000376.json
+dataset/official/train/set_000563.json
+dataset/official/train/set_000274.json
+dataset/official/train/set_000012.json
+dataset/official/train/set_000144.json
+dataset/official/train/set_000927.json
+dataset/official/train/set_000303.json
+dataset/official/train/set_000263.json
+dataset/official/train/set_000435.json
+dataset/official/train/set_000654.json
+dataset/official/train/set_000114.json
+dataset/official/train/set_000025.json
+dataset/official/train/set_000759.json
+# official named by team: 968,362,207 hard; 707 easy
+dataset/official/train/set_000968.json
+dataset/official/train/set_000362.json
+dataset/official/train/set_000207.json
+dataset/official/train/set_000707.json
+# official random seed 1
+dataset/official/train/set_000146.json
+dataset/official/train/set_000600.json
+dataset/official/train/set_000888.json
+dataset/official/train/set_000842.json
+dataset/official/train/set_000803.json
+# extra (team generated)
+dataset/extra/extra_000_circles_only_0.json
+dataset/extra/extra_002_circles_only_2.json
+dataset/extra/extra_004_mixed_circles_0.json
+dataset/extra/extra_006_mixed_circles_2.json
+dataset/extra/extra_008_concave_0.json
+dataset/extra/extra_009_concave_1.json
+dataset/extra/extra_013_tiny_huge_0.json
+dataset/extra/extra_016_tiny_huge_3.json
+dataset/extra/extra_020_collinear_0.json
+dataset/extra/extra_023_one_type_40_0.json
+dataset/extra/extra_025_one_type_40_2.json
+dataset/extra/extra_026_single_piece_0.json
+dataset/extra/extra_027_single_piece_1.json
+dataset/extra/extra_028_types_30_0.json
+dataset/extra/extra_031_near_rect_0.json
+dataset/extra/extra_034_needles_0.json
+dataset/extra/extra_038_mirror_pairs_1.json
+dataset/extra/extra_039_mirror_pairs_2.json
+dataset/extra/extra_041_random_mix_0.json
+dataset/extra/extra_044_random_mix_3.json
+# synthetic
+bench/synthetic/circles.json
+bench/synthetic/concave_256.json
