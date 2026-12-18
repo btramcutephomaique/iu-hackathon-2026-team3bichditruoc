@@ -15,6 +15,7 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S5_E003_ref, đ
 | S5_E002 | tile 4 luong roi block_solver --init tu bo cuc cua ta | dev · 0.1 | HOÀN TÁC | 0.7963 | +0.0026 [+0.0000, +0.0071] | 40/40 | f044d90 |
 | S5_E003 | tile 50 s roi block_solver --init 50 s, 4 luong | dev · 1 | HOÀN TÁC | 0.8175 | +0.0073 [+0.0016, +0.0156] | 40/40 | fc01421 (dirty) |
 | S5_E003_ref | S4_E008 mot minh 4 luong, 100 s | dev · 1 | GIỮ | 0.8102 | — | 40/40 | fc01421 |
+| S5_E004 | block_solver mot minh 4 luong 100 s | dev · 1 | HOÀN TÁC | 0.8189 | +0.0087 [-0.0001, +0.0195] | 40/40 | 18884f3 |
 <!-- SUMMARY:END -->
 
 - **Bản tốt nhất chính thức (điểm xuất phát):** S4_E008 (tag `S4_E008`, luồng hợp tác, mặc định 2 luồng). dev e0.1 0,7938 · val e1.0 0,8179 (S4_E007, 2 luồng) · hard e1.0 0,7660 (S4_E006) · **holdout chưa chạy** (suất holdout còn nguyên) · giờ thật lớn nhất một mình 73,3 s (S4_E001; bản 2 luồng chưa đo lại một mình).
@@ -26,16 +27,20 @@ Mốc hiện tại (lần GIỮ gần nhất mỗi tầng): dev: S5_E003_ref, đ
 | Mã | Tên | Verdict | Điểm TB dev trước → sau | Ghi chú 1 dòng |
 |---|---|---|---|---|
 | S5_E001 | Combo tile 2 luồng + block 2 luồng, lấy n lớn hơn | HOÀN TÁC | 0,7938 → 0,7935 | so với ta 4 luồng; e0.1 thiệt block_solver (10 s) |
+| S5_E002 | Tile rồi block_solver `--init` | HOÀN TÁC | 0,7938 → 0,7963 | e0.1: block chỉ 10 s |
+| S5_E003 | Tile 50 s + block `--init` 50 s (e1.0) | HOÀN TÁC | 0,8102 → 0,8175 | cận dưới CI 0,0016 < 0,002 |
+| S5_E004 | block_solver một mình 100 s (e1.0) | HOÀN TÁC | 0,8102 → 0,8189 | 11 tăng / 6 giảm; CI chạm 0 |
 
 ### Không nên thử lại
 
+(phiên 5, đo được) kết hợp hai solver trong một lần chạy: song song chia luồng (S5_E001), nối tiếp với `--init` từ bố cục của ta (S5_E002, S5_E003; `--init` không thêm bộ nào so với block_solver tự chạy); đánh giá block_solver ở e0.1 (10 s, không đại diện).
 (phiên 4, đo được) khởi động lại nhiều vòng theo seed (S4_E002); ô tuần hoàn dựng từ ngẫu nhiên rồi nén, thay 1b hoặc chia ngân sách với 1b, kể cả bản khớp tấm (S4_E003, S4_E004); gỡ k bộ bên phải rồi chèn lại k+1 ở giai đoạn 2 (S4_E005); khối nhiều bộ từ cặp 180° ở giai đoạn 1 (S4_E009); dò lưới (ax, bx) kỹ hơn (chẩn đoán S4_E009: +0,3 % mật độ); xoay tinh cục bộ; thu cột kiểu sparrow; nhiều cột hơn; giai đoạn 2 dạng dải; ô 2D cho khối nhiều hàng (mục "Sàng lọc sau S4_E001").
 (phiên 4 sau E009, đo được, không tính suất) hướng lệch trục ở giai đoạn 2 (S4_E010); gỡ và xếp lại trong cửa sổ trống nhất; xếp từ tấm trống bằng tách (cùng n với tile); nhiễu đổi chỗ 2 mảnh lớn giữa các lượt tách (2159 so với 2161); nén dần n+1 theo chiều dải (đã đo 2 lần: 708/712, 2129/2150); tăng ngân sách hoặc tăng tốc lõi (effort 2.0: +4 bộ/40 file).
 (từ phiên 3, đo được) chỉ tăng ngân sách giai đoạn 2; thu dần dải kiểu sparrow; chỉnh tham số tách nhỏ (kiểm poles trước, 20 lượt, CD 1 mẫu, giữ mảnh dở của lấp rìa); 16 góc xoay đều toàn cục. Chi tiết: `research/session3_experiments.md` mục "Sàng lọc sau S3_E002".
 
 ### Hướng đáng thử tiếp
 
-(suy luận, cuối phiên 4) vá quanh khung tile đã bão hòa. Còn hai đường: (1) nhiều nhân hơn (4 luồng hợp tác +0,76 % trên giả lập); (2) bộ xếp tự do kiểu sparrow mạnh hơn cho test n_ub nhỏ, ghép theo từng test với tile (tile thắng ở test dễ). Đồng đội báo 8/10 ở `set_000968` (mình 7/10), chưa kiểm checker và thời gian chạy.
+(cuối phiên 5) (1) chọn bản nộp giữa S4_E008 và block_solver bằng số đo chắc hơn: val e1.0 4 luồng cả hai, hoặc thêm seed (dev đang trong khoảng nhiễu); (2) chọn solver theo đặc trưng test (oracle dev 0,8218, cần bộ phân loại không học trên dev); (3) máy chấm nhiều nhân hơn: ta đang bị cắt ở 100 s với 4 luồng/4 nhân. Mục (1)–(2) thuộc hướng combo đã hết suất, cần người dùng mở lại.
 
 ## Bước 0 (chuẩn bị phiên 5)
 
@@ -47,7 +52,67 @@ _(chưa có)_
 
 ## Kết luận phiên
 
-_(điền cuối phiên)_
+Phiên 5 (17–18/12/2026), hướng: kết hợp solver của anh Nguyễn Gia Bình (`solver_cpp/`, block_solver C++) với S4_E008. 4 thí nghiệm, **0 GIỮ**. Bản tốt nhất chính thức **vẫn là S4_E008**. Holdout, val, hard không chạy vì phiên không có bản mới (PROTOCOL 6); suất holdout còn nguyên.
+
+| Mã | Cấu hình | Tầng | Điểm | Δ [CI95] | T/B/G |
+|---|---|---|---|---|---|
+| S5_E001 | song song 2+2 luồng | dev e0.1 | 0,7935 | −0,0003 [−0,0019, +0,0009] | 1/38/1 |
+| S5_E002 | ta rồi block `--init` | dev e0.1 | 0,7963 | +0,0026 [+0,0000, +0,0071] | 2/38/0 |
+| S5_E003 | ta 50 s + block `--init` 50 s | dev e1.0 | 0,8175 | +0,0073 [+0,0016, +0,0156] | 9/30/1 |
+| S5_E004 | block một mình 100 s | dev e1.0 | 0,8189 | +0,0087 [−0,0001, +0,0195] | 11/23/6 |
+
+Mốc dev e1.0 (`dev_e1`, S4_E008 4 luồng 100 s): 0,8102.
+
+- (đo được) Ở giờ thật 100 s, 4 luồng, block_solver ngang hoặc nhỉnh hơn ta (+0,9 điểm %, chưa qua ngưỡng nhiễu), thắng ở test bộ vừa và thua rải rác. Dev e0.1 (10 s) không đo được thế mạnh của nó.
+- (đo được) `--init` từ bố cục của ta không thêm gì: các test combo E003 thắng đều là test block_solver một mình cũng thắng.
+- (đo được) Ta 4 luồng trên laptop 4 nhân chạm hạn 100 s ở 39/40 test: ta bị cắt ở giờ thật.
+- (suy luận, đọc mã) Các ý chính của block_solver (khối tuần hoàn bằng tách, init n+1 co giãn x, khởi động lại từ bố cục gần khả thi, mảnh nhỏ cuối) trùng phần lớn với ý ta đã thử ở phiên 3–4.
+- Nếu phải nộp: hai bản trong khoảng nhiễu của nhau ở dev; quyết định cần thêm số (val e1.0 cả hai hoặc seed 2), chưa làm.
+
+Chi tiết và hướng còn lại: `research/session5_findings.md`.
+
+---
+
+### S5_E004 · block_solver (anh Bình) một mình 100 s, 4 luồng, so với ta một mình 100 s · HOÀN TÁC
+
+| Ngày | Thời lượng | Commit (tag) | Tầng · effort · seed | Token |
+|---|---|---|---|---|
+| 2026-12-18 | ~70 phút máy (lần đầu bị ngắt vì hết pin/hết gói, chạy lại từ đầu) | `18884f3` (`S5_E004`) | smoke e0.1; dev · **1.0** · 1 · jobs 1 (mốc `dev_e1`) | ~15 k |
+
+**Giả thuyết**
+- Nguồn ý tưởng: S5_E003 (block_solver nửa giờ đã thắng 9 test bộ vừa); người dùng: "lấy base code của anh kia".
+- Giả thuyết: block_solver một mình 100 s, 4 luồng cho nhiều bộ hơn ta một mình 100 s.
+- Phản biện: block_solver bỏ khối khi m·per_set > 160 và bỏ n+1 khi best·per_set > 2500, nên có thể thua ở test bộ nhỏ (n_ub lớn), chỗ tile mạnh.
+- Dự đoán và điều kiện hủy: 0,812–0,818; hủy (đóng phiên) nếu HOÀN TÁC.
+
+**Thay đổi**
+- Không sửa mã. `out/block_solver.exe` build lại từ `solver_cpp/` ở HEAD (mã b9c0bdd + `atomic_write.hpp`, không có `--init`). Lệnh: `--solver "out/block_solver.exe --threads 4"`, hạn mặc định 100 s.
+
+**Kết quả** (`experiments/S5_E004/result_dev.json`)
+
+| Chỉ số | Mốc: S4_E008 4 luồng 100 s | Sau: block_solver 4 luồng 100 s | Δ |
+|---|---|---|---|
+| Điểm TB n/n_ub (có trọng số) | 0,8102 | 0,8189 | +0,0087 |
+| Tổng n | 821 | 826 | +5 |
+| Ghép cặp: tăng / bằng / giảm | | 11 / 23 / 6 | CI95 [−0,0001, +0,0195] |
+| Hợp lệ | 40/40 | 40/40 | 0 xấu mới |
+| Nhóm đuôi tệ nhất | `max log_reflex` 0,800 | `max types` 0,765 | |
+| Giờ chạy mỗi test, s (giờ thật TB · lớn nhất / CPU TB · lớn nhất; 4 luồng) | 100,0 · 100,0 / 357,1 · 392,9 | 100,1 · 100,1 / (block_solver báo `clock()` = giờ thật trên Windows, không phải CPU) | |
+
+smoke e0.1 (jobs 7): ĐẠT 8/8 (điểm 0,7570, thấp hơn combo 0,7824 vì 10 s không đủ cho block_solver).
+`VERDICT: HOÀN TÁC` ("chưa đủ bằng chứng: +0,0087, [−0,0001, +0,0195], 11 tăng / 6 giảm").
+
+**Nhận xét**
+- ↑ `set_000791` 6→7, `set_000139` 13→14, `set_000900` 16→17, `set_000753` 22→23, `set_000253`, `set_000158`, `set_000000`, `set_000136`, `set_000746`, `set_000707`, `set_000250` (+1). Đủ cả 9 test combo E003 thắng: phần thắng của E003 là do block_solver tự làm, không phải do `--init` (đo được, so từng test).
+- ↓ `set_000004` 14→13, `set_000638` 18→17, `set_000869` 24→23, `set_000400` 30→29, `set_000352` 35→34, `set_000678` 35→34. Giảm rải rác ở n_ub 17–43, không chỉ ở test bộ nhỏ.
+- → Trần "chọn bên tốt hơn mỗi test" (oracle ta / block_solver, không đạt được nếu không biết trước): 0,8218. Combo E003 (0,8175) và block_solver một mình (0,8189) đều nằm dưới trần này và cả hai đều sát ngưỡng nhiễu.
+- ⚠ `cpu_s` của block_solver không dùng được (đo `clock()`); `deadline_hits` luôn 0 (STATS ghi cứng).
+
+**Quyết định**
+- HOÀN TÁC theo verdict. Không có mã để revert. Bản tốt nhất chính thức vẫn S4_E008. 4 HOÀN TÁC liên tiếp (E001–E004) → dừng phiên theo chỉ dẫn người dùng.
+
+**Ý tưởng tiếp**
+- Xem "Kết luận phiên".
 
 ---
 
