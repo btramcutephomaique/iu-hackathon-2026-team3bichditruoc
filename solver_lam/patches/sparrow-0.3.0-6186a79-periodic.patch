@@ -1,0 +1,235 @@
+diff --git a/src/eval/collision_loss.rs b/src/eval/collision_loss.rs
+index 63e023a..863de8c 100644
+--- a/src/eval/collision_loss.rs
++++ b/src/eval/collision_loss.rs
+@@ -55,6 +55,12 @@ impl<'a> CollisionLossEvaluator<'a> {
+         self.loss > self.loss_bound
+     }
+ 
++    /// Adds a self-collision loss (periodic mode: item wider than the period). Returns true to stop.
++    pub(super) fn add_self(&mut self, shape: &SPolygon, ghost: &SPolygon) -> bool {
++        self.loss += crate::quantify::quantify_collision_poly_poly(shape, ghost) * self.ct.get_container_weight(self.current_pk);
++        self.loss > self.loss_bound
++    }
++
+     pub(super) fn loss(&self) -> f32 {
+         self.loss
+     }
+diff --git a/src/eval/sep_evaluator.rs b/src/eval/sep_evaluator.rs
+index f8380f9..52fcc51 100644
+--- a/src/eval/sep_evaluator.rs
++++ b/src/eval/sep_evaluator.rs
+@@ -16,6 +16,8 @@ pub struct SeparationEvaluator<'a> {
+     current_hazard: (HazKey, BasicHazardEntity),
+     loss_evaluator: CollisionLossEvaluator<'a>,
+     shape_buff: SPolygon,
++    ghost_buff: SPolygon,
++    ghost_collector: BasicHazardCollector,
+     n_evals: usize,
+ }
+ 
+@@ -40,6 +42,8 @@ impl<'a> SeparationEvaluator<'a> {
+             current_hazard,
+             loss_evaluator: CollisionLossEvaluator::new(layout, ct, current_pk),
+             shape_buff: item.shape_cd().as_ref().clone(),
++            ghost_buff: item.shape_cd().as_ref().clone(),
++            ghost_collector: BasicHazardCollector::with_capacity(layout.placed_items().len() + 1),
+             n_evals: 0,
+         }
+     }
+@@ -75,27 +79,52 @@ impl<'a> SampleEvaluator for SeparationEvaluator<'a> {
+             &mut should_stop,
+         );
+ 
+-        match stopped_during_surrogate_check {
+-            true => SampleEval::Invalid,
+-            false => {
+-                let stopped_during_precise_check = cde.collect_poly_collisions_until(
+-                    shape,
+-                    &NoFilter,
+-                    &mut self.collector,
+-                    &mut should_stop,
+-                );
+-
+-                match stopped_during_precise_check {
+-                    true => SampleEval::Invalid,
+-                    false if self.collector.len() == n_ignored_hazards => {
+-                        SampleEval::Clear { loss: 0.0 }
+-                    }
+-                    false => SampleEval::Collision {
+-                        loss: self.loss_evaluator.loss(),
+-                    },
++        if stopped_during_surrogate_check {
++            return SampleEval::Invalid;
++        }
++        let stopped_during_precise_check = cde.collect_poly_collisions_until(
++            shape,
++            &NoFilter,
++            &mut self.collector,
++            &mut should_stop,
++        );
++        if stopped_during_precise_check {
++            return SampleEval::Invalid;
++        }
++        let mut ghost_hit = false;
++        if let Some(s) = crate::periodic::stride(self.layout) {
++            if shape.bbox().width() > s {
++                // the item would overlap its own copy in the next period
++                let t = dt.compose().translate((s, 0.0));
++                let gshape = self.ghost_buff.transform_from(self.item.shape_cd().as_ref(), &t);
++                ghost_hit = true;
++                if self.loss_evaluator.add_self(shape, gshape) {
++                    return SampleEval::Invalid;
++                }
++            }
++            for sh in [s, -s] {
++                let t = dt.compose().translate((sh, 0.0));
++                let gshape = self.ghost_buff.transform_from(self.item.shape_cd().as_ref(), &t);
++                self.ghost_collector.clear();
++                self.ghost_collector.insert(self.current_hazard.0, self.current_hazard.1);
++                let le = &mut self.loss_evaluator;
++                let mut stop = |hazard| le.add(hazard, gshape);
++                if cde.collect_surrogate_collisions_until(gshape, &crate::periodic::NoExterior, &mut self.ghost_collector, &mut stop) {
++                    return SampleEval::Invalid;
++                }
++                if cde.collect_poly_collisions_until(gshape, &crate::periodic::NoExterior, &mut self.ghost_collector, &mut stop) {
++                    return SampleEval::Invalid;
++                }
++                if self.ghost_collector.len() > 1 {
++                    ghost_hit = true;
+                 }
+             }
+         }
++        if self.collector.len() == n_ignored_hazards && !ghost_hit {
++            SampleEval::Clear { loss: 0.0 }
++        } else {
++            SampleEval::Collision { loss: self.loss_evaluator.loss() }
++        }
+     }
+ 
+     fn n_evals(&self) -> usize {
+diff --git a/src/lib.rs b/src/lib.rs
+index 4941f07..c9e9db0 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -13,6 +13,7 @@ pub mod util;
+ pub mod config;
+ pub mod eval;
+ pub mod consts;
++pub mod periodic;
+ 
+ pub static EPOCH: LazyLock<Instant> = LazyLock::new(Instant::now);
+ 
+diff --git a/src/optimizer/explore.rs b/src/optimizer/explore.rs
+index fab6e2e..1e689a7 100644
+--- a/src/optimizer/explore.rs
++++ b/src/optimizer/explore.rs
+@@ -41,12 +41,17 @@ pub fn exploration_phase(sep: &mut Separator, sol_listener: &mut impl SolutionLi
+ 
+         if total_loss == 0.0 {
+             // If successfully separated
+-            if current_width < best_width {
++            let stop_first = std::env::var("SPARROW_STOP_FIRST").is_ok();
++            if current_width < best_width || ((stop_first || crate::periodic::ext().is_some()) && feasible_sols.len() == 1) {
+                 info!("[EXPL] feasible solution found! (width: {:.3}, dens: {:.3}%)",current_width,sep.prob.density() * 100.0);
+                 best_width = current_width;
+                 feasible_sols.push(local_best.0.clone());
+                 sol_listener.report(ReportType::ExplFeas, &local_best.0);
+             }
++            if stop_first {
++                info!("[EXPL] SPARROW_STOP_FIRST: feasible at fixed width {:.3}, stopping", current_width);
++                break;
++            }
+             // Shrink the strip width and clear the infeasible solution pool
+             let next_width = current_width * (1.0 - config.shrink_step);
+             if next_width < width_lower_bound || next_width >= current_width {
+diff --git a/src/optimizer/mod.rs b/src/optimizer/mod.rs
+index 4fb66f0..8c5f193 100644
+--- a/src/optimizer/mod.rs
++++ b/src/optimizer/mod.rs
+@@ -41,7 +41,14 @@ pub fn optimize(
+     let start_prob = match initial_solution {
+         None => {
+             let builder = LBFBuilder::new(instance, next_rng(), LBF_SAMPLE_CONFIG)?.construct()?;
+-            builder.prob
++            let mut prob = builder.prob;
++            // Periodic mode: the LBF layout fits in its width; widen by `ext` so the period starts there.
++            if let Some(e) = crate::periodic::ext() {
++                let w = prob.strip_width();
++                prob.change_strip_width(w + e)?;
++                info!("[OPT] periodic mode: widened strip {:.3} -> {:.3} (ext {:.3})", w, w + e, e);
++            }
++            prob
+         }
+         Some(init_sol) => {
+             info!("[OPT] warm starting from provided initial solution");
+diff --git a/src/periodic.rs b/src/periodic.rs
+new file mode 100644
+index 0000000..c8e7253
+--- /dev/null
++++ b/src/periodic.rs
+@@ -0,0 +1,29 @@
++//! Periodic (cylindrical) strip, opt-in via env SPARROW_PERIODIC=<ext>.
++//! The container keeps its width W; the period (tiling stride) is S = container_bbox.x_max - ext.
++//! Every collision query of an item is repeated with the item shifted by +S and -S
++//! (ignoring the container exterior), so a piece crossing x = S must clear the pieces near x = 0
++//! of the next copy. Added for the IT Hackathon 2026 nesting experiments (E18+).
++use jagua_rs::collision_detection::hazards::filter::HazardFilter;
++use jagua_rs::collision_detection::hazards::{BasicHazardEntity, HazKey};
++use jagua_rs::entities::Layout;
++use std::sync::OnceLock;
++
++static EXT: OnceLock<Option<f32>> = OnceLock::new();
++
++pub fn ext() -> Option<f32> {
++    *EXT.get_or_init(|| std::env::var("SPARROW_PERIODIC").ok().and_then(|s| s.parse::<f32>().ok()))
++}
++
++/// Tiling stride, if periodic mode is on.
++pub fn stride(l: &Layout) -> Option<f32> {
++    ext().map(|e| l.container().outer_cd().bbox().x_max - e)
++}
++
++/// Ignores the container exterior (the shifted copy lies outside the container by construction).
++pub struct NoExterior;
++
++impl HazardFilter<BasicHazardEntity> for NoExterior {
++    fn is_irrelevant(&self, _: HazKey, e: &BasicHazardEntity) -> bool {
++        matches!(e, BasicHazardEntity::Exterior)
++    }
++}
+diff --git a/src/quantify/tracker.rs b/src/quantify/tracker.rs
+index aeef915..9438c8b 100644
+--- a/src/quantify/tracker.rs
++++ b/src/quantify/tracker.rs
+@@ -81,6 +81,30 @@ impl CollisionTracker {
+                 _ => unimplemented!("unsupported hazard entity"),
+             }
+         }
++
++        // Periodic mode: collisions of the item shifted by +-stride with the other items.
++        if let Some(s) = crate::periodic::stride(l) {
++            use jagua_rs::geometry::geo_traits::Transformable;
++            use jagua_rs::geometry::Transformation;
++            if shape.bbox().width() > s {
++                let g = shape.as_ref().transform_clone(&Transformation::from_translation((s, 0.0)));
++                self.container_collisions[idx].loss += quantify_collision_poly_poly(shape, &g);
++            }
++            for sh in [s, -s] {
++                let gshape = shape.as_ref().transform_clone(&Transformation::from_translation((sh, 0.0)));
++                let mut gc = BasicHazardCollector::with_capacity(l.placed_items().len() + 1);
++                l.cde().collect_poly_collisions(&gshape, &crate::periodic::NoExterior, &mut gc);
++                for (_, haz) in gc.iter() {
++                    if let BasicHazardEntity::PlacedItem { pk: other_pk, .. } = haz {
++                        if *other_pk == pk { continue; }
++                        let shape_other = l.placed_items()[*other_pk].shape();
++                        let idx_other = self.pk_idx_map[*other_pk];
++                        let loss = quantify_collision_poly_poly(&gshape, shape_other);
++                        self.pair_collisions[(idx, idx_other)].loss += loss;
++                    }
++                }
++            }
++        }
+     }
+ 
+     pub fn restore_but_keep_weights(&mut self, cts: &CTSnapshot, layout: &Layout) {

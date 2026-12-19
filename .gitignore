@@ -20,3 +20,6 @@ bench/last_*.json
 solver/target/
 # thu muc tam cua bench (bench.py ghi out/bench/)
 out/
+
+# solver_lam: build outputs
+solver_lam/*/target/

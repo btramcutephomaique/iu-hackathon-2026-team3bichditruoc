@@ -1,0 +1,5 @@
+# Build 100% offline: every dependency is taken from ./vendor (made with `cargo vendor`).
+[source.crates-io]
+replace-with = "vendored-sources"
+[source.vendored-sources]
+directory = "vendor"
