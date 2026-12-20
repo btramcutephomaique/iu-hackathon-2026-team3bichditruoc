@@ -1,0 +1,1 @@
+{"L": 6000, "W": 1500, "pieces": [{"id": "disc_big", "quantity": 1, "radius": 120.0}, {"id": "disc_small", "quantity": 3, "radius": 25.5}, {"id": "rect", "quantity": 2, "vertices": [[0, 0], [300, 0], [300, 80], [0, 80]]}]}
